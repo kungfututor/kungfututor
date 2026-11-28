@@ -12,9 +12,9 @@
   var LEG = {
     stand: { fN: { x: 3, y: 84 }, fF: { x: -3, y: 84 }, ftN: 90, ftF: 90 },
     bow:   { fN: { x: 34, y: 72 }, fF: { x: -46, y: 72 }, ftN: 90, ftF: 90 },
-    sit:   { fN: { x: 44, y: 70 }, fF: { x: -36, y: 70 }, ftN: 90, ftF: 90 },
-    toe:   { fN: { x: 26, y: 70 }, fF: { x: -4, y: 76 }, ftN: 40, ftF: 90 },     // empty stance, toes touching
-    heel:  { fN: { x: 32, y: 76 }, fF: { x: -4, y: 76 }, ftN: 150, ftF: 90 },    // empty stance, heel touching
+    sit:   { fN: { x: 52, y: 66 }, fF: { x: -28, y: 66 }, ftN: 90, ftF: 90 },     // sitting back: hips over the bent back leg, front leg nearly straight
+    toe:   { fN: { x: 30, y: 73 }, fF: { x: -4, y: 79 }, ftN: 40, ftF: 90 },     // empty stance, toes touching (back knee softly bent, not a squat)
+    heel:  { fN: { x: 40, y: 78 }, fF: { x: -4, y: 80 }, ftN: 150, ftF: 90 },    // empty stance, heel touching, front leg long
     back:  { fN: { x: 30, y: 74 }, fF: { x: -30, y: 74 }, ftN: 90, ftF: 90 },    // stepping back
     knee:  { fF: { x: 2, y: 84 }, ftF: 90, fN: { x: 38, y: 42 }, ftN: 60 },           // standing on one leg
     kick:  { fF: { x: 2, y: 86 }, ftF: 90, fN: { x: 86, y: 15 }, ftN: 165 },          // heel kick
@@ -58,14 +58,16 @@
   // Coming up out of the drop stance (postures 16 and 17): the hips travel forward on to the stretched (near) leg while both
   // feet stay where they are, then the body rises on that leg and the other (far) knee lifts, its hand above it.
   // (the back foot is already on its toes here — the heel has peeled off as the weight went forward; its toes stay on their spot)
-  var RISE = m(P('bow', 'lower'), { x: X0 + 66, t: 10, fN: { x: 16, y: 52 }, fF: { x: -66, y: 46 }, ftN: 90, ftF: 45, su: 70, sl: 90, fu: -60, fl: -70 });
+  var RISE = m(P('bow', 'lower'), { x: X0 + 56, t: 8, fN: { x: 26, y: 66 }, fF: { x: -56, y: 60 }, ftN: 90, ftF: 45, su: 70, sl: 90, fu: -60, fl: -70 });
   function STANDAT(dx) { return m(P('stand', 'down'), { x: X0 + dx }); }   // standing, feet together, dx further on
+  function HOOKAT(dx) { return m(P('stand', 'whip'), { x: X0 + dx }); }   // …and with one hand formed into the hook behind, ready to sink again
   var ROOSTER = m(P('knee', 'rooster'), { x: X0 + 80, fN: { x: 2, y: 84 }, ftN: 90, fF: { x: 38, y: 42 }, ftF: 60, su: 4, sl: 30, fu: 70, fl: 160 });
 
   /* front view (cloud hands) */
   var FR = { hw: 9, sw: 16 };
-  var CLOUD_A = m(FR, { fN: { x: 12, y: 80 }, fF: { x: -30, y: 84 }, kbN: 1, kbF: -1, ftN: 90, ftF: -90, su: 30, sl: 205, luN: 0.4, laN: 0.9, fu: 20, fl: 45, luF: 0.7, laF: 0.8 });
-  var CLOUD_B = m(FR, { fN: { x: 30, y: 84 }, fF: { x: -12, y: 80 }, kbN: 1, kbF: -1, ftN: 90, ftF: -90, su: -20, sl: -45, luN: 0.7, laN: 0.8, fu: -30, fl: -205, luF: 0.4, laF: 0.9 });
+  var CLOUD_A = m(FR, { fN: { x: 12, y: 80 }, fF: { x: -30, y: 84 }, kbN: 1, kbF: -1, ftN: 90, ftF: -90, su: 30, sl: 205, luN: 0.4, laN: 0.9, fu: 20, fl: 45, luF: 0.7, laF: 0.8, wy: 30 });
+  var CLOUD_B = m(FR, { fN: { x: 30, y: 84 }, fF: { x: -12, y: 80 }, kbN: 1, kbF: -1, ftN: 90, ftF: -90, su: -20, sl: -45, luN: 0.7, laN: 0.8, fu: -30, fl: -205, luF: 0.4, laF: 0.9, wy: -30 });
+  var CLOUD_C = m(CLOUD_B, { fN: { x: 14, y: 83 }, fF: { x: -4, y: 82 } });   // the trailing foot steps in, feet parallel and close
 
   /* bars by stance type */
   var BARS = {
@@ -134,6 +136,7 @@
       f: [[P('bow', 'wardoff'), t2('掤：弓步，前臂橫於胸前向前掤出', 'Ward off (peng): bow stance, forearm rounded across the chest'), 'out'],
           [P('sit', 'rollback'), t2('捋：重心後坐，兩手向後下方捋回', 'Roll back (lu): sit back as both hands draw down and back'), 'in'],
           [P('bow', 'ji'), t2('擠：兩手相搭向前擠出', 'Press (ji): one hand on the other wrist, press forward'), 'out'],
+          [P('sit', 'close'), null, 'in', 1300],
           [P('bow', 'an'), t2('按：後坐收掌，再向前按出', 'Push (an): sit back, draw the palms in, then push forward'), 'out']],
       key: t2('掤、捋、擠、按四個動作連貫不斷', 'Ward off, roll back, press and push flow without a break'),
       mis: t2('後坐時翹臀、低頭；前推時身體前衝。', 'Sticking the hips out or dropping the head when sitting back; lunging on the push.'),
@@ -144,7 +147,9 @@
            t2('轉身扣腳，兩手抱球', 'Turn the body, turn the foot in, hands hold the ball'), 'in'],
           [P('bow', 'wardoff'), t2('掤', 'Ward off'), 'out'],
           [P('sit', 'rollback'), t2('捋', 'Roll back'), 'in'],
-          [P('bow', 'an'), t2('擠、按', 'Press, then push'), 'out']],
+          [P('bow', 'ji'), t2('擠', 'Press'), 'out'],
+          [P('sit', 'close'), null, 'in', 1300],
+          [P('bow', 'an'), t2('按', 'Push'), 'out']],
       key: t2('與左攬雀尾相同，方向相反（請按「左右」切換）', 'Same as the left side, mirrored (use the left/right button)'),
       mis: t2('轉身時重心不穩、腳沒有扣好。', 'Losing balance in the turn; not turning the foot in enough.'),
       img: t2('左攬雀尾的對稱動作。', 'The mirror image of Grasp the Bird\'s Tail — Left.') },
@@ -159,7 +164,8 @@
     { n: 10, g: 4, zh: '雲手', py: 'Yún Shǒu', en: 'Cloud Hands', type: 'side', views: ['front'],
       front: true,
       f: [[CLOUD_A, t2('重心移向一側，上手在臉前、下手在腹前', 'Weight shifts to one side; upper hand in front of the face, lower hand in front of the belly'), 'in'],
-          [CLOUD_B, t2('轉腰，兩手上下交換，如雲般畫圓；側行步', 'Turn the waist; the hands swap high and low, circling like clouds; side-step'), 'out']],
+          [CLOUD_B, t2('轉腰，兩手上下交換，如雲般畫圓', 'Turn the waist; the hands swap high and low, circling like clouds'), 'out'],
+          [CLOUD_C, t2('側行步：另一腳收至旁邊，兩腳平行', 'Side-step: the other foot comes in beside it, feet parallel'), 'in']],
       key: t2('以腰帶手，眼隨上手，側步時腳尖向前', 'The waist moves the hands; eyes follow the upper hand; toes forward as you side-step'),
       mis: t2('只動手不轉腰；側步時起伏；兩腳過寬。', 'Moving only the arms; bobbing up and down; feet too wide.'),
       img: t2('兩手像天上的雲一樣連綿不斷地流動，共三次。', 'The hands drift continuously like clouds across the sky; three times.') },
@@ -204,7 +210,7 @@
           [P('drop', 'lower', { t: 26, su: 20, sl: 30 }), t2('下勢：仆步，前手沿前腿內側穿出', 'Lower body: drop stance, the front hand threads along the inside of the front leg'), 'in'],
           [RISE, null, 'in', 1100],
           [ROOSTER, t2('獨立：重心前移到前腿，起身提後膝，手肘對膝（金雞獨立）', 'Stand on one leg: shift on to the front leg, rise and lift the back knee, elbow above it ("golden rooster")'), 'out']],
-      back: [[STANDAT(80), 800], [STANDAT(40), 900]],       // the posture ends 80 further on: put the foot down and walk back to the start
+      back: [[STANDAT(80), 800], [HOOKAT(40), 1000]],       // the posture ends 80 further on: put the foot down and walk back to the start, forming the hook again
       key: t2('仆步時兩腳全腳掌著地；獨立時支撐腿微屈', 'Both feet flat in the drop; support leg soft when standing on one leg'),
       mis: t2('下勢時彎腰低頭；起身太快搖晃。', 'Folding forward in the drop; rising too fast and wobbling.'),
       img: t2('先低後高：由下勢轉為「金雞獨立」。', 'Low then high: from the drop stance up into "golden rooster stands on one leg".') },
@@ -213,7 +219,7 @@
       f: [[P('drop', 'lower', { t: 26, su: 20, sl: 30 }), t2('下勢（右式）', 'Lower body (right side)'), 'in'],
           [RISE, null, 'in', 1100],
           [ROOSTER, t2('獨立', 'Stand on one leg'), 'out']],
-      back: [[STANDAT(80), 800], [STANDAT(40), 900]],
+      back: [[STANDAT(80), 800], [HOOKAT(40), 1000]],
       key: t2('與左式相同，方向相反', 'As the left side, mirrored'),
       mis: t2('柔軟度不夠時硬壓——可以做高一點的下勢。', 'Forcing the depth — a higher drop stance is fine.'),
       img: t2('左下勢獨立的對稱動作。', 'Mirror of posture 16.') },

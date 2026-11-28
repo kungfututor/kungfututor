@@ -14,7 +14,7 @@ export function run(api) {
   window.__lab = api;                                       // for debugging from the browser console
   var qs = new URLSearchParams(location.search);
   var only = (qs.get('moves') || '').split(',').filter(Boolean), N = +(qs.get('n') || 48), sheets = qs.get('sheet') !== '0';
-  // &tile=340 picture size, &views=side,other which views (side | angle | other = a quarter turn round from the lesson's view),
+  // &tile=340 picture size, &views=side,other which views (side | angle | other = a quarter turn round from the lesson's view | top = from above),
   // &per=5 key moments per picture (longer moves get a second picture) — the bot's --review mode sets all three
   var TILE = +(qs.get('tile') || 230), VIEWS = (qs.get('views') || 'side,angle').split(','), PER = +(qs.get('per') || 0), vv = new THREE.Vector3();
 
@@ -181,8 +181,9 @@ export function run(api) {
     var hip = api.wpos(A.B.Hips);
     if (view === 'side') cam.position.set(hip.x, 1.0, 6.2);
     else if (view === 'other') cam.position.set(hip.x + 6.2, 1.0, 0);       // from where a side-view lesson's figure is looking
+    else if (view === 'top') cam.position.set(hip.x + 0.01, 5.2, 0.6);      // from above (a waist turn, how far apart the feet are)
     else cam.position.set(hip.x + 4.4, 1.9, 4.4);
-    cam.lookAt(hip.x, 0.95, 0); cam.updateMatrixWorld(true);
+    cam.lookAt(hip.x, view === 'top' ? 0.5 : 0.95, 0); cam.updateMatrixWorld(true);
     rr.render(api.scene, cam);
     ctx.drawImage(rr.domElement, x, y, TILE, TILE);
     ctx.fillStyle = bad ? '#B00020' : '#222'; ctx.font = '11px monospace'; ctx.fillText(label, x + 6, y + TILE - 8);

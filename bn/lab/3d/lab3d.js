@@ -38,6 +38,27 @@ var SIDE = { BOXING: 'l', MUAYTHAI: 'l', LETHWEI: 'l', MMA: 'l', KRAV: 'l', SELF
 // Postures 16 and 17 (drop stance, then up on one leg): the lesson places the legs exactly — the stretched foot slides out along the
 // floor, as it does in the form, and the hips travel on to it — so steps are planned only for the walk back to the start (these stretches).
 var TC_STEPS = { 16: [4, 5, 6], 17: [3, 4, 5] };
+// Tai Chi hands placed by plan (see selfArmSpots: metres from the middle of the shoulders — forward, up, out to that hand's side;
+// N / F = the lesson's hands, for moves with armBy: 'hand' — a front/back choice flipped mid-move and the hands jumped)
+// ward-off: the front forearm rounded across the chest, palm facing you (the other hand is left to press by the hip)
+var PENG = { N: [0.38, -0.05, 0], Ns: 'none' };
+// press: the front forearm across the chest, the rear palm on the inside of its wrist, pressing forward
+var JI = { N: [0.4, -0.08, -0.06], F: [0.35, -0.08, -0.01], Ns: 'none', Fs: 'palm' };
+// hook hand out behind (single whip, and while sinking into the drop stance — raised a little as the body goes down)
+var HOOK = { F: [-0.4, 0.02, 0.52], Fs: 'hook' }, DROPHOOK = { F: [-0.42, 0.12, 0.42], Fs: 'hook' };
+// golden rooster: the raised hand in front of the face, fingers up, its elbow over the lifted knee
+var ROOSTER3D = { F: [0.26, 0.1, 0.1], Fs: 'none' };
+// needle at the sea bottom: the fingers point down and forward in front of the body's centre line
+var NEEDLE = { front: [0.34, -0.45, 0.04], fs: 'none' };   // (within arm's reach: further out it stopped short, beside the thigh)
+// cloud hands, per hand: the upper hand in front of the face, the lower in front of the belly, crossed over towards the
+// side the body turns to; on the way the upper hand comes down out at its own side while the lower one rises across the middle
+var CLOUD_UP = [0.3, 0.12, 0.1], CLOUD_LOW = [0.26, -0.42, -0.12], CLOUD_DOWN = [0.22, -0.08, 0.32], CLOUD_RISE = [0.3, -0.12, 0.02];
+var CLOUD = {
+  0: { N: CLOUD_UP, F: CLOUD_LOW, mid: { N: CLOUD_DOWN, F: CLOUD_RISE } },   // weight shifts across, the hands change over
+  1: { N: CLOUD_LOW, F: CLOUD_UP },
+  2: { N: CLOUD_LOW, F: CLOUD_UP },                                           // the other foot steps in
+  3: { N: CLOUD_LOW, F: CLOUD_UP, mid: { N: CLOUD_RISE, F: CLOUD_DOWN } }     // …steps out again as the hands change back
+};
 var TC_SIDE = { 2: 'l', 3: 'legs', 4: 'legs', 5: 'l', 7: 'l', 9: 'l', 11: 'l', 12: 'legs', 15: 'l', 16: 'l', 19: 'legs', 20: 'legs', 21: 'legs', 22: 'l' };
 // judo grips (3D holds): your right hand on their left lapel, your left hand on their right sleeve below the elbow — and theirs
 // the same on you — for the key frames listed (null = that grip not used)
@@ -93,8 +114,8 @@ var MOVES = [
   mv('kungfu', 'STRIKES', 'side', { mode: 'front', fix: { 0: { su: 12, sl: 4, laN: 0.45, fu: -12, fl: -4, laF: 0.45 }, 1: { su: 12, sl: 4, laN: 0.45, fu: -12, fl: -4, laF: 0.45 }, 2: { su: 12, sl: 4, laN: 0.45, fu: -12, fl: -4, laF: 0.45 }, 3: { su: 12, sl: 4, laN: 0.45, fu: -12, fl: -4, laF: 0.45 }, 4: { su: 12, sl: 4, laN: 0.45, fu: -12, fl: -4, laF: 0.45 } } }), mv('kungfu', 'STRIKES', 'snap'), mv('kungfu', 'STRIKES', 'heel'), mv('kungfu', 'STRIKES', 'stretch'),
   mv('kungfu', 'WINGCHUN', 'stance', { mode: 'both', gait: false, pivots: true }), mv('kungfu', 'WINGCHUN', 'punch'), mv('kungfu', 'WINGCHUN', 'chain'), mv('kungfu', 'WINGCHUN', 'tan'),
   mv('kungfu', 'WINGCHUN', 'bong', { mode: 'front' }), mv('kungfu', 'WINGCHUN', 'fuk'), mv('kungfu', 'WINGCHUN', 'pak', { mode: 'front' }), mv('kungfu', 'WINGCHUN', 'kick'),
-  mv('kungfu', 'TAICHI', 1), mv('kungfu', 'TAICHI', 2), mv('kungfu', 'TAICHI', 3), mv('kungfu', 'TAICHI', 4, { palmPush: 1 }), mv('kungfu', 'TAICHI', 5), mv('kungfu', 'TAICHI', 6, { palmPush: 1 }), mv('kungfu', 'TAICHI', 7, { palmPush: 1 }), mv('kungfu', 'TAICHI', 8, { palmPush: 1 }), mv('kungfu', 'TAICHI', 9, { armAt: { 0: { back: [-0.4, 0.02, 0.52] }, 1: { front: [0.48, 0.14, 0.1], back: [-0.42, 0.04, 0.55] } }, fix: { 1: { fz: 1.6 } } }), mv('kungfu', 'TAICHI', 10, { mode: 'front' }), mv('kungfu', 'TAICHI', 11, { armAt: { 0: { back: [-0.4, 0.02, 0.52] }, 1: { front: [0.48, 0.14, 0.1], back: [-0.42, 0.04, 0.55] } }, fix: { 1: { fz: 1.6 } } }), mv('kungfu', 'TAICHI', 12, { palmPush: 1, armAt: { 0: { front: [0.48, 0.14, 0.1], back: [-0.42, 0.04, 0.55] } }, fix: { 0: { fz: 1.6 } } }),
-  mv('kungfu', 'TAICHI', 13, { armAt: { 0: { front: [0.34, -0.04, -0.05], back: [0.32, 0, -0.05], fs: 'none', bs: 'none' }, 1: { front: [0.42, 0.12, 0.14], back: [-0.28, 0.12, 0.52], bs: 'palm' } } }), mv('kungfu', 'TAICHI', 14), mv('kungfu', 'TAICHI', 15, { armAt: { 0: { front: [0.34, -0.04, -0.05], back: [0.32, 0, -0.05], fs: 'none', bs: 'none' }, 1: { front: [0.42, 0.12, 0.14], back: [-0.28, 0.12, 0.52], bs: 'palm' } } }), mv('kungfu', 'TAICHI', 16), mv('kungfu', 'TAICHI', 17), mv('kungfu', 'TAICHI', 18, { palmPush: 1 }), mv('kungfu', 'TAICHI', 19), mv('kungfu', 'TAICHI', 20, { palmPush: 1 }), mv('kungfu', 'TAICHI', 21), mv('kungfu', 'TAICHI', 22, { palmPush: 1 }), mv('kungfu', 'TAICHI', 23, { armAt: { 1: { front: [0.34, -0.04, -0.05], back: [0.32, 0, -0.05], fs: 'none', bs: 'none' } } }), mv('kungfu', 'TAICHI', 24, { armAt: { 0: { front: [0.34, -0.04, -0.05], back: [0.32, 0, -0.05], fs: 'none', bs: 'none' } } }),
+  mv('kungfu', 'TAICHI', 1), mv('kungfu', 'TAICHI', 2), mv('kungfu', 'TAICHI', 3), mv('kungfu', 'TAICHI', 4, { palmPush: 1 }), mv('kungfu', 'TAICHI', 5), mv('kungfu', 'TAICHI', 6, { palmPush: 1 }), mv('kungfu', 'TAICHI', 7, { palmPush: 1, armBy: 'hand', armAt: { 0: PENG, 2: JI } }), mv('kungfu', 'TAICHI', 8, { palmPush: 1, armBy: 'hand', armAt: { 1: PENG, 3: JI } }), mv('kungfu', 'TAICHI', 9, { armAt: { 0: { back: [-0.4, 0.02, 0.52] }, 1: { front: [0.48, 0.14, 0.1], back: [-0.42, 0.04, 0.55] } }, fix: { 1: { fz: 1.6 } } }), mv('kungfu', 'TAICHI', 10, { mode: 'front', armBy: 'hand', armAt: CLOUD }), mv('kungfu', 'TAICHI', 11, { armAt: { 0: { back: [-0.4, 0.02, 0.52] }, 1: { front: [0.48, 0.14, 0.1], back: [-0.42, 0.04, 0.55] } }, fix: { 1: { fz: 1.6 } } }), mv('kungfu', 'TAICHI', 12, { palmPush: 1, armAt: { 0: { front: [0.48, 0.14, 0.1], back: [-0.42, 0.04, 0.55] } }, fix: { 0: { fz: 1.6 } } }),
+  mv('kungfu', 'TAICHI', 13, { armAt: { 0: { front: [0.34, -0.04, -0.05], back: [0.32, 0, -0.05], fs: 'none', bs: 'none' }, 1: { front: [0.42, 0.12, 0.14], back: [-0.28, 0.12, 0.52], bs: 'palm' } } }), mv('kungfu', 'TAICHI', 14, { fists: { N: [1, 2], F: [1, 2] } }), mv('kungfu', 'TAICHI', 15, { armAt: { 0: { front: [0.34, -0.04, -0.05], back: [0.32, 0, -0.05], fs: 'none', bs: 'none' }, 1: { front: [0.42, 0.12, 0.14], back: [-0.28, 0.12, 0.52], bs: 'palm' } } }), mv('kungfu', 'TAICHI', 16, { armBy: 'hand', armAt: { 0: HOOK, 1: DROPHOOK, 3: ROOSTER3D, 4: ROOSTER3D, 6: HOOK } }), mv('kungfu', 'TAICHI', 17, { armBy: 'hand', armAt: { 0: DROPHOOK, 2: ROOSTER3D, 3: ROOSTER3D, 5: HOOK } }), mv('kungfu', 'TAICHI', 18, { palmPush: 1 }), mv('kungfu', 'TAICHI', 19, { armAt: { 1: NEEDLE } }), mv('kungfu', 'TAICHI', 20, { palmPush: 1 }), mv('kungfu', 'TAICHI', 21, { fists: { N: [0, 1, 2, 3] } }), mv('kungfu', 'TAICHI', 22, { palmPush: 1 }), mv('kungfu', 'TAICHI', 23, { armAt: { 1: { front: [0.34, -0.04, -0.05], back: [0.32, 0, -0.05], fs: 'none', bs: 'none' } } }), mv('kungfu', 'TAICHI', 24, { armAt: { 0: { front: [0.34, -0.04, -0.05], back: [0.32, 0, -0.05], fs: 'none', bs: 'none' } } }),
   mv('strike', 'BOXING', 'stance'), mv('strike', 'BOXING', 'jab'), mv('strike', 'BOXING', 'cross'), mv('strike', 'BOXING', 'onetwo'),
   mv('strike', 'BOXING', 'hook'), mv('strike', 'BOXING', 'upper'), mv('strike', 'BOXING', 'slip'), mv('strike', 'BOXING', 'weave'),
   mv('strike', 'BOXING', 'parry'), mv('strike', 'BOXING', 'footwork'),
@@ -234,7 +255,7 @@ var MOVES = [
 ].filter(function (m) { return window[m.lib] && LIB[m.lib]; }).map(function (m) {
   if (m.side === undefined) m.side = m.lib === 'TAICHI' ? TC_SIDE[m.key] : SIDE[m.lib];
   if (m.lib === 'TAICHI' && TC_STEPS[m.key]) { m.gaitOnly = TC_STEPS[m.key]; m.slides = true; }
-  if (m.lib === 'TAICHI' && m.key !== 14 && m.key !== 21) m.openHands = 1;   // (only Strike the Ears and Deflect, Parry and Punch make fists)
+  if (m.lib === 'TAICHI') m.openHands = 1;   // (open hands; the fists of Strike the Ears and Deflect, Parry and Punch are per move: `fists`)
   if (m.golf) { m.model = 'golfer'; m.pivots = true; }   // (the back foot turns on its toes in the finish)
   m.s = window[m.lib].LIST.filter(function (s) { return typeof m.key === 'number' ? s.n === m.key : s.id === m.key; })[0];
   m.slug = m.lib.toLowerCase() + '-' + m.key;
@@ -528,6 +549,15 @@ function pose3d(t) {
     if (tq) {
       var px = up ? (GOLFREF.side.sh.x - GOLFREF.side.hip.x) * K : 0, pz = up ? (Jf.sh.x - Jf.hip.x) * K * (flip ? -1 : 1) : 0;
       var cq = Math.cos(tq), sq = Math.sin(tq), x1 = px + (x - px) * cq - (z - pz) * sq; z = pz + (x - px) * sq + (z - pz) * cq; x = x1;
+    }
+    // `wy` (3D only, a lesson key): the waist turns that many degrees (+ = towards the lesson's near side) — cloud hands turn
+    // the body towards the upper hand, which a face-on drawing cannot show. Shoulders and arms turn the full amount about
+    // the base of the neck, the hips 40 % of it about their centre; the feet stay as they are.
+    var wyA = !pt && !cur.golf && typeof P0.wy === 'number' ? P0.wy * DEG * (sd.arms ? -1 : 1) : 0;
+    if (wyA && /^(shN|shF|eN|eF|hN|hF|hipN|hipF)$/.test(name)) {
+      var isHp = name.charAt(1) === 'i', tw2 = isHp ? 0.4 * wyA : wyA;
+      var px2 = isHp || mode === 'front' ? 0 : (Js.sh.x - Js.hip.x) * K, pz2 = isHp || !Jf ? 0 : (Jf.sh.x - Jf.hip.x) * K * (flip ? -1 : 1);
+      var cw = Math.cos(tw2), sw2 = Math.sin(tw2), x2 = px2 + (x - px2) * cw - (z - pz2) * sw2; z = pz2 + (x - px2) * sw2 + (z - pz2) * cw; x = x2;
     }
     // `lz`: the upper body leans sideways by that many degrees (+ = towards the lesson's near side: slipping a punch, bobbing
     // and weaving) — a side-view drawing cannot show it. Everything above the hips turns about the hips as one piece.
@@ -1290,25 +1320,29 @@ function poseAvatar(n, theta, move, pins, who) {
       bend = bend.clone().lerp(hold.bend || bend, hold.w); }
     // Tai Chi (`openHands`): elbows are sunk and soft, never locked — an arm drawn fully straight stops a little short; and a
     // raised hand is held about a fist in front of the head, never pressed against it
-    var tcFree = A === avatar && cur && cur.openHands && !(hold && hold.w > 0) && !(H.w > 0);
+    // (these rules give way gradually as a hand placed by plan takes over — switched off at once, the hand jumped 20–30 cm)
+    var tcW = A === avatar && cur && cur.openHands && !(H.w > 0) ? 1 - (hold && hold.w > 0 ? Math.min(1, hold.w) : 0) : 0;
+    var tcFree = tcW > 0.001;
     if (tcFree) {
+      var T0 = T.clone();
       var dS = T.distanceTo(S); if (dS > 0.95 * reach) T.sub(S).multiplyScalar(0.95 * reach / dS).add(S);
       var hc = wpos(B.Head).addScaledVector(UPV, 0.06), dh = T.distanceTo(hc);
       if (dh < 0.24) { var ov = T.clone().sub(hc); if (ov.lengthSq() < 1e-6) ov.copy(FW); ov.normalize().addScaledVector(FW, 0.6).normalize(); T.copy(hc).addScaledVector(ov, 0.24); }
       var hiW = smooth(0.12, 0.28, T.y - S.y) * (1 - smooth(0.1, 0.3, T.clone().sub(S).dot(FW)));   // raised beside the head: brought forward, in front of the forehead
       if (hiW > 0.01) T.addScaledVector(FW, 0.14 * hiW);
+      T.copy(T0.lerp(T, tcW));
     }
     // …and a lower hand drawn hanging at the thigh presses palm-down beside the hip, a little forward, elbow soft
     H.tcPress = 0;
-    if (tcFree && cur.key !== 1 && cur.key !== 24 && cur.key !== 19) {
+    if (tcFree && cur.key !== 1 && cur.key !== 24) {
       var rl = T.clone().sub(S), lowF = rl.dot(FW);
-      var pw2 = smooth(0.36, 0.46, -rl.y) * (1 - smooth(0.1, 0.2, lowF));
+      var pw2 = smooth(0.36, 0.46, -rl.y) * (1 - smooth(0.1, 0.2, lowF)) * tcW;
       if (pw2 > 0.01) {
         var Tp = S.clone().addScaledVector(UPV, -0.44).addScaledVector(FW, 0.2).addScaledVector(RT, 0.06 * side);
         T.lerp(Tp, pw2); H.tcPress = pw2;
       }
     }
-    H.tcFree = tcFree;
+    H.tcFree = tcFree; H.tcW = tcW;
     if (barPush) T.addScaledVector(FW, barPush);             // the bar kept just in front of the model's legs (they have thickness, the lesson's lines do not)
     if (H.w > 0) {                                           // hand on the floor: under where the lesson's arm reaches, as far as the arm allows
       var wy = d.wristH + H.adj, dy = S.y - wy, hl = Math.hypot(H.rel.x, H.rel.z), far = Math.sqrt(Math.max(0, reach * reach - dy * dy)), hd = Math.min(hl, far);
@@ -1355,7 +1389,10 @@ function poseAvatar(n, theta, move, pins, who) {
       setWQ(hand, wquat(hand).slerp(frameRot(tw(d.finger), UPV, fdir, hold.palm.clone().negate()).multiply(W0(H.X + 'Hand')), hold.w));
     }
     // (Tai Chi: open, relaxed hands — fingers gently curved — except the postures that punch)
+    // (`fists: { N: [frames], F: [frames] }`, lesson hands: that hand closes into a fist on those frames — the punching hand of
+    //  Deflect, Parry and Punch, both hands as they strike the ears — and stays open the rest of the time)
     var curlAir = A === avatar && cur && cur.openHands ? 0.12 : 1;
+    if (curlAir < 1 && cur.fists) { var lkF = sidesNow().arms ? (H.k === 'N' ? 'F' : 'N') : H.k; curlAir += (1 - curlAir) * framesClock(cur.fists[lkF]); }
     A.fist[H.X].forEach(function (p) { p[0].quaternion.copy(p[2]).multiply(IDQ.clone().slerp(p[1], (1 - H.w) * curlAir)); });
     if (H.w > 0) A.open[H.X].forEach(function (p) { p[0].quaternion.multiply(IDQ.clone().slerp(p[1], H.w)); });
     // shaped hands (per move, `armAt`): an open palm pushing forward — fingers up, palm to the front — or a hook hand —
@@ -1365,7 +1402,7 @@ function poseAvatar(n, theta, move, pins, who) {
     if (H.tcPress > 0.01) setWQ(hand, wquat(hand).slerp(frameRot(tw(d.finger), UPV, FW.clone().addScaledVector(RT, 0.25 * side).normalize(), UPV).multiply(W0(H.X + 'Hand')), H.tcPress));
     if (H.tcFree && cur.palmPush) {
       var rel = hand.getWorldPosition(new THREE.Vector3()).sub(S), fwdD = rel.dot(FW), upD = rel.y;
-      var pw = smooth(0.28, 0.42, fwdD) * (1 - smooth(0.12, 0.3, Math.abs(upD + 0.02)));
+      var pw = smooth(0.28, 0.42, fwdD) * (1 - smooth(0.12, 0.3, Math.abs(upD + 0.02))) * H.tcW;
       if (pw > 0.01) setWQ(hand, wquat(hand).slerp(frameRot(tw(d.finger), UPV, UPV.clone().addScaledVector(FW, 0.3).normalize(), FW.clone().negate()).multiply(W0(H.X + 'Hand')), pw));
     }
     if (hold && hold.shape && hold.w > 0 && H.w < 0.5) {
@@ -2211,16 +2248,50 @@ function bagCentre(A) {
  * forward (an open palm pushing), `back` the other (a hook hand). A side-view drawing cannot show an arm out to the side,
  * so single whip's hook hand pointed straight back and both arms made one stiff line — the mistake the lesson warns of. */
 var ARM_ROLE = null;
-function selfArmSpots(A, n, r) {
-  // (the key frame and the way through it from the clock: moves that only step — Tai Chi's — leave the lesson's r.seg at 0)
-  var AA = cur.armAt, fr = clip.frames, nF = fr.length, tot = 0, acc = 0, j = 0, kk = 0, B = A.B;
+// the key frame and the way through it, from the clock (moves that only step — Tai Chi's — leave the lesson's r.seg at 0)
+function clockFrame() {
+  var fr = clip.frames, nF = fr.length, tot = 0, acc = 0, j = 0, kk = 0;
   fr.forEach(function (f) { tot += f.d; });
   var tt = ((TIME_NOW % tot) + tot) % tot;
   for (var ii = 0; ii < nF; ii++) { if (tt < acc + fr[ii].d || ii === nF - 1) { j = ii; kk = Math.min(1, (tt - acc) / fr[ii].d); break; } acc += fr[ii].d; }
-  var j2 = (j + 1) % nF, ks = kk * kk * (3 - 2 * kk);
+  return { j: j, j2: (j + 1) % nF, k: kk };
+}
+// how much the clock is on the listed key frames (0…1, eased in and out between frames)
+function framesClock(list) {
+  if (!list || !list.length || !clip) return 0;
+  var c = clockFrame(), w = (list.indexOf(c.j) >= 0 ? 1 - c.k : 0) + (list.indexOf(c.j2) >= 0 ? c.k : 0);
+  return w * w * (3 - 2 * w);
+}
+function selfArmSpots(A, n, r) {
+  var AA = cur.armAt, B = A.B, cf = clockFrame(), j = cf.j, j2 = cf.j2, kk = cf.k, ks = kk * kk * (3 - 2 * kk);
   var fw = A.fwd.clone().applyQuaternion(wquat(B.Hips).multiply(A.RQ.Hips.clone().invert())); fw.y = 0; fw.normalize();
   var sideN = wpos(B.RightArm).sub(wpos(B.LeftArm)); sideN.y = 0; sideN.addScaledVector(fw, -sideN.dot(fw)).normalize();
   var side = { N: sideN, F: sideN.clone().negate() }, base = wpos(B.LeftArm).add(wpos(B.RightArm)).multiplyScalar(0.5);
+  // Spots given per hand (`armBy: 'hand'`, frame entries { N: [...], F: [...], mid: { N, F } }): each hand keeps its own path,
+  // so hands that change places (cloud hands: the upper one comes down as the lower one rises) glide instead of swapping
+  // roles mid-way; `mid` is where that hand is halfway to the next frame — the path bends through it (they pass each
+  // other apart, not through each other). (In lesson terms: the Mirror button swaps N and F.)
+  if (cur.armBy === 'hand') {
+    var swp = sidesNow().arms, out2 = null;
+    var P3 = function (e, h) { return base.clone().addScaledVector(fw, e[0]).addScaledVector(UPV, e[1]).addScaledVector(side[h], e[2]); };
+    ['N', 'F'].forEach(function (h) {
+      var lk = swp ? (h === 'N' ? 'F' : 'N') : h, Ea = AA[j], Eb = AA[j2];
+      var a = Ea && Ea[lk] ? P3(Ea[lk], h) : null, b = Eb && Eb[lk] ? P3(Eb[lk], h) : null;
+      if (!a && !b) return;
+      var at;
+      if (a && b) {
+        var md = Ea.mid && Ea.mid[lk] ? P3(Ea.mid[lk], h) : null;
+        if (md) {                                             // a curve through mid: c = 2·mid − (a+b)/2
+          var c = md.clone().multiplyScalar(2).sub(a.clone().add(b).multiplyScalar(0.5)), u = 1 - ks;
+          at = a.clone().multiplyScalar(u * u).addScaledVector(c, 2 * ks * u).addScaledVector(b, ks * ks);
+        } else at = a.clone().lerp(b, ks);
+      } else at = a || b;
+      out2 = out2 || {};
+      var E2 = (ks < 0.5 ? Ea : Eb) || Ea || Eb, shp2 = E2 && E2[lk + 's'];
+      out2[h] = { at: at, w: a && b ? 1 : (a ? 1 - ks : ks), shape: shp2 && shp2 !== 'none' ? shp2 : null, reach: 1 };
+    });
+    return out2;
+  }
   // which hand is the front one: decided where the lesson's hands are clearly apart, then kept (crossed at the wrists they
   // are level, and a choice made frame by frame swapped the hands' spots back and forth)
   var dN = n.hN.clone().sub(n.sh).dot(fw), dF = n.hF.clone().sub(n.sh).dot(fw), front;
