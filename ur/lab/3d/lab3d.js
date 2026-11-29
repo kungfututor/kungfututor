@@ -23,7 +23,7 @@ var CATS = [
 var LIB = {
   STANCES: [P('功夫步型', 'Kung fu stances'), '../../kungfu/stances/'], STRIKES: [P('功夫拳腳', 'Kung fu strikes'), '../../kungfu/strikes/'],
   TAICHI: [P('太極拳', 'Tai Chi'), '../../kungfu/tai-chi/'], LETHWEI: [P('緬甸拳', 'Lethwei'), '../../combat/lethwei/'],
-  MUAYTHAI: [P('泰拳', 'Muay Thai'), '../../combat/muay-thai/'], FENCING: [P('擊劍', 'Fencing'), '../../combat/fencing/'], TAEKWONDO: [P('跆拳道', 'Taekwondo'), '../../combat/taekwondo/'], BOXING: [P('拳擊', 'Boxing'), '../../combat/boxing/'],
+  MUAYTHAI: [P('泰拳', 'Muay Thai'), '../../combat/muay-thai/'], GYMNASTICS: [P('體操', 'Gymnastics'), '../../sports/gymnastics/'], FENCING: [P('擊劍', 'Fencing'), '../../combat/fencing/'], TAEKWONDO: [P('跆拳道', 'Taekwondo'), '../../combat/taekwondo/'], BOXING: [P('拳擊', 'Boxing'), '../../combat/boxing/'],
   MMA: [P('綜合格鬥', 'MMA'), '../../combat/mma/'], JUDO: [P('柔道', 'Judo'), '../../combat/judo/'],
   BJJ: [P('巴西柔術', 'BJJ'), '../../combat/bjj/'], WRESTLING: [P('摔跤', 'Wrestling'), '../../combat/wrestling/'],
   SELFDEF: [P('防身術', 'Self-defence'), '../../self-defence/basics/'], KRAV: [P('以色列格鬥術', 'Krav Maga'), '../../self-defence/krav-maga/'],
@@ -125,6 +125,12 @@ var MOVES = [
   mv('strike', 'BOXING', 'parry'), mv('strike', 'BOXING', 'footwork'),
   // (the back kick and spinning hook kick turn the body round (face −1): the step planner reads that turn as the feet
   //  swapping places and throws the body a metre — so the planner is off and the body pivots on the lead foot: pivotFoot)
+  // gymnastics floor basics: the lesson places hands, feet, back and head on the mat itself (absolute positions).
+  // Not here yet (2D lessons only): the handstand and both rolls — the 3D model's arms are shorter than the drawing's, so
+  // the body sinks until the head is on the mat (a headstand, rolling over the top of the head); and the L-sit, whose
+  // parallettes are not drawn in 3D yet.
+  mv('fitness', 'GYMNASTICS', 'hollow'), mv('fitness', 'GYMNASTICS', 'candle'), mv('fitness', 'GYMNASTICS', 'bridge'),
+  mv('fitness', 'GYMNASTICS', 'jump'), mv('fitness', 'GYMNASTICS', 'tuck'), mv('fitness', 'GYMNASTICS', 'pike'),
   // (fencing footwork: the lesson places every foot itself, step by step — the step planner is not needed: gait false)
   mv('strike', 'FENCING', 'guard', { sword: 1 }), mv('strike', 'FENCING', 'advance', { sword: 1, gait: false }), mv('strike', 'FENCING', 'retreat', { sword: 1, gait: false }), mv('strike', 'FENCING', 'lunge', { sword: 1 }), mv('strike', 'FENCING', 'parry4', { sword: 1 }),
   mv('strike', 'FENCING', 'parry6', { sword: 1 }), mv('strike', 'FENCING', 'disengage', { sword: 1 }), mv('strike', 'FENCING', 'beat', { sword: 1 }), mv('strike', 'FENCING', 'fleche', { sword: 1, gait: false }), mv('strike', 'FENCING', 'cut', { sword: 1 }),
