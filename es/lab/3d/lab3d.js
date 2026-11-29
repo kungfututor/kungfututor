@@ -49,6 +49,8 @@ var HOOK = { F: [-0.4, 0.02, 0.52], Fs: 'hook' }, DROPHOOK = { F: [-0.42, 0.12, 
 // golden rooster: the raised hand in front of the face, fingers up, its elbow over the lifted knee
 var ROOSTER3D = { F: [0.26, 0.1, 0.1], Fs: 'none' };
 // needle at the sea bottom: the fingers point down and forward in front of the body's centre line
+// white crane: the upper hand out in front of the forehead, a forearm's length off it (not beside the ear)
+var CRANE3D = { N: [0.32, 0.3, 0.24], Ns: 'none' };
 var NEEDLE = { front: [0.34, -0.45, 0.04], fs: 'none' };   // (within arm's reach: further out it stopped short, beside the thigh)
 // cloud hands, per hand: the upper hand in front of the face, the lower in front of the belly, crossed over towards the
 // side the body turns to; on the way the upper hand comes down out at its own side while the lower one rises across the middle
@@ -56,8 +58,10 @@ var CLOUD_UP = [0.3, 0.12, 0.1], CLOUD_LOW = [0.26, -0.42, -0.12], CLOUD_DOWN = 
 var CLOUD = {
   0: { N: CLOUD_UP, F: CLOUD_LOW, mid: { N: CLOUD_DOWN, F: CLOUD_RISE } },   // weight shifts across, the hands change over
   1: { N: CLOUD_LOW, F: CLOUD_UP },
-  2: { N: CLOUD_LOW, F: CLOUD_UP },                                           // the other foot steps in
-  3: { N: CLOUD_LOW, F: CLOUD_UP, mid: { N: CLOUD_RISE, F: CLOUD_DOWN } }     // …steps out again as the hands change back
+  2: { N: CLOUD_LOW, F: CLOUD_UP, mid: { N: CLOUD_RISE, F: CLOUD_DOWN } },   // the other foot steps in, the hands change back
+  3: { N: CLOUD_UP, F: CLOUD_LOW },                                           // the first foot steps out again: the body has travelled
+  4: { N: CLOUD_UP, F: CLOUD_LOW, mid: { N: CLOUD_DOWN, F: CLOUD_RISE } },   // (its hold) …and the walk home, the same side-step the other way
+  5: { N: CLOUD_LOW, F: CLOUD_UP, mid: { N: CLOUD_RISE, F: CLOUD_DOWN } }
 };
 var TC_SIDE = { 2: 'l', 3: 'legs', 4: 'legs', 5: 'l', 7: 'l', 9: 'l', 11: 'l', 12: 'legs', 15: 'l', 16: 'l', 19: 'legs', 20: 'legs', 21: 'legs', 22: 'l' };
 // judo grips (3D holds): your right hand on their left lapel, your left hand on their right sleeve below the elbow — and theirs
@@ -114,7 +118,7 @@ var MOVES = [
   mv('kungfu', 'STRIKES', 'side', { mode: 'front', fix: { 0: { su: 12, sl: 4, laN: 0.45, fu: -12, fl: -4, laF: 0.45 }, 1: { su: 12, sl: 4, laN: 0.45, fu: -12, fl: -4, laF: 0.45 }, 2: { su: 12, sl: 4, laN: 0.45, fu: -12, fl: -4, laF: 0.45 }, 3: { su: 12, sl: 4, laN: 0.45, fu: -12, fl: -4, laF: 0.45 }, 4: { su: 12, sl: 4, laN: 0.45, fu: -12, fl: -4, laF: 0.45 } } }), mv('kungfu', 'STRIKES', 'snap'), mv('kungfu', 'STRIKES', 'heel'), mv('kungfu', 'STRIKES', 'stretch'),
   mv('kungfu', 'WINGCHUN', 'stance', { mode: 'both', gait: false, pivots: true }), mv('kungfu', 'WINGCHUN', 'punch'), mv('kungfu', 'WINGCHUN', 'chain'), mv('kungfu', 'WINGCHUN', 'tan'),
   mv('kungfu', 'WINGCHUN', 'bong', { mode: 'front' }), mv('kungfu', 'WINGCHUN', 'fuk'), mv('kungfu', 'WINGCHUN', 'pak', { mode: 'front' }), mv('kungfu', 'WINGCHUN', 'kick'),
-  mv('kungfu', 'TAICHI', 1), mv('kungfu', 'TAICHI', 2), mv('kungfu', 'TAICHI', 3), mv('kungfu', 'TAICHI', 4, { palmPush: 1 }), mv('kungfu', 'TAICHI', 5), mv('kungfu', 'TAICHI', 6, { palmPush: 1 }), mv('kungfu', 'TAICHI', 7, { palmPush: 1, armBy: 'hand', armAt: { 0: PENG, 2: JI } }), mv('kungfu', 'TAICHI', 8, { palmPush: 1, armBy: 'hand', armAt: { 1: PENG, 3: JI } }), mv('kungfu', 'TAICHI', 9, { armAt: { 0: { back: [-0.4, 0.02, 0.52] }, 1: { front: [0.48, 0.14, 0.1], back: [-0.42, 0.04, 0.55] } }, fix: { 1: { fz: 1.6 } } }), mv('kungfu', 'TAICHI', 10, { mode: 'front', armBy: 'hand', armAt: CLOUD }), mv('kungfu', 'TAICHI', 11, { armAt: { 0: { back: [-0.4, 0.02, 0.52] }, 1: { front: [0.48, 0.14, 0.1], back: [-0.42, 0.04, 0.55] } }, fix: { 1: { fz: 1.6 } } }), mv('kungfu', 'TAICHI', 12, { palmPush: 1, armAt: { 0: { front: [0.48, 0.14, 0.1], back: [-0.42, 0.04, 0.55] } }, fix: { 0: { fz: 1.6 } } }),
+  mv('kungfu', 'TAICHI', 1), mv('kungfu', 'TAICHI', 2), mv('kungfu', 'TAICHI', 3, { armBy: 'hand', armAt: { 1: CRANE3D, 2: CRANE3D } }), mv('kungfu', 'TAICHI', 4, { palmPush: 1 }), mv('kungfu', 'TAICHI', 5), mv('kungfu', 'TAICHI', 6, { palmPush: 1 }), mv('kungfu', 'TAICHI', 7, { palmPush: 1, armBy: 'hand', armAt: { 0: PENG, 2: JI } }), mv('kungfu', 'TAICHI', 8, { palmPush: 1, armBy: 'hand', armAt: { 1: PENG, 3: JI } }), mv('kungfu', 'TAICHI', 9, { armAt: { 0: { back: [-0.4, 0.02, 0.52] }, 1: { front: [0.48, 0.14, 0.1], back: [-0.42, 0.04, 0.55] } }, fix: { 1: { fz: 1.6 } } }), mv('kungfu', 'TAICHI', 10, { mode: 'front', travel: 1, armBy: 'hand', armAt: CLOUD }), mv('kungfu', 'TAICHI', 11, { armAt: { 0: { back: [-0.4, 0.02, 0.52] }, 1: { front: [0.48, 0.14, 0.1], back: [-0.42, 0.04, 0.55] } }, fix: { 1: { fz: 1.6 } } }), mv('kungfu', 'TAICHI', 12, { palmPush: 1, armAt: { 0: { front: [0.48, 0.14, 0.1], back: [-0.42, 0.04, 0.55] } }, fix: { 0: { fz: 1.6 } } }),
   mv('kungfu', 'TAICHI', 13, { armAt: { 0: { front: [0.34, -0.04, -0.05], back: [0.32, 0, -0.05], fs: 'none', bs: 'none' }, 1: { front: [0.42, 0.12, 0.14], back: [-0.28, 0.12, 0.52], bs: 'palm' } } }), mv('kungfu', 'TAICHI', 14, { fists: { N: [1, 2], F: [1, 2] } }), mv('kungfu', 'TAICHI', 15, { armAt: { 0: { front: [0.34, -0.04, -0.05], back: [0.32, 0, -0.05], fs: 'none', bs: 'none' }, 1: { front: [0.42, 0.12, 0.14], back: [-0.28, 0.12, 0.52], bs: 'palm' } } }), mv('kungfu', 'TAICHI', 16, { armBy: 'hand', armAt: { 0: HOOK, 1: DROPHOOK, 3: ROOSTER3D, 4: ROOSTER3D, 6: HOOK } }), mv('kungfu', 'TAICHI', 17, { armBy: 'hand', armAt: { 0: DROPHOOK, 2: ROOSTER3D, 3: ROOSTER3D, 5: HOOK } }), mv('kungfu', 'TAICHI', 18, { palmPush: 1 }), mv('kungfu', 'TAICHI', 19, { armAt: { 1: NEEDLE } }), mv('kungfu', 'TAICHI', 20, { palmPush: 1 }), mv('kungfu', 'TAICHI', 21, { fists: { N: [0, 1, 2, 3] } }), mv('kungfu', 'TAICHI', 22, { palmPush: 1 }), mv('kungfu', 'TAICHI', 23, { armAt: { 1: { front: [0.34, -0.04, -0.05], back: [0.32, 0, -0.05], fs: 'none', bs: 'none' } } }), mv('kungfu', 'TAICHI', 24, { armAt: { 0: { front: [0.34, -0.04, -0.05], back: [0.32, 0, -0.05], fs: 'none', bs: 'none' } } }),
   mv('strike', 'BOXING', 'stance'), mv('strike', 'BOXING', 'jab'), mv('strike', 'BOXING', 'cross'), mv('strike', 'BOXING', 'onetwo'),
   mv('strike', 'BOXING', 'hook'), mv('strike', 'BOXING', 'upper'), mv('strike', 'BOXING', 'slip'), mv('strike', 'BOXING', 'weave'),
@@ -272,7 +276,7 @@ function hiddenSvg() {
 }
 var sideP = new KTFigure.Player(hiddenSvg(), { autoplay: false });
 var frontP = new KTFigure.Player(hiddenSvg(), { autoplay: false });
-var cur = null, clip = null, x0 = 0, OPT = { groundY: FLOOR + 3, scale: 1, cx: 0 }, GOLFREF = null;
+var cur = null, clip = null, x0 = 0, xf0 = 0, OPT = { groundY: FLOOR + 3, scale: 1, cx: 0 }, GOLFREF = null;
 var KTFigure_BASE = { x: 200, lift: 0, t: 0, h: 0, su: 8, sl: 14, fu: -8, fl: -2, tu: 3, tl: 0, bu: -3, bl: 0 };
 
 function build(m, view) {
@@ -301,6 +305,7 @@ function loadMove(m) {
   if (mode !== 'front') { clip = build(m, 'side'); sideP.load(clip); }
   if (mode !== 'side') { var fc = build(m, 'front'); frontP.load(fc); if (mode === 'front') { clip = fc; } }
   x0 = mode === 'front' ? 0 : solveAt(sideP, 0, true).J.hip.x;
+  xf0 = mode === 'front' && m.travel ? solveAt(frontP, 0, false).J.hip.x : 0;
   GOLFREF = null;
   if (m.golf) {                                             // the address posture seen from the side and from the front
     var setup = window.GOLF.LIST.filter(function (s) { return s.id === 'setup'; })[0];
@@ -458,6 +463,8 @@ function pose3d(t) {
     gTurn = Math.acos(Math.min(1, (typeof P0.sw === 'number' ? P0.sw : 16) / 16)) * gside;
     hTurn = Math.acos(Math.min(1, (typeof P0.hw === 'number' ? P0.hw : 9) / 9)) * gside;
   }
+  // `travel` (a front-view move that goes sideways across the floor — cloud hands): the lesson's hips move along x, and so does the body
+  var hzF = cur.travel && Jf && mode === 'front' ? (Jf.hip.x - xf0) * K * (sd.legs ? -1 : 1) : 0;
   function V(name, pt) {
     var src = name, flip = false;
     if (!pt && ((sd.legs && /^(hip|k|a|t)[NF]$/.test(name)) || (sd.arms && /^(sh|e|h)[NF]$/.test(name)))) {
@@ -565,6 +572,7 @@ function pose3d(t) {
       var la0 = P0.lz * DEG * (sd.arms ? -1 : 1), hy0 = (FLOOR - Js.hip.y) * K, dy0 = y - hy0, cl = Math.cos(la0), sl0 = Math.sin(la0);
       y = hy0 + dy0 * cl - z * sl0; z = dy0 * sl0 + z * cl;
     }
+    if (!pt) z += hzF;
     return new THREE.Vector3(hx + x * cos + z * sin, y, -x * sin + z * cos);
   }
   var at = (S ? sideP : frontP).poseAt(t);

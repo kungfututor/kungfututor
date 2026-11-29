@@ -68,6 +68,13 @@
   var CLOUD_A = m(FR, { fN: { x: 12, y: 80 }, fF: { x: -30, y: 84 }, kbN: 1, kbF: -1, ftN: 90, ftF: -90, su: 30, sl: 205, luN: 0.4, laN: 0.9, fu: 20, fl: 45, luF: 0.7, laF: 0.8, wy: 30 });
   var CLOUD_B = m(FR, { fN: { x: 30, y: 84 }, fF: { x: -12, y: 80 }, kbN: 1, kbF: -1, ftN: 90, ftF: -90, su: -20, sl: -45, luN: 0.7, laN: 0.8, fu: -30, fl: -205, luF: 0.4, laF: 0.9, wy: -30 });
   var CLOUD_C = m(CLOUD_B, { fN: { x: 14, y: 83 }, fF: { x: -4, y: 82 } });   // the trailing foot steps in, feet parallel and close
+  // Cloud Hands travels sideways: each cycle the body moves on about a foot-length (XF = where the front view's hips start).
+  // On the floor: A has the feet at 12 and -30; B shifts the hips over the far foot; C brings the near foot in beside it;
+  // A2 steps the far foot out again, 24 further on. The walk home (back) is the same side-step the other way.
+  var XF = 205;
+  CLOUD_A = m(CLOUD_A, { x: XF }); CLOUD_B = m(CLOUD_B, { x: XF - 18 }); CLOUD_C = m(CLOUD_C, { x: XF - 26 });
+  var CLOUD_A2 = m(CLOUD_A, { x: XF - 24 });
+  var CLOUD_HOME = m(CLOUD_B, { x: XF - 21, fN: { x: 9, y: 83 }, fF: { x: -9, y: 83 } });   // going home: the far foot closes in…
 
   /* bars by stance type */
   var BARS = {
@@ -165,7 +172,9 @@
       front: true,
       f: [[CLOUD_A, t2('重心移向一側，上手在臉前、下手在腹前', 'Weight shifts to one side; upper hand in front of the face, lower hand in front of the belly'), 'in'],
           [CLOUD_B, t2('轉腰，兩手上下交換，如雲般畫圓', 'Turn the waist; the hands swap high and low, circling like clouds'), 'out'],
-          [CLOUD_C, t2('側行步：另一腳收至旁邊，兩腳平行', 'Side-step: the other foot comes in beside it, feet parallel'), 'in']],
+          [CLOUD_C, t2('側行步：另一腳收至旁邊，兩腳平行', 'Side-step: the other foot comes in beside it, feet parallel'), 'in'],
+          [CLOUD_A2, t2('再向側開一步，身體橫向移動，兩手繼續交換', 'Step out to the side again: the body travels across as the hands keep swapping'), 'out']],
+      back: [[CLOUD_HOME, 1300]],      // …and the near foot steps out (back to the first frame): the same side-step, the other way
       key: t2('以腰帶手，眼隨上手，側步時腳尖向前', 'The waist moves the hands; eyes follow the upper hand; toes forward as you side-step'),
       mis: t2('只動手不轉腰；側步時起伏；兩腳過寬。', 'Moving only the arms; bobbing up and down; feet too wide.'),
       img: t2('兩手像天上的雲一樣連綿不斷地流動，共三次。', 'The hands drift continuously like clouds across the sky; three times.') },
