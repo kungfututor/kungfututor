@@ -23,7 +23,7 @@ var CATS = [
 var LIB = {
   STANCES: [P('功夫步型', 'Kung fu stances'), '../../kungfu/stances/'], STRIKES: [P('功夫拳腳', 'Kung fu strikes'), '../../kungfu/strikes/'],
   TAICHI: [P('太極拳', 'Tai Chi'), '../../kungfu/tai-chi/'], LETHWEI: [P('緬甸拳', 'Lethwei'), '../../combat/lethwei/'],
-  MUAYTHAI: [P('泰拳', 'Muay Thai'), '../../combat/muay-thai/'], BOXING: [P('拳擊', 'Boxing'), '../../combat/boxing/'],
+  MUAYTHAI: [P('泰拳', 'Muay Thai'), '../../combat/muay-thai/'], TAEKWONDO: [P('跆拳道', 'Taekwondo'), '../../combat/taekwondo/'], BOXING: [P('拳擊', 'Boxing'), '../../combat/boxing/'],
   MMA: [P('綜合格鬥', 'MMA'), '../../combat/mma/'], JUDO: [P('柔道', 'Judo'), '../../combat/judo/'],
   BJJ: [P('巴西柔術', 'BJJ'), '../../combat/bjj/'], WRESTLING: [P('摔跤', 'Wrestling'), '../../combat/wrestling/'],
   SELFDEF: [P('防身術', 'Self-defence'), '../../self-defence/basics/'], KRAV: [P('以色列格鬥術', 'Krav Maga'), '../../self-defence/krav-maga/'],
@@ -34,7 +34,7 @@ var LIB = {
 // Which side a move shows first. The 2D lessons draw the near (right) limbs in front; these say what is correct:
 // the striking arts teach right-handers to stand left foot forward (orthodox), and each Tai Chi posture has its
 // own side in the 24-form ('legs' = only the legs are mirrored, where the form uses the opposite hand and foot).
-var SIDE = { BOXING: 'l', MUAYTHAI: 'l', LETHWEI: 'l', MMA: 'l', KRAV: 'l', SELFDEF: 'l' };
+var SIDE = { BOXING: 'l', MUAYTHAI: 'l', TAEKWONDO: 'l', LETHWEI: 'l', MMA: 'l', KRAV: 'l', SELFDEF: 'l' };
 // Postures 16 and 17 (drop stance, then up on one leg): the lesson places the legs exactly — the stretched foot slides out along the
 // floor, as it does in the form, and the hips travel on to it — so steps are planned only for the walk back to the start (these stretches).
 var TC_STEPS = { 16: [4, 5, 6], 17: [3, 4, 5] };
@@ -123,6 +123,10 @@ var MOVES = [
   mv('strike', 'BOXING', 'stance'), mv('strike', 'BOXING', 'jab'), mv('strike', 'BOXING', 'cross'), mv('strike', 'BOXING', 'onetwo'),
   mv('strike', 'BOXING', 'hook'), mv('strike', 'BOXING', 'upper'), mv('strike', 'BOXING', 'slip'), mv('strike', 'BOXING', 'weave'),
   mv('strike', 'BOXING', 'parry'), mv('strike', 'BOXING', 'footwork'),
+  // (the back kick and spinning hook kick turn the body round (face −1): the step planner reads that turn as the feet
+  //  swapping places and throws the body a metre — so the planner is off and the body pivots on the lead foot: pivotFoot)
+  mv('strike', 'TAEKWONDO', 'stance'), mv('strike', 'TAEKWONDO', 'punch'), mv('strike', 'TAEKWONDO', 'front'), mv('strike', 'TAEKWONDO', 'bandal'), mv('strike', 'TAEKWONDO', 'cut'),
+  mv('strike', 'TAEKWONDO', 'side'), mv('strike', 'TAEKWONDO', 'back', { gait: false, pivotFoot: 1, pivots: true }), mv('strike', 'TAEKWONDO', 'axe'), mv('strike', 'TAEKWONDO', 'head'), mv('strike', 'TAEKWONDO', 'hook', { gait: false, pivotFoot: 1, pivots: true }),
   mv('strike', 'MUAYTHAI', 'stance'), mv('strike', 'MUAYTHAI', 'jab'), mv('strike', 'MUAYTHAI', 'cross'), mv('strike', 'MUAYTHAI', 'teep'),
   mv('strike', 'MUAYTHAI', 'kick'), mv('strike', 'MUAYTHAI', 'lowkick'), mv('strike', 'MUAYTHAI', 'elbow'), mv('strike', 'MUAYTHAI', 'knee'),
   mv('strike', 'MUAYTHAI', 'check'), mv('strike', 'MUAYTHAI', 'clinch', { duo: 1, fix: { 2: { ot: 50, oh: 14, ox: 240 }, 3: { ot: 50, oh: 14, ox: 240 } }, holds: [   // both hands cupped behind their head, elbows down on the collarbones
@@ -774,9 +778,20 @@ function planGait() {
   GAIT.pin = pin; GAIT.pm = pm; GAIT.ball = landed;
 }
 // the lesson's joints at time t, moved so that planted feet stay planted and stepping feet step
+// `pivotFoot` (a move that spins on one foot that never leaves the floor — the back kick, the spinning hook kick): the lesson
+// turns the figure round (face −1), which in 3D turns the body about its hips and swings both feet round an arc. Instead the
+// whole body is moved so that the ball of this foot (the lesson's N = near / lead foot) keeps its spot: it pivots in place.
+var PIVOT0 = null;
+function pivotOnFoot(t, n) {
+  var k = sidesNow().legs ? 'F' : 'N';                         // the model's joint that shows the lesson's lead foot
+  if (!PIVOT0 || PIVOT0.move !== cur || PIVOT0.k !== k) { var n0 = rawJoints(0).n; PIVOT0 = { move: cur, k: k, x: n0['t' + k].x, z: n0['t' + k].z }; }
+  var dx = PIVOT0.x - n['t' + k].x, dz = PIVOT0.z - n['t' + k].z;      // (the ball of the foot stays; the heel swings round it)
+  Object.keys(n).forEach(function (m) { n[m].x += dx; n[m].z += dz; });
+}
 function lessonJoints(t) {
   var q = rawJoints(t), n = q.n, r = q.r, G = GAIT;
   if (cur && cur.belt) beltSteps(t, n);
+  if (!G && cur && cur.pivotFoot) pivotOnFoot(t, n);
   if (!G) return q;
   var nF = G.key.length, j = Math.min(nF - 1, r.seg), k = r.k, S = G.seg[j], A = G.key[j], B = G.key[(j + 1) % nF], C0 = G.C[j], C1 = G.C[j + 1];
   var cx = C0.x, cz = C0.z;
