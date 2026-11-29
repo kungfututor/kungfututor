@@ -23,7 +23,7 @@ var CATS = [
 var LIB = {
   STANCES: [P('功夫步型', 'Kung fu stances'), '../../kungfu/stances/'], STRIKES: [P('功夫拳腳', 'Kung fu strikes'), '../../kungfu/strikes/'],
   TAICHI: [P('太極拳', 'Tai Chi'), '../../kungfu/tai-chi/'], LETHWEI: [P('緬甸拳', 'Lethwei'), '../../combat/lethwei/'],
-  MUAYTHAI: [P('泰拳', 'Muay Thai'), '../../combat/muay-thai/'], TAEKWONDO: [P('跆拳道', 'Taekwondo'), '../../combat/taekwondo/'], BOXING: [P('拳擊', 'Boxing'), '../../combat/boxing/'],
+  MUAYTHAI: [P('泰拳', 'Muay Thai'), '../../combat/muay-thai/'], FENCING: [P('擊劍', 'Fencing'), '../../combat/fencing/'], TAEKWONDO: [P('跆拳道', 'Taekwondo'), '../../combat/taekwondo/'], BOXING: [P('拳擊', 'Boxing'), '../../combat/boxing/'],
   MMA: [P('綜合格鬥', 'MMA'), '../../combat/mma/'], JUDO: [P('柔道', 'Judo'), '../../combat/judo/'],
   BJJ: [P('巴西柔術', 'BJJ'), '../../combat/bjj/'], WRESTLING: [P('摔跤', 'Wrestling'), '../../combat/wrestling/'],
   SELFDEF: [P('防身術', 'Self-defence'), '../../self-defence/basics/'], KRAV: [P('以色列格鬥術', 'Krav Maga'), '../../self-defence/krav-maga/'],
@@ -125,6 +125,9 @@ var MOVES = [
   mv('strike', 'BOXING', 'parry'), mv('strike', 'BOXING', 'footwork'),
   // (the back kick and spinning hook kick turn the body round (face −1): the step planner reads that turn as the feet
   //  swapping places and throws the body a metre — so the planner is off and the body pivots on the lead foot: pivotFoot)
+  // (fencing footwork: the lesson places every foot itself, step by step — the step planner is not needed: gait false)
+  mv('strike', 'FENCING', 'guard', { sword: 1 }), mv('strike', 'FENCING', 'advance', { sword: 1, gait: false }), mv('strike', 'FENCING', 'retreat', { sword: 1, gait: false }), mv('strike', 'FENCING', 'lunge', { sword: 1 }), mv('strike', 'FENCING', 'parry4', { sword: 1 }),
+  mv('strike', 'FENCING', 'parry6', { sword: 1 }), mv('strike', 'FENCING', 'disengage', { sword: 1 }), mv('strike', 'FENCING', 'beat', { sword: 1 }), mv('strike', 'FENCING', 'fleche', { sword: 1, gait: false }), mv('strike', 'FENCING', 'cut', { sword: 1 }),
   mv('strike', 'TAEKWONDO', 'stance'), mv('strike', 'TAEKWONDO', 'punch'), mv('strike', 'TAEKWONDO', 'front'), mv('strike', 'TAEKWONDO', 'bandal'), mv('strike', 'TAEKWONDO', 'cut'),
   mv('strike', 'TAEKWONDO', 'side'), mv('strike', 'TAEKWONDO', 'back', { gait: false, pivotFoot: 1, pivots: true }), mv('strike', 'TAEKWONDO', 'axe'), mv('strike', 'TAEKWONDO', 'head'), mv('strike', 'TAEKWONDO', 'hook', { gait: false, pivotFoot: 1, pivots: true }),
   mv('strike', 'MUAYTHAI', 'stance'), mv('strike', 'MUAYTHAI', 'jab'), mv('strike', 'MUAYTHAI', 'cross'), mv('strike', 'MUAYTHAI', 'teep'),
@@ -408,6 +411,13 @@ var barbell = new THREE.Group(); scene.add(barbell); barbell.visible = false;
 // a rattan stick held in the right hand (Filipino martial arts): 64 lesson units above the grip, 10 below (the butt shows under the fist)
 var stickGeo = new THREE.CylinderGeometry(0.012, 0.013, 74 * K, 12); stickGeo.translate(0, (64 - 10) / 2 * K, 0);
 var stick = new THREE.Mesh(stickGeo, std('#8B5A2B', 0.7)); stick.castShadow = true; stick.visible = false; scene.add(stick);
+// a fencing sword in the right hand (the lesson's `bk` angle, like the stick's `sk`): 90 cm blade from the bell guard, grip below it
+var sword = new THREE.Group(); sword.visible = false; scene.add(sword);
+(function () {
+  var bl = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.005, 0.9, 8), std('#C9CDD3', 0.25, 0.9)); bl.position.y = 0.05 + 0.45; bl.castShadow = true; sword.add(bl);
+  var bell = new THREE.Mesh(new THREE.SphereGeometry(0.065, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2.4), std('#D7DADF', 0.3, 0.8)); bell.rotation.x = Math.PI; bell.position.y = 0.07; bell.castShadow = true; sword.add(bell);
+  var grip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.13, 10), std('#1B1D22', 0.8)); grip.position.y = -0.02; sword.add(grip);
+})();
 // a golf club (shaft along +Y from the grip, head at the far end) and a ball
 var club = new THREE.Group(); club.visible = false; scene.add(club);
 var clubShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0055, 1, 10), std('#B8BCC4', 0.35)); clubShaft.castShadow = true; club.add(clubShaft);
@@ -2215,6 +2225,13 @@ function drawClub(r) {
   golfBall.visible = golfBall.visible && !(r.pose.bt > 0.05 && r.pose.bv > 0.5) && !(r.pose.bt > 0.5);
 }
 function drawStick(r) {
+  sword.visible = !!(cur.sword && avatar);
+  if (sword.visible) {
+    var Bs = avatar.B, Xs = sidesNow().arms ? 'Left' : 'Right', ws = wpos(Bs[Xs + 'Hand']), as = (r.pose.bk || 90) * Math.PI / 180;
+    sword.position.copy(ws.add(wpos(Bs[Xs + 'HandMiddle1']).sub(ws).multiplyScalar(0.62)));
+    var ds = new THREE.Vector3(Math.sin(as), -Math.cos(as), 0).applyAxisAngle(UPV, r.theta);
+    sword.quaternion.setFromUnitVectors(UPV, ds.normalize());
+  }
   stick.visible = !!(cur.stick && avatar && (r.pose.sv === undefined || r.pose.sv > 0.5));
   if (!stick.visible) return;
   var B = avatar.B, X = sidesNow().arms ? 'Left' : 'Right', w = wpos(B[X + 'Hand']), a = (r.pose.sk || 0) * Math.PI / 180;
