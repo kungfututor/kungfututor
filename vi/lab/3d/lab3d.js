@@ -134,8 +134,10 @@ var MOVES = [
   // (fencing footwork: the lesson places every foot itself, step by step — the step planner is not needed: gait false)
   mv('strike', 'FENCING', 'guard', { sword: 1 }), mv('strike', 'FENCING', 'advance', { sword: 1, gait: false }), mv('strike', 'FENCING', 'retreat', { sword: 1, gait: false }), mv('strike', 'FENCING', 'lunge', { sword: 1 }), mv('strike', 'FENCING', 'parry4', { sword: 1 }),
   mv('strike', 'FENCING', 'parry6', { sword: 1 }), mv('strike', 'FENCING', 'disengage', { sword: 1 }), mv('strike', 'FENCING', 'beat', { sword: 1 }), mv('strike', 'FENCING', 'fleche', { sword: 1, gait: false }), mv('strike', 'FENCING', 'cut', { sword: 1 }),
-  mv('strike', 'TAEKWONDO', 'stance'), mv('strike', 'TAEKWONDO', 'punch'), mv('strike', 'TAEKWONDO', 'front'), mv('strike', 'TAEKWONDO', 'bandal'), mv('strike', 'TAEKWONDO', 'cut'),
-  mv('strike', 'TAEKWONDO', 'side'), mv('strike', 'TAEKWONDO', 'back', { gait: false, pivotFoot: 1, pivots: true }), mv('strike', 'TAEKWONDO', 'axe'), mv('strike', 'TAEKWONDO', 'head'), mv('strike', 'TAEKWONDO', 'hook', { gait: false, pivotFoot: 1, pivots: true }),
+  // Not here (2D lessons only) until redrawn: the side kick, the roundhouse and the head roundhouse (the hips never turn over, so
+  //  they came out as front kicks) and the axe kick (bent leg that hardly comes down)
+  mv('strike', 'TAEKWONDO', 'stance'), mv('strike', 'TAEKWONDO', 'punch'), mv('strike', 'TAEKWONDO', 'front'), mv('strike', 'TAEKWONDO', 'cut'),
+  mv('strike', 'TAEKWONDO', 'back', { gait: false, pivotFoot: 1, pivots: true }), mv('strike', 'TAEKWONDO', 'hook', { gait: false, pivotFoot: 1, pivots: true }),
   mv('strike', 'MUAYTHAI', 'stance'), mv('strike', 'MUAYTHAI', 'jab'), mv('strike', 'MUAYTHAI', 'cross'), mv('strike', 'MUAYTHAI', 'teep'),
   mv('strike', 'MUAYTHAI', 'kick'), mv('strike', 'MUAYTHAI', 'lowkick'), mv('strike', 'MUAYTHAI', 'elbow'), mv('strike', 'MUAYTHAI', 'knee'),
   mv('strike', 'MUAYTHAI', 'check'), mv('strike', 'MUAYTHAI', 'clinch', { duo: 1, fix: { 2: { ot: 50, oh: 14, ox: 240 }, 3: { ot: 50, oh: 14, ox: 240 } }, holds: [   // both hands cupped behind their head, elbows down on the collarbones
