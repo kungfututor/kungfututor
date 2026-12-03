@@ -52,7 +52,7 @@
   function lieLegsUp() {           // on the back, legs straight up, arms on the mat beside the body
     var hip = { x: X - 20, y: LY }, s = sh(hip, -90);
     return P(m({ x: hip.x, y: hip.y, t: -90, h: 20, fN: { x: hip.x + 2, y: hip.y - 88 }, fF: { x: hip.x, y: hip.y - 88 }, ftN: 180, ftF: 180 },
-      armsTo(s, { x: s.x + 52, y: GA }, -1)));
+      armsTo(s, { x: s.x + 52, y: GA - 8 }, -1)));
   }
   function candleUp() {            // hips stacked over the shoulders, legs straight up, hands on the lower back
     var s = { x: X - 78, y: LY }, t = -180, hip = hipFrom(s, t);
@@ -94,6 +94,17 @@
     return P(m({ x: hip.x, y: hip.y, t: 12, fN: front, fF: back, ftF: 90 }, UP));
   }
 
+  function tipOver() {             // hands down, front foot still on the mat, back leg kicking up behind
+    var ft = { x: HS - 70, y: GA }, hip = { x: HS - 44, y: GA - 82 }, t = 125, s = sh(hip, t);
+    return P(m({ x: hip.x, y: hip.y, t: t, h: 0, fN: ft, fF: { x: hip.x - 84, y: hip.y - 25 }, ftN: 90, ftF: -105 }, armsTo(s, { x: HS, y: GA }, 1)));
+  }
+
+  function kickUp(t, aN, aF) {      // on the hands, both legs straight at their own angles (the back leg leads over the top)
+    var s = { x: HS + 2, y: GA - 57 }, hip = hipFrom(s, t);
+    return P(m({ x: hip.x, y: hip.y, t: t, h: 0, fN: { x: hip.x + 87 * sin(aN), y: hip.y + 87 * cos(aN) }, fF: { x: hip.x + 87 * sin(aF), y: hip.y + 87 * cos(aF) }, ftN: aN, ftF: aF },
+      armsTo(s, { x: HS, y: GA }, 1)));
+  }
+
   /* ---------- bridge (head to the left) ---------- */
   function bridgeLie() {           // lying, knees bent, feet flat near the seat, hands by the ears
     var hip = { x: X, y: LY }, s = sh(hip, -90), ft = { x: X + 66, y: GA }, knee = mid(hip, ft, 44, 44, -1);
@@ -103,7 +114,7 @@
   function bridgeTop() {           // hips high, arms straight, shoulders over the hands
     var ft = { x: X + 40, y: GA }, hip = { x: X + 2, y: GA - 70 }, hand = { x: X - 68, y: GA };
     var sGoal = { x: hand.x + 8, y: GA - 57 }, t = Math.atan2(sGoal.x - hip.x, -(sGoal.y - hip.y)) / D2R, s = sh(hip, t);
-    var knee = mid(hip, ft, 44, 44, 1);
+    var knee = mid(hip, ft, 44, 44, -1);
     return P(m({ x: hip.x, y: hip.y, t: t, h: 40, tu: A(hip, knee), tl: A(knee, ft), bu: A(hip, knee) - 1, bl: A(knee, ft) - 1, ftN: 90, ftF: 90 },
       armsTo(s, hand, -1)));
   }
@@ -186,9 +197,15 @@
     handstand: [
       { d: 600, p: stand(HS - 110, UP), c: cap('站直，手臂上舉夾住耳朵', 'Stand tall, arms up by the ears') },
       { d: 500, p: lunge(HS - 110), c: cap('前腳踏出成弓步，身體與手臂成一直線', 'Step into a lunge, body and arms in one line') },
+      { d: 300, p: tipOver() },
+      { d: 200, p: kickUp(150, 300, 215) },
+      { d: 200, p: kickUp(168, 272, 165) },
       { d: 450, p: handstand(70), c: cap('雙手放地，後腳往上踢，前腳跟上', 'Hands down, kick the back leg up and the front leg follows') },
       { d: 1100, p: handstand(0), c: cap('手臂伸直、身體收緊成一直線，眼睛看手', 'Arms straight, body tight in one line, eyes on the hands') },
       { d: 450, p: handstand(70) },
+      { d: 200, p: kickUp(168, 272, 165) },
+      { d: 200, p: kickUp(150, 300, 215) },
+      { d: 300, p: tipOver() },
       { d: 600, p: lunge(HS - 110), c: cap('一腳一腳落回弓步', 'Step down one leg at a time into the lunge') }
     ],
     bridge: [
@@ -209,7 +226,7 @@
       { d: 600, p: stand(X, UP), c: cap('站直，手臂上舉', 'Stand tall, arms up') },
       { d: 350, p: squatArms(X, 26, { su: -40, sl: -40, fu: -42, fl: -42 }, 70), c: cap('彎膝，手臂往後擺', 'Bend the knees, arms swing back') },
       { d: 220, p: stand(X, UP, { y: GA - 87.9 - 44, fN: { x: X + 2, y: GA - 44 }, fF: { x: X - 2, y: GA - 44 }, ftN: 20, ftF: 20 }), e: 'out' },
-      { d: 260, p: P({ x: X, y: GA - 87.9 - 50, t: 6, su: 70, sl: 30, fu: 68, fl: 28, fN: { x: X + 10, y: GA - 87.9 - 50 + 26 }, fF: { x: X + 8, y: GA - 87.9 - 50 + 27 }, kbN: -1, kbF: -1, ftN: 20, ftF: 20 }), c: cap('在空中把膝蓋拉到胸前，手碰膝蓋', 'In the air, pull the knees to the chest and touch them') },
+      { d: 260, p: P({ x: X, y: GA - 87.9 - 50, t: 6, su: 70, sl: 30, fu: 68, fl: 28, fN: { x: X + 10, y: GA - 87.9 - 50 + 26 }, fF: { x: X + 8, y: GA - 87.9 - 50 + 27 }, kbN: 1, kbF: 1, ftN: 20, ftF: 20 }), c: cap('在空中把膝蓋拉到胸前，手碰膝蓋', 'In the air, pull the knees to the chest and touch them') },
       { d: 240, p: stand(X, UP, { y: GA - 87.9 - 30, fN: { x: X + 2, y: GA - 30 }, fF: { x: X - 2, y: GA - 30 }, ftN: 20, ftF: 20 }) },
       { d: 600, p: squatArms(X, 18, { su: 85, sl: 85, fu: 83, fl: 83 }, 72), c: cap('腳先伸直，再彎膝落地', 'Straighten the legs again, then land on soft knees') },
       { d: 600, p: stand(X, UP) }
@@ -228,6 +245,16 @@
     ]
   };
 
+  // every pose gives its feet as positions: a frame with leg angles next to one with foot positions would be blended with the
+  // other frame's feet from the very start (the crouch before a jump floated at the height of the jump)
+  Object.keys(CLIPS).forEach(function (id) { CLIPS[id].forEach(function (f) {
+    var p = f.p; if (typeof p.tu !== 'number') return;
+    [['fN', 'tu', 'tl', 'kbN'], ['fF', 'bu', 'bl', 'kbF']].forEach(function (L) {
+      var u = p[L[1]], l = p[L[2]], d = (((u - l) % 360) + 540) % 360 - 180;
+      p[L[0]] = { x: p.x + 44 * (sin(u) + sin(l)), y: p.y + 44 * (cos(u) + cos(l)) };
+      p[L[3]] = d >= 0 ? 1 : -1; delete p[L[1]]; delete p[L[2]];
+    });
+  }); });
   // every angle turns the short way from one frame to the next (a roll's full turn then shows up only in the 1 ms closing
   // frame, where the pose is the same either way)
   var ANG = ['t', 'h', 'su', 'sl', 'fu', 'fl', 'tu', 'tl', 'bu', 'bl', 'ftN', 'ftF'];
@@ -240,6 +267,37 @@
       while (b - a < -180) b += 360;
       F[i].p[k] = b;
     });
+  });
+
+  // The body must stay on top of the mat between the key poses too: rolling over, a straight blend carries the head and the
+  // shoulders through it. Where that happens the stretch is cut into eighths and the hips raised by what would go in.
+  var NUM = function (a, b, k) { var o = {}, q; for (q in a) o[q] = a[q]; for (q in b) {
+    if (o[q] === undefined) o[q] = b[q];
+    else if (typeof b[q] === 'number') o[q] = a[q] + (b[q] - a[q]) * k;
+    else if (b[q] && typeof b[q].x === 'number') o[q] = { x: a[q].x + (b[q].x - a[q].x) * k, y: a[q].y + (b[q].y - a[q].y) * k };
+  } return o; };
+  function sunk(p) { var J = w.KTFigure.solve(m({}, p), { groundY: 214, scale: 1, cx: X }), d = J.head.y + 11 - 214, n; for (n in J) if (n !== 'head') d = Math.max(d, J[n].y - GA); return d; }
+  var GROUND = { froll: 1, broll: 1, candle: 1, handstand: 1 };       // moves that never leave the mat
+  function shift(p, dy) { return m(p, { y: p.y + dy, fN: { x: p.fN.x, y: p.fN.y + dy }, fF: { x: p.fF.x, y: p.fF.y + dy } }); }
+  function settle(p) { var d = sunk(p); return d < -1 ? shift(p, -d) : raise(p); }
+  function straight(id, p) {           // the candlestick: the legs stay straight all the way up and down
+    if (id !== 'candle') return p;
+    var leg = function (f) { var dx = f.x - p.x, dy = f.y - p.y, d = Math.hypot(dx, dy) || 1, up = Math.max(0, Math.min(1, (-dy - 10) / 30)), k = 1 + (87.9 / d - 1) * up; return { x: p.x + dx * k, y: p.y + dy * k }; };   // (eased in as they leave the mat)
+    return m(p, { fN: leg(p.fN), fF: leg(p.fF) });
+  }
+  function raise(p) { for (var i = 0, d; i < 6 && (d = sunk(p)) > 0.3; i++) p = m(p, { y: p.y - d }); return p; }
+  Object.keys(CLIPS).forEach(function (id) {
+    var F = CLIPS[id], out = [], N = 8;
+    if (!GROUND[id]) return;
+    F.forEach(function (f) { f.p = raise(f.p); });
+    F.forEach(function (f, i) {
+      var b = F[(i + 1) % F.length].p, worst = 0, k;
+      if (f.d > 20) for (k = 1; k < N; k++) worst = Math.max(worst, Math.abs(sunk(NUM(f.p, b, k / N))));
+      if (worst < 1) { out.push(f); return; }
+      var ease = function (t) { return t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); };
+      for (k = 0; k < N; k++) out.push({ d: f.d / N, e: 'lin', c: k ? undefined : f.c, p: k ? straight(id, settle(NUM(f.p, b, ease(k / N)))) : f.p });
+    });
+    CLIPS[id] = out;
   });
 
   function makeClip(s, view, level, lang) {
