@@ -48,8 +48,8 @@
       { d: 500, p: P({ ox: OX + 4 }), c: cap('回到站架', 'Back to stance') }
     ] },
     cut: { hit: 'aN', trail: 'aN', frames: [
-      { d: 700, p: P({ ox: OX - 8 }), c: cap('站架，對方準備上前', 'Stance; the opponent is about to come in') },
-      { d: 200, p: P({ x: X0 - 10, fN: { x: 36, y: 82 }, fF: { x: -16, y: 82 }, ox: OX - 8 }) },
+      { d: 450, p: P({ ox: OX - 8 }), c: cap('站架，對方準備上前', 'Stance; the opponent is about to come in') },
+      { d: 450, p: P({ x: X0 - 4, fN: { x: 30, y: 85 }, fF: { x: -22, y: 85 }, ox: OX - 8 }) },   // (weight eases back without sinking: in 3D a low, wide stretch here made the body pop up as the foot left)
       { d: 200, p: P({ t: -8, fN: { x: 34, y: 36 }, ftN: 125, ox: OX - 8 }), c: cap('前腳提膝', 'Lift the lead knee') },
       { d: 220, p: P({ t: -22, fN: { x: 84, y: 14 }, ftN: 176, ox: OX, ot: -10, hit: 1 }), e: 'out', c: cap('用整個腳底把對方推停', 'Stop them with the whole sole of the foot') },
       { d: 220, p: P({ t: -8, fN: { x: 34, y: 36 }, ftN: 125, ox: OX + 14 }), c: cap('收回', 'Pull it back') },
