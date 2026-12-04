@@ -134,10 +134,10 @@ var MOVES = [
   // (fencing footwork: the lesson places every foot itself, step by step — the step planner is not needed: gait false)
   mv('strike', 'FENCING', 'guard', { sword: 1 }), mv('strike', 'FENCING', 'advance', { sword: 1, gait: false }), mv('strike', 'FENCING', 'retreat', { sword: 1, gait: false }), mv('strike', 'FENCING', 'lunge', { sword: 1 }), mv('strike', 'FENCING', 'parry4', { sword: 1 }),
   mv('strike', 'FENCING', 'parry6', { sword: 1 }), mv('strike', 'FENCING', 'disengage', { sword: 1 }), mv('strike', 'FENCING', 'beat', { sword: 1 }), mv('strike', 'FENCING', 'fleche', { sword: 1, gait: false }), mv('strike', 'FENCING', 'cut', { sword: 1 }),
-  // Not here (2D lessons only) until redrawn: the side kick, the roundhouse and the head roundhouse (the hips never turn over, so
-  //  they came out as front kicks) and the axe kick (bent leg that hardly comes down)
-  mv('strike', 'TAEKWONDO', 'stance'), mv('strike', 'TAEKWONDO', 'punch'), mv('strike', 'TAEKWONDO', 'front'), mv('strike', 'TAEKWONDO', 'cut'),
-  mv('strike', 'TAEKWONDO', 'back', { gait: false, pivotFoot: 1, pivots: true }), mv('strike', 'TAEKWONDO', 'hook', { gait: false, pivotFoot: 1, pivots: true }),
+  // (side kick, roundhouse and head roundhouse turn the hips over with wy + wyh: 1 and the standing foot turns with fyN/fyF;
+  //  the axe kick raises a straight leg above the head and chops down to head height)
+  mv('strike', 'TAEKWONDO', 'stance'), mv('strike', 'TAEKWONDO', 'punch'), mv('strike', 'TAEKWONDO', 'front'), mv('strike', 'TAEKWONDO', 'cut'), mv('strike', 'TAEKWONDO', 'bandal'), mv('strike', 'TAEKWONDO', 'side'), mv('strike', 'TAEKWONDO', 'axe'), mv('strike', 'TAEKWONDO', 'head'),
+  mv('strike', 'TAEKWONDO', 'back', { gait: false, pivotFoot: 1 }), mv('strike', 'TAEKWONDO', 'hook', { gait: false, pivotFoot: 1 }),
   mv('strike', 'MUAYTHAI', 'stance'), mv('strike', 'MUAYTHAI', 'jab'), mv('strike', 'MUAYTHAI', 'cross'), mv('strike', 'MUAYTHAI', 'teep'),
   mv('strike', 'MUAYTHAI', 'kick'), mv('strike', 'MUAYTHAI', 'lowkick'), mv('strike', 'MUAYTHAI', 'elbow'), mv('strike', 'MUAYTHAI', 'knee'),
   mv('strike', 'MUAYTHAI', 'check'), mv('strike', 'MUAYTHAI', 'clinch', { duo: 1, fix: { 2: { ot: 50, oh: 14, ox: 240 }, 3: { ot: 50, oh: 14, ox: 240 } }, holds: [   // both hands cupped behind their head, elbows down on the collarbones
@@ -584,9 +584,20 @@ function pose3d(t) {
     // the base of the neck, the hips 40 % of it about their centre; the feet stay as they are.
     var wyA = !pt && !cur.golf && typeof P0.wy === 'number' ? P0.wy * DEG * (sd.arms ? -1 : 1) : 0;
     if (wyA && /^(shN|shF|eN|eF|hN|hF|hipN|hipF)$/.test(name)) {
-      var isHp = name.charAt(1) === 'i', tw2 = isHp ? 0.4 * wyA : wyA;
+      // (`wyh`: how much of the turn the hips take — 0.4 unless a frame says; a roundhouse or side kick turns them right over: 1)
+      var isHp = name.charAt(1) === 'i', tw2 = isHp ? (typeof P0.wyh === 'number' ? P0.wyh : 0.4) * wyA : wyA;
       var px2 = isHp || mode === 'front' ? 0 : (Js.sh.x - Js.hip.x) * K, pz2 = isHp || !Jf ? 0 : (Jf.sh.x - Jf.hip.x) * K * (flip ? -1 : 1);
       var cw = Math.cos(tw2), sw2 = Math.sin(tw2), x2 = px2 + (x - px2) * cw - (z - pz2) * sw2; z = pz2 + (x - px2) * sw2 + (z - pz2) * cw; x = x2;
+    }
+    // …and when the hips turn right over (wyh), each knee's fold turns with them about the line from the hip to the ankle: a
+    // roundhouse or side kick folds its knee across, not up and down, or the knee would bend sideways against the turned hip
+    if (wyA && /^k[NF]$/.test(name) && typeof P0.wyh === 'number' && P0.wyh > 0.4) {
+      var kTurn = (P0.wyh - 0.4) / 0.6 * P0.wyh * wyA, hpV = V('hip' + name.charAt(1)), anV = V('a' + name.charAt(1));
+      var axis = new THREE.Vector3(anV.x - hpV.x, anV.y - hpV.y, anV.z - hpV.z);
+      if (axis.lengthSq() > 1e-6) {
+        var kv = new THREE.Vector3(hx + x * cos + z * sin, y, -x * sin + z * cos).sub(hpV).applyAxisAngle(axis.normalize(), kTurn).add(hpV);
+        return kv;
+      }
     }
     // `lz`: the upper body leans sideways by that many degrees (+ = towards the lesson's near side: slipping a punch, bobbing
     // and weaving) — a side-view drawing cannot show it. Everything above the hips turns about the hips as one piece.
@@ -616,6 +627,10 @@ var JOINTS = ['hip', 'sh', 'head', 'hipN', 'hipF', 'kN', 'kF', 'aN', 'aF', 'tN',
 function rawJoints(t) {
   var r = pose3d(t), n = {};
   JOINTS.forEach(function (k) { n[k] = r.V(k); });
+  // `fyN` / `fyF` (3D only, lesson keys): that foot turned on the floor by so many degrees (+ = towards the lesson's near side,
+  // as `wy`) — the standing foot pivots as the hips turn over in a roundhouse or side kick. Kept off the joint list (not enumerable).
+  var sdy = sidesNow(), yN = typeof r.pose.fyN === 'number' ? r.pose.fyN : 0, yF = typeof r.pose.fyF === 'number' ? r.pose.fyF : 0, sg = sdy.legs ? -1 : 1;
+  Object.defineProperty(n, 'fyaw', { value: sdy.legs ? { N: yF * sg * DEG, F: yN * sg * DEG } : { N: yN * DEG, F: yF * DEG }, enumerable: false });
   // `myaw` (3D only, a lesson key set per frame with fix): you turned that many degrees about the partner's chest — side
   // control has you across their chest, the mount in line with them; a side view can only draw you in line. Between frames
   // the turn is shared out, so you swing round them as you move from one to the other.
@@ -809,7 +824,25 @@ function pivotOnFoot(t, n) {
 function lessonJoints(t) {
   var q = rawJoints(t), n = q.n, r = q.r, G = GAIT;
   if (cur && cur.belt) beltSteps(t, n);
-  if (!G && cur && cur.pivotFoot) pivotOnFoot(t, n);
+  if (!G && cur && cur.pivotFoot) {
+    pivotOnFoot(t, n);
+    // …and the model's own ball of that foot is pinned where it stood at the start (the drawing's toe point sits a few
+    // centimetres from the model's ball, so holding only the drawing's point let the ball drift ~7 cm as the foot turned)
+    var pk = PIVOT0.k;
+    if (avatar && !PIVOT0.ball) {
+      PIVOT0.ball = { x: 0, z: 0 };                          // (set before posing, so the pose below does not come back here)
+      var q0 = rawJoints(0); pivotOnFoot(0, q0.n); poseAvatar(q0.n, q0.r.theta, cur, null);
+      var bw = wpos(avatar.B[(pk === 'N' ? 'Right' : 'Left') + 'ToeBase']); PIVOT0.ball = { x: bw.x, z: bw.z };
+      var ow = wpos(avatar.B[(pk === 'N' ? 'Left' : 'Right') + 'ToeBase']); PIVOT0.other = { x: ow.x, z: ow.z };
+    }
+    if (PIVOT0.ball) {
+      // (the other foot is held by its ball too while the drawing has it on the floor — its heel lifting before the spin,
+      //  setting down again at the end on its starting spot — and lets go as it rises)
+      var ok2 = pk === 'N' ? 'F' : 'N', g2 = footSpot(n, ok2).g;
+      q.pins = { N: null, F: null }; q.pins[pk] = { x: PIVOT0.ball.x, z: PIVOT0.ball.z, w: 1 };
+      if (g2 > 0.01) q.pins[ok2] = { x: PIVOT0.other.x, z: PIVOT0.other.z, w: g2 };
+    }
+  }
   if (!G) return q;
   var nF = G.key.length, j = Math.min(nF - 1, r.seg), k = r.k, S = G.seg[j], A = G.key[j], B = G.key[(j + 1) % nF], C0 = G.C[j], C1 = G.C[j + 1];
   var cx = C0.x, cz = C0.z;
@@ -1170,6 +1203,7 @@ function poseAvatar(n, theta, move, pins, who) {
       braw = Math.atan2(a.y - t.y, Math.max(h.length(), 1e-4));
     } else {                                                 // side view: the foot points along the facing; past 90° the toes point back
       f.head0 = FW.clone();
+      if (n.fyaw && n.fyaw[s.k]) f.head0.applyAxisAngle(UPV, n.fyaw[s.k]);   // (a foot the lesson turns on the floor: fyN / fyF)
       braw = Math.atan2(a.y - t.y, h.dot(FW));
     }
     if (w === undefined) f.w *= 1 - smooth(95 * DEG, 115 * DEG, Math.abs(braw));    // toes pointing back (top of the foot down): not a standing foot

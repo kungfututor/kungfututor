@@ -15,7 +15,7 @@
   // hands carried lower than in boxing (the lead hand guards the body, the rear hand the chin)
   var LEGS = { x: X0, t: 0, h: 2, fN: { x: 26, y: 85 }, fF: { x: -26, y: 85 }, ftN: 80, ftF: 70, kbN: 1, kbF: 1 };
   var GUARD = { su: 42, sl: 150, fu: 30, fl: 172 };
-  var BASE = m(KP.base, { hit: 0, oa1: 40, oa2: 150, ob1: 30, ob2: 170, ola: 14, olb: 4, ol: 18 });   // the opponent in the same stance
+  var BASE = m(KP.base, { hit: 0, oa1: 40, oa2: 150, ob1: 30, ob2: 170, ola: 14, olb: 4, ol: 18, wy: 0, wyh: 0.4, fyN: 0, fyF: 0, face: 1 });   // (every frame carries these keys, or it borrows the next frame's: without face the spin snapped round at once)   // the opponent in the same stance
   function P() { return m.apply(null, [BASE, LEGS, GUARD].concat([].slice.call(arguments))); }
   var OX = 226;                                                    // kicking distance (opponent's hips)
 
@@ -42,9 +42,9 @@
     ] },
     bandal: { hit: 'aF', trail: 'aF', frames: [
       { d: 700, p: P({ ox: OX }), c: cap('站架', 'Stance') },
-      { d: 170, p: P({ t: -8, fF: { x: 12, y: 40 }, ftF: 60, ftN: 50, ox: OX }), c: cap('前腳轉開，後腿提膝', 'Turn the lead foot out and bring the rear knee up') },
-      { d: 150, p: P({ t: -30, h: 16, fF: { x: 80, y: 0 }, ftF: 110, ftN: 50, fu: -10, fl: 20, ox: OX, ot: -7, hit: 1 }), e: 'out', c: cap('轉髖，用腳背快速踢中護甲側面', 'Turn the hip over and whip the instep into the side of the chest protector') },
-      { d: 200, p: P({ t: -10, fF: { x: 16, y: 40 }, ftF: 60, ox: OX + 4 }), c: cap('收腿', 'Recoil the leg') },
+      { d: 170, p: P({ t: -8, fF: { x: 12, y: 40 }, ftF: 60, ftN: 50, wy: 60, wyh: 1, fyN: 60, ox: OX }), c: cap('前腳轉開，後腿提膝', 'Turn the lead foot out and bring the rear knee up') },
+      { d: 150, p: P({ t: -30, h: 16, fF: { x: 80, y: 0 }, ftF: 110, ftN: 50, fu: -10, fl: 20, wy: 90, wyh: 1, fyN: 90, ox: OX, ot: -7, hit: 1 }), e: 'out', c: cap('轉髖，用腳背快速踢中護甲側面', 'Turn the hip over and whip the instep into the side of the chest protector') },
+      { d: 200, p: P({ t: -10, fF: { x: 16, y: 40 }, ftF: 60, wy: 60, wyh: 1, fyN: 60, ox: OX + 4 }), c: cap('收腿', 'Recoil the leg') },
       { d: 500, p: P({ ox: OX + 4 }), c: cap('回到站架', 'Back to stance') }
     ] },
     cut: { hit: 'aN', trail: 'aN', frames: [
@@ -57,21 +57,21 @@
     ] },
     side: { hit: 'aN', trail: 'aN', frames: [
       { d: 700, p: P({ ox: OX }), c: cap('站架', 'Stance') },
-      { d: 220, p: P({ t: -14, fN: { x: 30, y: 34 }, ftN: 110, ftF: 40, ox: OX }), c: cap('前腳提膝收到胸前，支撐腳轉開', 'Fold the lead knee up to the chest; the standing foot turns away') },
-      { d: 220, p: P({ t: -42, h: 10, fN: { x: 88, y: 2 }, ftN: 168, ftF: 30, su: 70, sl: 120, ox: OX, ot: -12, hit: 1 }), e: 'out', c: cap('腳刀與腳跟直線踹出，身體、腿、頭成一直線', 'Thrust out heel-first along a straight line — head, hips and foot in one line') },
-      { d: 220, p: P({ t: -14, fN: { x: 30, y: 34 }, ftN: 110, ox: OX + 10 }), c: cap('收回提膝', 'Re-chamber') },
+      { d: 220, p: P({ t: -14, fN: { x: 30, y: 34 }, ftN: 110, ftF: 40, wy: -60, wyh: 1, fyF: -60, ox: OX }), c: cap('前腳提膝收到胸前，支撐腳轉開', 'Fold the lead knee up to the chest; the standing foot turns away') },
+      { d: 220, p: P({ t: -42, h: 10, fN: { x: 88, y: 2 }, ftN: 168, ftF: 30, su: 70, sl: 120, wy: -90, wyh: 1, fyF: -90, ox: OX, ot: -12, hit: 1 }), e: 'out', c: cap('腳刀與腳跟直線踹出，身體、腿、頭成一直線', 'Thrust out heel-first along a straight line — head, hips and foot in one line') },
+      { d: 220, p: P({ t: -14, fN: { x: 30, y: 34 }, ftN: 110, wy: -60, wyh: 1, fyF: -60, ox: OX + 10 }), c: cap('收回提膝', 'Re-chamber') },
       { d: 500, p: P({ ox: OX + 10 }), c: cap('落回站架', 'Back to stance') }
     ] },
     back: { hit: 'aF', trail: 'aF', frames: [
       { d: 700, p: P({ ox: OX }), c: cap('站架', 'Stance') },
-      { d: 200, p: P({ x: X0 + 22, fN: { x: 4, y: 85 }, fF: { x: -48, y: 85 }, ftF: 40, ox: OX }) },   // weight onto the lead foot first, both feet still down
+      { d: 200, p: P({ x: X0 + 22, fN: { x: 4, y: 85 }, fF: { x: -44.4, y: 77.3 }, ftF: 40, ox: OX }) },   // weight onto the lead foot first, both feet still down
       { d: 180, p: P({ fF: { x: -20, y: 60 }, ftF: 60, ox: OX }) },
       { d: 280, p: P({ face: -1, t: 10, fN: { x: -26, y: 85 }, fF: { x: 6, y: 58 }, ftN: 70, ftF: 60, ox: OX }), c: cap('以前腳為軸轉身，後腳離地跟著轉，眼睛從肩上看', 'Spin on the lead foot — the rear foot leaves the floor and turns with you; look over the shoulder') },
       { d: 200, p: P({ face: -1, t: 18, fN: { x: -22, y: 85 }, ftN: 70, fF: { x: -20, y: 34 }, ftF: 60, ox: OX }), c: cap('後腿提膝', 'Chamber the kicking knee') },
       { d: 220, p: P({ face: -1, t: 34, fN: { x: -18, y: 85 }, ftN: 70, fF: { x: -86, y: -8 }, ftF: 2, ox: OX, ot: -12, hit: 1 }), e: 'out', c: cap('腳跟直線向後踹中護甲（轉身踢身體 4 分）', 'Drive the heel straight back into the chest protector (a turning body kick: 4 points)') },
       { d: 240, p: P({ face: -1, t: 18, fN: { x: -22, y: 85 }, ftN: 70, fF: { x: -20, y: 34 }, ftF: 60, ox: OX + 12 }), c: cap('收腿', 'Recoil the leg') },
-      { d: 320, p: P({ fN: { x: 26, y: 85 }, fF: { x: -50, y: 66 }, ftF: 60, ftN: 70, ox: OX + 12 }), c: cap('腳不落地，繼續轉回正面', 'Keep the foot up and turn back to face them') },
-      { d: 220, p: P({ x: X0 + 22, fN: { x: 4, y: 85 }, fF: { x: -48, y: 85 }, ftF: 40, ox: OX + 12 }), c: cap('後腳放回原位', 'Set the rear foot down behind you') },
+      { d: 320, p: P({ fN: { x: 26, y: 85 }, fF: { x: -55, y: 70 }, ftF: 60, ftN: 70, ox: OX + 12 }), c: cap('腳不落地，繼續轉回正面', 'Keep the foot up and turn back to face them') },
+      { d: 220, p: P({ x: X0 + 22, fN: { x: 4, y: 85 }, fF: { x: -48, y: 85 }, ftF: 70, ox: OX + 12 }), c: cap('後腳放回原位', 'Set the rear foot down behind you') },
       { d: 300, p: P({ ox: OX + 12 }), c: cap('重心移回中間，回到站架', 'Settle the weight back between the feet, in your stance') },
       { d: 400, p: P({ ox: OX + 12 }) }
     ] },
@@ -79,35 +79,67 @@
       { d: 700, p: P({ ox: OX - 6 }), c: cap('站架', 'Stance') },
       { d: 150, p: P({ t: -10, fF: { x: 60, y: 60 }, ftF: 120, ftN: 70, ox: OX - 6 }) },   // the straight leg swings up on an arc (not folded in past the hip)
       { d: 180, p: P({ t: -18, fF: { x: 84, y: 4 }, ftF: 140, ftN: 70, ox: OX - 6 }) },
-      { d: 200, p: P({ t: -22, fF: { x: 46, y: -62 }, ftF: 150, ftN: 70, ox: OX - 6 }), c: cap('後腿伸直往上抬過頭', 'Swing the straight rear leg up higher than the head') },
-      { d: 200, p: P({ t: -22, h: 6, fF: { x: 58, y: -58 }, ftF: 165, ox: OX - 12, ot: -4, oh: 14, hit: 1 }), e: 'out', c: cap('腳跟往下劈在對方頭部（頭部 3 分）', 'Chop the heel down onto the head (head kick: 3 points)') },
+      { d: 200, p: P({ t: -16, fF: { x: 30, y: -80 }, ftF: 160, ftN: 70, ox: OX - 6 }), c: cap('後腿伸直往上抬過頭', 'Swing the straight rear leg up higher than the head') },
+      { d: 200, p: P({ t: -22, h: 6, fF: { x: 70, y: -48 }, ftF: 150, ox: OX - 12, ot: -4, oh: 14, hit: 1 }), e: 'out', c: cap('腳跟往下劈在對方頭部（頭部 3 分）', 'Chop the heel down onto the head (head kick: 3 points)') },
       { d: 220, p: P({ t: -4, fF: { x: 40, y: 60 }, ftF: 90, ox: OX - 2 }), c: cap('順勢落到前面', 'Let it land in front') },
       { d: 600, p: P({ ox: OX + 34, x: X0 + 36, fN: { x: -10, y: 85 }, fF: { x: 26, y: 85 } }), c: cap('換成另一邊的站架', 'You end in the opposite stance') }
     ] },
     head: { hit: 'aF', trail: 'aF', frames: [
       { d: 700, p: P({ ox: OX }), c: cap('站架', 'Stance') },
-      { d: 180, p: P({ t: -10, fF: { x: 14, y: 30 }, ftF: 70, ftN: 40, ox: OX }), c: cap('前腳轉開，膝蓋抬高', 'Pivot the lead foot and bring the knee up high') },
-      { d: 170, p: P({ t: -46, h: 26, fF: { x: 66, y: -52 }, ftF: 120, ftN: 40, fu: 20, fl: 60, ox: OX, ot: -4, oh: -18, hit: 1 }), e: 'out', c: cap('轉髖，腳背踢中頭部護具（頭部 3 分）', 'Turn the hip over and land the instep on the headgear (head kick: 3 points)') },
-      { d: 220, p: P({ t: -12, fF: { x: 16, y: 34 }, ftF: 60, ox: OX + 4 }), c: cap('收腿', 'Recoil') },
+      { d: 180, p: P({ t: -10, fF: { x: 14, y: 30 }, ftF: 70, ftN: 40, wy: 60, wyh: 1, fyN: 60, ox: OX }), c: cap('前腳轉開，膝蓋抬高', 'Pivot the lead foot and bring the knee up high') },
+      { d: 170, p: P({ t: -46, h: 26, fF: { x: 66, y: -52 }, ftF: 120, ftN: 40, fu: 20, fl: 60, wy: 90, wyh: 1, fyN: 90, ox: OX, ot: -4, oh: -18, hit: 1 }), e: 'out', c: cap('轉髖，腳背踢中頭部護具（頭部 3 分）', 'Turn the hip over and land the instep on the headgear (head kick: 3 points)') },
+      { d: 220, p: P({ t: -12, fF: { x: 16, y: 34 }, ftF: 60, wy: 60, wyh: 1, fyN: 60, ox: OX + 4 }), c: cap('收腿', 'Recoil') },
       { d: 500, p: P({ ox: OX + 4 }), c: cap('回到站架，雙手保持', 'Back to stance, hands still up') }
     ] },
     hook: { hit: 'aF', trail: 'aF', frames: [
       { d: 700, p: P({ ox: OX }), c: cap('站架', 'Stance') },
-      { d: 200, p: P({ x: X0 + 22, fN: { x: 4, y: 85 }, fF: { x: -48, y: 85 }, ftF: 40, ox: OX }) },   // weight onto the lead foot first, both feet still down
+      { d: 200, p: P({ x: X0 + 22, fN: { x: 4, y: 85 }, fF: { x: -44.4, y: 77.3 }, ftF: 40, ox: OX }) },   // weight onto the lead foot first, both feet still down
       { d: 160, p: P({ fF: { x: -20, y: 60 }, ftF: 60, ox: OX }) },
       { d: 260, p: P({ face: -1, t: 10, fN: { x: -26, y: 85 }, fF: { x: 6, y: 58 }, ftN: 70, ftF: 60, ox: OX }), c: cap('以前腳為軸快速轉身，後腳離地', 'Spin fast on the lead foot, the rear foot leaving the floor') },
       { d: 200, p: P({ face: -1, t: 30, fN: { x: -22, y: 85 }, ftN: 70, fF: { x: -60, y: -40 }, ftF: 10, ox: OX }), c: cap('腿伸直往後上方甩出', 'Swing the straightening leg up and round behind you') },
       { d: 180, p: P({ face: -1, t: 40, fN: { x: -18, y: 85 }, ftN: 70, fF: { x: -76, y: -52 }, ftF: -20, ox: OX, ot: 4, oh: 20, hit: 1 }), e: 'out', c: cap('腳跟勾中頭部（轉身踢頭 6 分）', 'Hook the heel across the head (turning head kick: 6 points)') },
       { d: 240, p: P({ face: -1, t: 16, fN: { x: -22, y: 85 }, ftN: 70, fF: { x: -16, y: 40 }, ftF: 60, ox: OX + 10 }), c: cap('收腿', 'Recoil the leg') },
-      { d: 320, p: P({ fN: { x: 26, y: 85 }, fF: { x: -50, y: 66 }, ftF: 60, ftN: 70, ox: OX + 10 }), c: cap('腳不落地，繼續轉回正面', 'Keep the foot up and turn back to face them') },
-      { d: 220, p: P({ x: X0 + 22, fN: { x: 4, y: 85 }, fF: { x: -48, y: 85 }, ftF: 40, ox: OX + 10 }), c: cap('後腳放回原位', 'Set the rear foot down behind you') },
+      { d: 320, p: P({ fN: { x: 26, y: 85 }, fF: { x: -55, y: 70 }, ftF: 60, ftN: 70, ox: OX + 10 }), c: cap('腳不落地，繼續轉回正面', 'Keep the foot up and turn back to face them') },
+      { d: 220, p: P({ x: X0 + 22, fN: { x: 4, y: 85 }, fF: { x: -48, y: 85 }, ftF: 70, ox: OX + 10 }), c: cap('後腳放回原位', 'Set the rear foot down behind you') },
       { d: 300, p: P({ ox: OX + 10 }), c: cap('重心移回中間，回到站架', 'Settle the weight back between the feet, in your stance') },
       { d: 400, p: P({ ox: OX + 10 }) }
     ] }
   };
 
+  // 3D only (the drawing ignores them): wy turns chest and hips (wyh 1 = the hips right over) and fyN / fyF pivot the
+  // standing foot with them — the side kick turns away from its kicking (near) side, the roundhouses towards it
   // one-legged moments: the hips move over the standing foot so the figure never tips over (see KTFigure.balanceClip)
   ['front', 'bandal', 'cut', 'side', 'back', 'axe', 'head', 'hook'].forEach(function (k) { w.KTFigure.balanceClip(CLIPS[k].frames, { base: { x: X0 } }); });
+
+  // (after the balancing above, so the hips do not move under the lifted foot) The kicking foot leaves the floor straight up
+  // and comes back straight down: where a frame takes it from the floor into the
+  // air (or back), a short moment with that foot just lifted over its own spot goes in between, so it never skims the floor.
+  var KICKFOOT = { front: 'fF', bandal: 'fF', cut: 'fN', side: 'fN', axe: 'fF', head: 'fF', back: 'fF', hook: 'fF' };
+  Object.keys(KICKFOOT).forEach(function (id) {
+    var F = CLIPS[id].frames, k = KICKFOOT[id], out = [];
+    F.forEach(function (fr, i) {
+      var nx = F[(i + 1) % F.length], a = fr.p[k], b = nx.p[k];
+      out.push(fr);
+      if (!a || !b || i === F.length - 1) return;
+      var up = a.y >= 80 && b.y < 75, down = a.y < 75 && b.y >= 80;
+      if (!up && !down) return;
+      var base = up ? fr.p : nx.p, f = base[k], q = {}; q[k] = { x: f.x, y: f.y - 14 };   // (the stance it leaves or lands in, with that foot raised over its spot)
+      // (160 ms: the 3D moves the weight across on to the standing leg while the foot comes off the floor — any quicker and the
+      //  hips snap sideways)
+      out.push({ d: 160, p: m(base, q) });
+    });
+    CLIPS[id].frames = out;
+  });
+
+  // The spinning kicks: from the turn back on, the back foot comes down over — and lands exactly on — the spot it started
+  // from (the balancing above shifts the hips a little and would otherwise carry the foot along)
+  ['back', 'hook'].forEach(function (id) {
+    var F = CLIPS[id].frames, last = F[F.length - 1].p, home = last.x + last.fF.x, after = false;
+    F.forEach(function (f) {
+      if ((f.p.face || 1) < 0) { after = true; return; }
+      if (after && f.p.fF.y >= 66) f.p = m(f.p, { fF: { x: home - f.p.x, y: f.p.fF.y } });
+    });
+  });
 
   function makeClip(s, view, level, lang) {
     var src = CLIPS[s.id], pace = level < 1 ? 1.8 : 1;
