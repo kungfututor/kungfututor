@@ -237,9 +237,9 @@ var MOVES = [
       { by: 'me', hand: 'N', bone: 'Spine2', at: [0.16, 0.06, -0.08], bend: [0, -1, 0], on: [1, 2, 3], reach: 1 }, { by: 'me', hand: 'F', bone: 'RightForeArm', at: [0, -0.05, 0], on: [1, 2, 3], reach: 1 }] }), mv('grapple', 'BJJ', 'shrimp'),
   // mount escape: you bridge and turn onto your shoulder, and they roll over SIDEWAYS onto their back (oroll) — the 2D
   // drawing can only show it as a dive over your head, and its last frame drawn in 3D would be them face down
-  mv('grapple', 'BJJ', 'upa', { duo: 1, restart: 1, carry: [0, 1, 2, 3], fix: { 0: { ola: 70, olb: -90, ol: -70, olf: 90, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 24, oroll: 0 }, 1: { ola: 70, olb: -90, ol: -70, olf: 90, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 24, oroll: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, oa1: 70, oa2: 40, ob1: 64, ob2: 36, olift: 8, ospread: 24, oroll: 0 }, 3: { ot: 88, oh: 0, ola: -88, olb: -92, ol: 88, olf: 92, oa1: 150, oa2: 130, ob1: 140, ob2: 120, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ox: 168, olift: 10, ospread: 0, oroll: 90, face: -1, x: 228, y: 176, t: 30, fN: { x: 196, y: 209 }, fF: { x: 190, y: 209 }, ftN: -90, ftF: -90, su: 60, sl: 80, fu: 50, fl: 70 }, 4: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 0, oroll: 180 } } }),
+  mv('grapple', 'BJJ', 'upa', { duo: 1, restart: 1, matFeet: 1, carry: [0, 1, 2, 3], fix: { 0: { ola: 70, olb: -90, ol: -70, olf: 90, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 24, oroll: 0 }, 1: { ola: 70, olb: -90, ol: -70, olf: 90, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 24, oroll: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, oa1: 70, oa2: 40, ob1: 64, ob2: 36, olift: 8, ospread: 24, oroll: 0 }, 3: { ot: 88, oh: 0, ola: -88, olb: -92, ol: 88, olf: 92, oa1: 150, oa2: 130, ob1: 140, ob2: 120, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ox: 168, olift: 10, ospread: 0, oroll: 90, face: -1, x: 228, y: 176, t: 30, fN: { x: 196, y: 209 }, fF: { x: 190, y: 209 }, ftN: -90, ftF: -90, su: 60, sl: 80, fu: 50, fl: 70 }, 4: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 0, oroll: 180 } } }),
   // (bumped, they are still kneeling: the drawing's far leg on that frame was turned the other way and stood them up)
-  mv('grapple', 'BJJ', 'hipbump', { duo: 1, restart: 1, odx: 14, fix: { 0: { kzN: 12, kzF: -12, fzN: 0.6, fzF: 0.6, myaw: 0 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ola: 15, olb: -90, ol: -15, olf: 90, olift: 0 }, 3: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 4: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 } } }),
+  mv('grapple', 'BJJ', 'hipbump', { duo: 1, restart: 1, matFeet: 1, odx: 14, fix: { 0: { kzN: 12, kzF: -12, fzN: 0.6, fzF: 0.6, myaw: 0 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ola: 15, olb: -90, ol: -15, olf: 90, olift: 0 }, 3: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 4: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 } } }),
   mv('grapple', 'BJJ', 'kneecut', { duo: 1, fix: { 0: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 3: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 90 } } }),
   mv('grapple', 'BJJ', 'mount', { duo: 1, fix: { 0: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 90 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 45 }, 2: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 }, 3: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 } } }),
   mv('grapple', 'BJJ', 'armbar', { duo: 1, odx: 2, fix: { 0: { kzN: 12, kzF: -12, fzN: 0.6, fzF: 0.6, myaw: 0, ot: 62 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ot: 50 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ot: 56 }, 3: { kzN: 12, kzF: -12, fzN: 0.6, fzF: 0.6, myaw: 0, ot: 62 } },
@@ -634,10 +634,25 @@ function pose3d(t) {
  */
 var GAIT = null;
 var JOINTS = ['hip', 'sh', 'head', 'hipN', 'hipF', 'kN', 'kF', 'aN', 'aF', 'tN', 'tF', 'shN', 'shF', 'eN', 'eF', 'hN', 'hF'];
+/* `matFeet` (3D only, per move): (1) a foot the drawing has under the mat — turning between two key frames, the hip bump's
+ * and the upa's foot swings its toes 8 cm down through the floor — is lifted, as drawn, until its lowest point is on the mat;
+ * (2) under a resting body, how planted your foot is follows the weight the drawing puts on it, and a partly planted foot under
+ * the floor is pressed up by its share rather than lifting the body (poseAvatar). Left out, the 3D foot was held up by the
+ * floor while planted and let go of at once as it stepped, and the body rose 6-8 cm in a step. (Only on the moves that
+ * need it: for every move it upset others — the breakfall's getting up, whose stepping foot then flicked between planted
+ * and not.) */
+function feetOnMat(n) {
+  if (!cur || !cur.matFeet) return;
+  ['N', 'F'].forEach(function (k) {
+    var a = n['a' + k], t = n['t' + k], m = Math.min(a.y, t.y);
+    if (m < 0) { a.y -= m; t.y -= m; }
+  });
+}
 function rawJoints(t) {
   t = heldT(t);
   var r = pose3d(t), n = {};
   JOINTS.forEach(function (k) { n[k] = r.V(k); });
+  feetOnMat(n);
   // `fyN` / `fyF` (3D only, lesson keys): that foot turned on the floor by so many degrees (+ = towards the lesson's near side,
   // as `wy`) — the standing foot pivots as the hips turn over in a roundhouse or side kick. Kept off the joint list (not enumerable).
   var sdy = sidesNow(), yN = typeof r.pose.fyN === 'number' ? r.pose.fyN : 0, yF = typeof r.pose.fyF === 'number' ? r.pose.fyF : 0, sg = sdy.legs ? -1 : 1;
@@ -1655,8 +1670,19 @@ function poseAvatar(n, theta, move, pins, who) {
     //  pushed back out by a different amount every few milliseconds: the wrestling, BJJ and judo floor moves flickered.)
     // (a body being lowered to rest on the floor, on a foot that is not a standing one: between "planted" and "not" that foot
     //  is blended — switched over at wo 0.5, the lowest point changed by 10 cm at once and the body dropped 18 cm in a step)
+    var matFeet = A === avatar && move && move.matFeet;
     feet.forEach(function (f) {
       var hard = f.wo < 0.5 ? 0 : 1, lie = 1 - smooth(0, 0.25, f.w);   // lie: no standing weight on it at all (a foot on its toes is not)
+      f.press = hard ? 1e9 : 0;
+      if (matFeet) {
+        // (`matFeet`: planted by the drawing's weight; a foot with next to no weight by how near the floor it comes. A foot
+        //  partly planted may go `press` under before it lifts the body, and is pressed up by that much.)
+        var plant = Math.max(smooth(0.35, 0.65, f.wo) * (1 - smooth(0.05, 0.25, f.w)), smooth(0.05, 0.5, f.w));
+        var pw = hard + (plant - hard) * smooth(0, 0.3, rest), lg = lows[f.region + 8], legIn = Math.min(low, lg), legOut = low + (legIn - low) * lie;
+        f.press = pw > 0.999 ? 1e9 : 0.1 * pw / (1 - pw);
+        low = Math.min(legIn + (legOut - legIn) * pw, lows[f.region] + f.press); pen = Math.min(pen, lg * pw);
+        return;
+      }
       var ww = hard + (smooth(0.35, 0.65, f.wo) - hard) * lie * rest, lowIn = Math.min(low, lows[f.region], lows[f.region + 8]), lowOut = low + (Math.min(low, lows[f.region + 8]) - low) * lie;
       low = lowIn + (lowOut - lowIn) * ww; pen = Math.min(pen, lows[f.region + 8] * ww);
     });
@@ -1690,9 +1716,10 @@ function poseAvatar(n, theta, move, pins, who) {
     var again = false, step = it < 2 ? 1 : 0.5;              // later rounds take half steps so they settle
     if (it < 4) {
       feet.forEach(function (f) {
-        if (f.wo < 0.5) return;
+        if (!matFeet && f.wo < 0.5) return;
         var e = lows[f.region] * step;
-        if (e < -0.002) { f.adj -= e; again = true; } else if (e > 0.003 && (it === 0 || f.w > 0.98)) { f.adj -= e * smooth(0.8, 0.98, f.w); again = again || f.w > 0.8; }   // (never cancel the other foot's correction)
+        if (e < -0.002) { if (f.press > 0) { f.adj += Math.min(-e, f.press * step); again = true; } }
+        else if (f.wo >= 0.5 && e > 0.003 && (it === 0 || f.w > 0.98)) { f.adj -= e * smooth(0.8, 0.98, f.w); again = again || f.w > 0.8; }   // (never cancel the other foot's correction)
       });
       hands.forEach(function (H) {
         var e = Math.min(lows[H.region], lows[H.region + 2]), ea = Math.min(e, lows[H.region + 4]);   // the forearm lying on the floor counts too
