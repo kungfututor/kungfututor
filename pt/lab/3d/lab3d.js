@@ -237,9 +237,9 @@ var MOVES = [
       { by: 'me', hand: 'N', bone: 'Spine2', at: [0.16, 0.06, -0.08], bend: [0, -1, 0], on: [1, 2, 3], reach: 1 }, { by: 'me', hand: 'F', bone: 'RightForeArm', at: [0, -0.05, 0], on: [1, 2, 3], reach: 1 }] }), mv('grapple', 'BJJ', 'shrimp'),
   // mount escape: you bridge and turn onto your shoulder, and they roll over SIDEWAYS onto their back (oroll) — the 2D
   // drawing can only show it as a dive over your head, and its last frame drawn in 3D would be them face down
-  mv('grapple', 'BJJ', 'upa', { duo: 1, carry: [0, 1, 2, 3], fix: { 0: { ola: 70, olb: -90, ol: -70, olf: 90, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 24, oroll: 0 }, 1: { ola: 70, olb: -90, ol: -70, olf: 90, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 24, oroll: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, oa1: 70, oa2: 40, ob1: 64, ob2: 36, olift: 8, ospread: 24, oroll: 0 }, 3: { ot: 88, oh: 0, ola: -88, olb: -92, ol: 88, olf: 92, oa1: 150, oa2: 130, ob1: 140, ob2: 120, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ox: 168, olift: 10, ospread: 0, oroll: 90, face: -1, x: 228, y: 176, t: 30, fN: { x: 196, y: 209 }, fF: { x: 190, y: 209 }, ftN: -90, ftF: -90, su: 60, sl: 80, fu: 50, fl: 70 }, 4: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 0, oroll: 180 } } }),
+  mv('grapple', 'BJJ', 'upa', { duo: 1, restart: 1, carry: [0, 1, 2, 3], fix: { 0: { ola: 70, olb: -90, ol: -70, olf: 90, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 24, oroll: 0 }, 1: { ola: 70, olb: -90, ol: -70, olf: 90, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 24, oroll: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, oa1: 70, oa2: 40, ob1: 64, ob2: 36, olift: 8, ospread: 24, oroll: 0 }, 3: { ot: 88, oh: 0, ola: -88, olb: -92, ol: 88, olf: 92, oa1: 150, oa2: 130, ob1: 140, ob2: 120, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ox: 168, olift: 10, ospread: 0, oroll: 90, face: -1, x: 228, y: 176, t: 30, fN: { x: 196, y: 209 }, fF: { x: 190, y: 209 }, ftN: -90, ftF: -90, su: 60, sl: 80, fu: 50, fl: 70 }, 4: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 0, oroll: 180 } } }),
   // (bumped, they are still kneeling: the drawing's far leg on that frame was turned the other way and stood them up)
-  mv('grapple', 'BJJ', 'hipbump', { duo: 1, odx: 14, fix: { 0: { kzN: 12, kzF: -12, fzN: 0.6, fzF: 0.6, myaw: 0 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ola: 15, olb: -90, ol: -15, olf: 90, olift: 0 }, 3: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 4: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 } } }),
+  mv('grapple', 'BJJ', 'hipbump', { duo: 1, restart: 1, odx: 14, fix: { 0: { kzN: 12, kzF: -12, fzN: 0.6, fzF: 0.6, myaw: 0 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ola: 15, olb: -90, ol: -15, olf: 90, olift: 0 }, 3: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 4: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 } } }),
   mv('grapple', 'BJJ', 'kneecut', { duo: 1, fix: { 0: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 3: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 90 } } }),
   mv('grapple', 'BJJ', 'mount', { duo: 1, fix: { 0: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 90 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 45 }, 2: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 }, 3: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 } } }),
   mv('grapple', 'BJJ', 'armbar', { duo: 1, odx: 2, fix: { 0: { kzN: 12, kzF: -12, fzN: 0.6, fzF: 0.6, myaw: 0, ot: 62 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ot: 50 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ot: 56 }, 3: { kzN: 12, kzF: -12, fzN: 0.6, fzF: 0.6, myaw: 0, ot: 62 } },
@@ -459,8 +459,18 @@ function sidesNow() {
   var sde = cur ? cur.side : null, f = !!(state && state.flip), legs = sde === 'l' || sde === 'legs', arms = sde === 'l' || sde === 'arms';
   return { legs: legs !== f, arms: arms !== f };
 }
+/* `restart` (3D only, per move): the loop's way back to the first key frame is not played — the last key frame is held to the
+ * end of the loop and the next repeat starts from the beginning. (The upa and the hip bump end with you on top; drawn back to
+ * the start, the bodies slid through each other while the partner floated up into place: bodies with thickness cannot do
+ * that, and they jumped up to 30 cm on the way.) */
+function heldT(t) {
+  if (!cur || !cur.restart) return t;
+  var fr = sideP.frames, tot = sideP.total, tt = ((t % tot) + tot) % tot, last = tot - fr[fr.length - 1].d;
+  return tt > last ? t - (tt - last) : t;
+}
 function pose3d(t) {
   var mode = cur.mode || 'side';
+  t = heldT(t);
   var S = mode !== 'front' ? solveAt(sideP, t, true) : null;
   var F = mode !== 'side' ? solveAt(frontP, t, false) : null;
   var Js = S ? S.J : F.J, Jf = F ? F.J : null;
@@ -625,6 +635,7 @@ function pose3d(t) {
 var GAIT = null;
 var JOINTS = ['hip', 'sh', 'head', 'hipN', 'hipF', 'kN', 'kF', 'aN', 'aF', 'tN', 'tF', 'shN', 'shF', 'eN', 'eF', 'hN', 'hF'];
 function rawJoints(t) {
+  t = heldT(t);
   var r = pose3d(t), n = {};
   JOINTS.forEach(function (k) { n[k] = r.V(k); });
   // `fyN` / `fyF` (3D only, lesson keys): that foot turned on the floor by so many degrees (+ = towards the lesson's near side,
@@ -1199,7 +1210,7 @@ function poseAvatar(n, theta, move, pins, who) {
     //  lesson's hip → ankle line instead, a foot tucked under the hip — kneeling astride — left almost nothing, and the knee
     //  flipped between that and the fallback, the shin swinging 18 cm through the mat)
     var kd = kn.clone().sub(hp), bd = perp(kd, f.rel.clone().normalize()), kfold = 1 - smooth(0.005, 0.02, bd.length() / Math.max(kd.length(), 1e-6));
-    f.bendDir = bd.lerp(kd, kfold);
+    f.bendDir = bd.lerp(kd, kfold); f.thighL = Math.max(kd.length(), 1e-6);
     var h = flat(t.clone().sub(a)), braw;                    // braw: + = toes lower than the ankle (heel lifted)
     if (frontView) {                                         // front-view stances: toes follow a bent knee, point forward on a straight leg
       // (a move may say how far: the horse stance keeps its feet parallel — move.toes)
@@ -1339,12 +1350,30 @@ function poseAvatar(n, theta, move, pins, who) {
       f.wo = Math.max(f.w, 1 - smooth(0, 0.06, T.y - ay));   // how much the foot is "on the floor" for its angle (1 at contact height)
       if (T.y < ay) T.y = ay;                                // a foot cannot go under the floor, planted or not
       r = ik2(S, T, d.thigh, d.shin, f.bendDir, C.pFwd, 152 * DEG);
+      // how much the lesson says about which way the knee bends: little when its knee is drawn close to the line the leg
+      // reaches along (a leg drawn straight that must fold — pointing at the viewer — or a knee crossing that line)
+      var say = smooth(0.1, 0.35, perp(f.bendDir, r.u).length() / f.thighL);
+      // the knee axis a relaxed hip gives a leg reaching along this line: the hips' own side-to-side axis, square to it
+      // (shorter as the leg points sideways, where it means less)
+      var hr = perp(C.pLeft, r.u);
       for (var tries = 0; tries < 2; tries++) {
         td = r.M.clone().sub(S); sd = r.E.clone().sub(r.M);
-        // the knee axis a relaxed hip would give this thigh; a real knee folds the same way round
-        h0 = C.pLeft.clone().applyQuaternion(new THREE.Quaternion().setFromUnitVectors(C.up.clone().negate(), td.clone().normalize()));
+        // the knee axis a relaxed hip would give this thigh (the hips' own side-to-side axis, square to the thigh); a real
+        // knee folds the same way round. (Taken as the hips' axis turned the shortest way from straight down to the thigh, it
+        // was unsteady with the hips tipped far over — kneeling, leaning over the partner — and pointed anywhere.)
+        h0 = perp(C.pLeft, td.clone().normalize());
         hinge = new THREE.Vector3().crossVectors(td, sd).divideScalar(d.thigh * d.shin);
-        if (tries === 0 && hinge.length() > 0.03 && hinge.dot(h0) < -0.5 * hinge.length()) { r.v.negate(); r.set(); f.flipped = true; } else break;
+        if (tries > 0) break;
+        // a knee asked to point backwards is turned round the line the leg reaches along until it points forwards by as much,
+        // on the same side (150° round from the relaxed way → 30°); where the lesson says little it points the relaxed way.
+        // (Turned over to the far side at once — the old rule — or following a direction the lesson barely gives, the knee
+        // swung up to 80 cm in a step: the BJJ floor moves.) Eased out for a leg nearly straight, or reaching sideways.
+        var ang = Math.atan2(r.u.dot(new THREE.Vector3().crossVectors(hr, hinge)), hr.dot(hinge));
+        var want = Math.sign(ang) * Math.min(Math.abs(ang), Math.PI - Math.abs(ang)) * say;
+        var turn = (want - ang) * smooth(0.02, 0.06, hinge.length()) * smooth(0.2, 0.4, hr.length());
+        if (Math.abs(ang) > 2 * Math.PI / 3 && hinge.length() > 0.03) f.flipped = true;
+        if (Math.abs(turn) < 1e-4) break;
+        r.v.applyAxisAngle(r.u, turn); r.set();
       }
       f.bend = hinge.length();
       // a straight planted leg turns with its foot (toes out → knee out)
@@ -1639,7 +1668,9 @@ function poseAvatar(n, theta, move, pins, who) {
     var dl = 0;
     if (low < 0) dl = -low;
     else if (!noDrop && it < 4 && rest > 0 && low > gapLeft + 0.0015) dl = gapLeft - low;
-    else if (pen < -0.003 && penFix < 3) { dl = -pen * 0.9; penFix++; noDrop = true; }
+    // (a sunk knee or elbow is lifted out even when something else is a hair under the floor as well: skipped then, the knee
+    //  stayed 5 cm in the mat on one frame and was lifted out on the next — the hip bump's start flickered)
+    if (dl >= 0 && pen < -0.003 && penFix < 3 && -pen * 0.9 > dl) { dl = -pen * 0.9; penFix++; noDrop = true; }
     // a knee the lesson holds just off the floor over a foot on its toes, the other foot flat (bottom of a lunge):
     // the model's knees sit higher than the lesson figure's, so the body goes a little deeper until that knee hovers ~3.5 cm up
     if (!dl && !noDrop && it < 5) {
@@ -1785,6 +1816,7 @@ function useModel(key, force) {
 var PARTNER_MOVE = { mode: 'side' };
 var LANDED = null;
 function partnerJoints(t, q, raw) {
+  t = heldT(t);
   var p = sideP.poseAt(t).pose;
   // the loop's way back from lying to standing: the drawing turns the partner the long way round (a backward flip through
   // a headstand); they stay where they landed and the next repeat starts standing
@@ -1837,8 +1869,9 @@ function partnerJoints(t, q, raw) {
     // turned over, their lowest point rests on the mat (plus any lift the lesson gives) — rolled sideways, legs and arms that
     // hung down now stick out at hip height, so without this the body would float; eased in over the first 30° of roll
     var want = 0.02 + Math.max(0, (p.olift || 0) * K), ease = Math.min(1, Math.abs(roll) / (30 * DEG));
-    var dy = low < 0.02 ? 0.02 - low : (want - low) * ease;
-    if (low + dy < 0.02) dy = 0.02 - low;
+    // (never below 2 cm; taken as exactly 2 cm whenever the lowest point started under it, the lift was left out there and
+    //  the partner jumped by it — 9 cm in the upa — as that point crossed 2 cm)
+    var dy = Math.max(0.02 - low, (want - low) * ease);
     Object.keys(n).forEach(function (k) { n[k].y += dy; });
   }
   if (cur.oyaw) {
@@ -1961,13 +1994,10 @@ function carryApart(np, AP, theta, w, PM) {
       });
     });
     if (!best || best.depth < 0.004) break;
-    // carried, they come off your body outwards from your back or upwards — never pushed down through you to the mat
-    if (best.dir.y < 0.2) {
-      var Bm = avatar.B, spm = wpos(Bm.Neck).sub(wpos(Bm.Hips)).normalize();
-      var fwm = avatar.fwd.clone().applyQuaternion(wquat(Bm.Hips).multiply(avatar.RQ.Hips.clone().invert()));
-      var backm = fwm.addScaledVector(spm, -fwm.dot(spm)).normalize().negate();
-      best.dir = backm.addScaledVector(UPV, 0.6).normalize();
-    }
+    // carried, they come off your body a little upwards at least — never pushed down through you to the mat. (Turned at once
+    // to "out from your back and up" instead, the partner bridged off in the upa — you on your back, so that way points into
+    // the mat — jumped 28 cm in a step as the way out tipped past it.)
+    if (best.dir.y < 0.2) { best.dir.y = 0.2; best.dir.normalize(); }
     shift(best.dir.multiplyScalar(best.depth));
   }
   if (cur.throwPath) poseAvatar(np, theta, PM, null, AP);
