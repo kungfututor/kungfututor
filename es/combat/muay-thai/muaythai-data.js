@@ -46,12 +46,12 @@
       { d: 500, p: P({ ox: 220 }), c: cap('收回，前手一直護臉', 'Return — the lead hand guards the face the whole time') }
     ] },
     teep: { hit: 'aN', trail: 'aN', frames: [
-      { d: 480, p: P({ ox: 236 }), c: cap('站架，對方逼近', 'Stance; the opponent steps in') },
-      { d: 220, p: P({ x: X0 - 12, fN: { x: 32, y: 82 }, fF: { x: -10, y: 81 }, ox: 236 }) },   // weight settles on the back leg before the lead foot lifts
+      { d: 300, p: P({ ox: 236 }), c: cap('站架，對方逼近', 'Stance; the opponent steps in') },
+      { d: 400, p: P({ x: X0 - 12, fN: { x: 32, y: 86 }, fF: { x: -10, y: 85 }, ox: 236 }) },   // weight settles on the back leg before the lead foot lifts (both feet still flat on the floor)
       { d: 220, p: P({ t: -6, fN: { x: 32, y: 38 }, ftN: 125, ox: 236 }), c: cap('前腳提膝', 'Lift the lead knee') },
       { d: 260, p: P({ t: -14, fN: { x: 82, y: 22 }, ftN: 178, ox: 240, ot: -10, hit: 1 }), e: 'out', c: cap('髖部前推，用前腳掌把對方推開', 'Push the hips forward and drive the ball of the foot into their stomach') },
       { d: 260, p: P({ t: -6, fN: { x: 32, y: 38 }, ftN: 125, ox: 262, ot: -6 }), c: cap('收腿回提膝', 'Re-chamber the knee') },
-      { d: 160, p: P({ x: X0 - 12, fN: { x: 32, y: 82 }, fF: { x: -10, y: 81 }, ox: 262 }) },
+      { d: 160, p: P({ x: X0 - 12, fN: { x: 32, y: 86 }, fF: { x: -10, y: 85 }, ox: 262 }) },
       { d: 460, p: P({ ox: 262 }), c: cap('落回站架，距離拉開了', 'Back to stance with the distance restored') }
     ] },
     kick: { hit: 'shinF', trail: 'aF', frames: [
@@ -81,14 +81,14 @@
       { d: 900, p: P(clinchHands(205, 24, -4), { ox: 205, ot: 24, oh: 12, oa1: 50, oa2: 30 }), c: cap('保持控制，對方失去平衡', 'Hold the control — they lose their posture and balance') }
     ] },
     knee: { hit: 'kF', trail: 'kF', frames: [
-      { d: 700, p: P(clinchHands(205, 24, -4), { ox: 205, ot: 24, oh: 12, oa1: 50, oa2: 30 }), c: cap('在箍頸中控制對方的頭', 'Control the head in the clinch') },
-      { d: 200, p: P(clinchHands(205, 28, -6), { fF: { x: -42, y: 78 }, ftF: 40, ox: 205, ot: 28, oh: 12, oa1: 50, oa2: 30 }), c: cap('後腿往後拉開、準備', 'Draw the rear leg back to load') },
+      { d: 300, p: P(clinchHands(205, 24, -4), { ox: 205, ot: 24, oh: 12, oa1: 50, oa2: 30 }), c: cap('在箍頸中控制對方的頭', 'Control the head in the clinch') },
+      { d: 600, p: P(clinchHands(205, 28, -6), { fF: { x: -42, y: 78 }, ftF: 40, ox: 205, ot: 28, oh: 12, oa1: 50, oa2: 30 }), c: cap('後腿往後拉開、準備', 'Draw the rear leg back to load') },
       { d: 240, p: P(clinchHands(205, 30, -12), { fF: { x: 30, y: 26 }, ftF: 10, ox: 205, ot: 30, oh: 14, oa1: 50, oa2: 30, hit: 1 }), e: 'out', c: cap('髖部往前推，膝蓋向前上方頂入腹部', 'Drive the hips forward and the knee up and in to the stomach') },
       { d: 600, p: P(clinchHands(205, 24, -4), { ox: 205, ot: 24, oh: 12, oa1: 50, oa2: 30 }), c: cap('收腿，保持箍頸', 'Return the leg, keep the clinch') }
     ] },
     check: { hit: 'shinN', trail: null, frames: [
-      { d: 700, p: P({ ox: 232 }), c: cap('站架，看對方的髖部', 'Stance; watch their hips') },
-      { d: 200, p: P({ ox: 232, ola: 40, olb: 20, ot: 6 }), c: cap('對方起腿低踢', 'They start a low kick') },
+      { d: 500, p: P({ ox: 232 }), c: cap('站架，看對方的髖部', 'Stance; watch their hips') },
+      { d: 400, p: P({ ox: 232, ola: 40, olb: 20, ot: 6 }), c: cap('對方起腿低踢', 'They start a low kick') },
       { d: 200, p: P({ t: -2, fN: { x: 28, y: 46 }, ftN: 115, ox: 232, ola: 66, olb: 78, ot: 14, hit: 1 }), e: 'out', c: cap('前腳提膝外翻，用脛骨擋住', 'Lift the lead knee, turn it out and block with the shin') },
       { d: 300, p: P({ t: -2, fN: { x: 28, y: 46 }, ftN: 115, ox: 236, ola: 30, olb: 10, ot: 4 }), c: cap('雙手保持護頭', 'Hands stay up the whole time') },
       { d: 600, p: P({ ox: 236 }), c: cap('落腳，準備反擊', 'Plant the foot, ready to fire back') }
@@ -99,6 +99,16 @@
   // the standing foot stays put and the partner keeps the distance the lesson drew (see KTFigure.balanceClip)
   ['teep', 'kick', 'lowkick', 'check'].forEach(function (k) { w.KTFigure.balanceClip(CLIPS[k].frames, { base: { x: X0 } }); });
   w.KTFigure.balanceClip(CLIPS.knee.frames, { base: { x: X0 }, partner: 'follow' });   // the clinch: you hold their head, so they move with you
+
+  // A foot leaving or reaching the floor gets its own short moment, the foot just off the floor over its own spot, and
+  // the step before a lift is long enough (≈0.4 s) for the weight to move across: in 3D a lift that began inside a 0.2 s
+  // step handed the weight to the other leg in ~20 ms and the body jumped up and sideways. (After the balancing above,
+  // so the hips do not move under the lifted foot.)
+  function liftAfter(F, i, k, d) { var p = F[i].p, q = {}; q[k] = { x: p[k].x, y: p[k].y - 14 }; F.splice(i + 1, 0, { d: d, p: m(p, q) }); }
+  function downBefore(F, j, k, d) { var p = F[j].p, q = {}; q[k] = { x: p[k].x, y: p[k].y - 14 }; F.splice(j, 0, { d: d, p: m(p, q) }); }
+  liftAfter(CLIPS.teep.frames, 1, 'fN', 160); downBefore(CLIPS.teep.frames, 6, 'fN', 160);   // teep: lift after the weight shift, set down before it
+  liftAfter(CLIPS.knee.frames, 1, 'fF', 120);                                                  // clinch knee: rear foot leaves the floor after loading
+  liftAfter(CLIPS.check.frames, 1, 'fN', 120);                                                 // check: lead foot comes up as they start the kick
 
   function makeClip(s, view, level, lang) {
     var src = CLIPS[s.id], pace = level < 1 ? 1.8 : 1;

@@ -67,12 +67,12 @@
       { d: 600, p: P({ ox: 228 }), c: cap('回到站架', 'Back to stance') }
     ] },
     push: { hit: 'aN', trail: 'aN', frames: [
-      { d: 480, p: P({ ox: 236 }), c: cap('站架，對方逼近', 'Stance; the opponent steps in') },
-      { d: 220, p: P({ x: X0 - 12, fN: { x: 32, y: 82 }, fF: { x: -10, y: 82 }, ox: 236 }) },   // weight settles on the back leg before the lead foot lifts
+      { d: 300, p: P({ ox: 236 }), c: cap('站架，對方逼近', 'Stance; the opponent steps in') },
+      { d: 400, p: P({ x: X0 - 12, fN: { x: 32, y: 85 }, fF: { x: -10, y: 85 }, ox: 236 }) },   // weight settles on the back leg before the lead foot lifts (both feet still flat on the floor)
       { d: 220, p: P({ t: -6, fN: { x: 32, y: 38 }, ftN: 125, ox: 236 }), c: cap('前腳提膝', 'Lift the lead knee') },
       { d: 260, p: P({ t: -14, fN: { x: 82, y: 22 }, ftN: 178, ox: 240, ot: -10, hit: 1 }), e: 'out', c: cap('推髖，用腳掌把對方推開', 'Push the hips and drive the sole into them') },
       { d: 260, p: P({ t: -6, fN: { x: 32, y: 38 }, ftN: 125, ox: 262, ot: -6 }), c: cap('收腿', 'Re-chamber') },
-      { d: 160, p: P({ x: X0 - 12, fN: { x: 32, y: 82 }, fF: { x: -10, y: 82 }, ox: 262 }) },
+      { d: 160, p: P({ x: X0 - 12, fN: { x: 32, y: 85 }, fF: { x: -10, y: 85 }, ox: 262 }) },
       { d: 460, p: P({ ox: 262 }), c: cap('回到站架', 'Back to stance') }
     ] },
     catch: { hit: 'hN', trail: null, frames: [
@@ -94,6 +94,14 @@
   // one-legged moments (kicks, knees, shin blocks): the hips move over the standing foot so the figure never tips over;
   // the standing foot stays put and the partner keeps the distance the lesson drew (see KTFigure.balanceClip)
   ['kick', 'push'].forEach(function (k) { w.KTFigure.balanceClip(CLIPS[k].frames, { base: { x: X0 } }); });
+
+  // A foot leaving or reaching the floor gets its own short moment, the foot just off the floor over its own spot, and
+  // the step before a lift is long enough (≈0.4 s) for the weight to move across: in 3D a lift that began inside a 0.2 s
+  // step handed the weight to the other leg in ~20 ms and the body jumped up and sideways. (After the balancing above,
+  // so the hips do not move under the lifted foot.)
+  function liftAfter(F, i, k, d) { var p = F[i].p, q = {}; q[k] = { x: p[k].x, y: p[k].y - 14 }; F.splice(i + 1, 0, { d: d, p: m(p, q) }); }
+  function downBefore(F, j, k, d) { var p = F[j].p, q = {}; q[k] = { x: p[k].x, y: p[k].y - 14 }; F.splice(j, 0, { d: d, p: m(p, q) }); }
+  liftAfter(CLIPS.push.frames, 1, 'fN', 160); downBefore(CLIPS.push.frames, 6, 'fN', 160);   // push kick: lift after the weight shift, set down before it
 
   function makeClip(s, view, level, lang) {
     var src = CLIPS[s.id], pace = level < 1 ? 1.8 : 1;
