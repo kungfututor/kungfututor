@@ -203,7 +203,7 @@ export function run(api) {
     var pspot = { N: null, F: null }, pmoved = { N: { far: 0, t: 0 }, F: { far: 0, t: 0 } };   // the partner's feet too
     for (var s = 0; s < N; s++) {
       // (`steady` moves carry their legs' answers over from one moment to the next while playing: checked played in order too)
-      var t = total * s / N, P = o.m.steady && api.play ? api.play(t) : api.pose(t), m = measure(P);
+      var t = total * s / N, P = (o.m.steady || o.m.steadyLegs) && api.play ? api.play(t) : api.pose(t), m = measure(P);
       if (m.bal > 0.08) { off.n++; if (m.bal > off.max) { off.max = m.bal; off.dir = m.balDir; off.t = Math.round(t); } }
       // (a foot turning on its heel or on its ball has not slid: one of the two has to stay put)
       // (on a treadmill station the mat itself moves back: a planted foot rides with it, so it is measured on the mat)

@@ -237,7 +237,7 @@ var MOVES = [
       { by: 'me', hand: 'N', bone: 'Spine2', at: [0.16, 0.06, -0.08], bend: [0, -1, 0], on: [1, 2, 3], reach: 1 }, { by: 'me', hand: 'F', bone: 'RightForeArm', at: [0, -0.05, 0], on: [1, 2, 3], reach: 1 }] }), mv('grapple', 'BJJ', 'shrimp'),
   // mount escape: you bridge and turn onto your shoulder, and they roll over SIDEWAYS onto their back (oroll) — the 2D
   // drawing can only show it as a dive over your head, and its last frame drawn in 3D would be them face down
-  mv('grapple', 'BJJ', 'upa', { duo: 1, restart: 1, matFeet: 1, carry: [0, 1, 2, 3], fix: { 0: { ola: 70, olb: -90, ol: -70, olf: 90, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 24, oroll: 0 }, 1: { ola: 70, olb: -90, ol: -70, olf: 90, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 24, oroll: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, oa1: 70, oa2: 40, ob1: 64, ob2: 36, olift: 8, ospread: 24, oroll: 0 }, 3: { ot: 88, oh: 0, ola: -88, olb: -92, ol: 88, olf: 92, oa1: 150, oa2: 130, ob1: 140, ob2: 120, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ox: 168, olift: 10, ospread: 0, oroll: 90, face: -1, x: 228, y: 176, t: 30, fN: { x: 196, y: 209 }, fF: { x: 190, y: 209 }, ftN: -90, ftF: -90, su: 60, sl: 80, fu: 50, fl: 70 }, 4: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 0, oroll: 180 } } }),
+  mv('grapple', 'BJJ', 'upa', { duo: 1, steadyLegs: 1, restart: 1, matFeet: 1, carry: [0, 1, 2, 3], fix: { 0: { ola: 70, olb: -90, ol: -70, olf: 90, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 24, oroll: 0 }, 1: { ola: 70, olb: -90, ol: -70, olf: 90, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 24, oroll: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, oa1: 70, oa2: 40, ob1: 64, ob2: 36, olift: 8, ospread: 24, oroll: 0 }, 3: { ot: 88, oh: 0, ola: -88, olb: -92, ol: 88, olf: 92, oa1: 150, oa2: 130, ob1: 140, ob2: 120, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ox: 168, olift: 10, ospread: 0, oroll: 90, face: -1, x: 228, y: 176, t: 30, fN: { x: 196, y: 209 }, fF: { x: 190, y: 209 }, ftN: -90, ftF: -90, su: 60, sl: 80, fu: 50, fl: 70 }, 4: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 0, oroll: 180 } } }),
   // (bumped, they are still kneeling: the drawing's far leg on that frame was turned the other way and stood them up)
   mv('grapple', 'BJJ', 'hipbump', { duo: 1, steady: 1, restart: 1, matFeet: 1, odx: 14, fix: { 0: { kzN: 12, kzF: -12, fzN: 0.6, fzF: 0.6, myaw: 0 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ola: 15, olb: -90, ol: -15, olf: 90, olift: 0 }, 3: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 4: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 } } }),
   mv('grapple', 'BJJ', 'kneecut', { duo: 1, steady: 1, fix: { 0: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 3: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 90 } } }),
@@ -2096,6 +2096,24 @@ function carryApart(np, AP, theta, w, PM) {
     if (!moved) break;
     poseAvatar(np, theta, PM, null, AP);
   }
+  // `steadyLegs` (per move, while playing): how far each of their knees and feet was moved out of your body carries over from
+  // the last frame and changes by at most 2 mm per ms of the move. (Worked out afresh each frame, a leg pressed against
+  // yours was moved out by a different amount from one frame to the next — the upa partner's knees stepped 6-10 cm.)
+  if (cur.steadyLegs) {
+    var lpv = CONT.dt !== null ? AP.legPrev : null, lcv = {}, legMoved = false;
+    ['k', 'a', 't'].forEach(function (p) {
+      SIDES.forEach(function (sd) {
+        var key = p + sd.k, off = np[key].clone().sub(legRef[key]);
+        if (lpv && lpv[key]) {
+          var dv = off.clone().sub(lpv[key]), mx = 0.002 * CONT.dt;
+          if (dv.length() > mx) { off.copy(lpv[key]).addScaledVector(dv.normalize(), mx); np[key].copy(legRef[key]).add(off); legMoved = true; }
+        }
+        lcv[key] = off;
+      });
+    });
+    AP.legCand = lcv;
+    if (legMoved) poseAvatar(np, theta, PM, null, AP);
+  }
   // part-way in or out of a carry frame: that share of the change
   Object.keys(orig).forEach(function (k) { np[k].sub(orig[k]).multiplyScalar(w).add(orig[k]); });
 }
@@ -2313,13 +2331,16 @@ var TIME_NOW = 0;
 var CONT = { dt: null }, RATE = { ww: 0.02, beta: 0.06, knee: 0.03 };   // per ms of the move (beta, knee: radians)
 function contBegin(time) {
   var key = state.move + ':' + !!state.flip, cyc = Math.floor(time / state.total);
-  var ok = cur && cur.steady && CONT.key === key && CONT.t !== undefined && time > CONT.t && time - CONT.t <= 100 && !(cur.restart && cyc !== CONT.cyc);
+  var ok = cur && (cur.steady || cur.steadyLegs) && CONT.key === key && CONT.t !== undefined && time > CONT.t && time - CONT.t <= 100 && !(cur.restart && cyc !== CONT.cyc);
   CONT.dt = ok ? time - CONT.t : null;
   CONT.key = key; CONT.t = time; CONT.cyc = cyc;
-  [avatar, AVS.partner].forEach(function (X) { if (X) { if (!ok) X.contPrev = null; X.contCand = null; } });
+  [avatar, AVS.partner].forEach(function (X) { if (X) { if (!ok) { X.contPrev = null; X.legPrev = null; } X.contCand = null; X.legCand = null; } });
 }
 function contEnd() {
-  [avatar, AVS.partner].forEach(function (X) { if (X && X.contCand) { X.contPrev = X.contCand; X.contCand = null; } });
+  [avatar, AVS.partner].forEach(function (X) {
+    if (X && X.contCand) { X.contPrev = X.contCand; X.contCand = null; }
+    if (X && X.legCand) { X.legPrev = X.legCand; X.legCand = null; }
+  });
   CONT.dt = null;
 }
 function contClamp(v, prev, rate) { return CONT.dt === null || prev === undefined ? v : Math.max(prev - rate * CONT.dt, Math.min(prev + rate * CONT.dt, v)); }
