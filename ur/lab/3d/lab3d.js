@@ -1152,8 +1152,9 @@ function poseAvatar(n, theta, move, pins, who) {
   var g = 1e9, n0 = n;                                      // n0: the lesson as written (n may be tipped or hinged below)
   Object.keys(n).forEach(function (k) { if (k !== 'head') g = Math.min(g, n[k].y); });
   g = Math.max(0, g);
-  var grounded = move && move.air ? 0 : 1 - smooth(0.09, 0.16, g);   // lessons draw floor contact a few units above the line (a sitting hip ~7)
-  // (move.air: a partner being thrown — nothing of theirs rests on the floor, whatever is near it)
+  var air = move && move.air || 0, grounded = (1 - air) * (1 - smooth(0.09, 0.16, g));   // lessons draw floor contact a few units above the line (a sitting hip ~7)
+  // (move.air: a partner being thrown — nothing of theirs rests on the floor, whatever is near it; 0–1, so the floor lets go
+  //  of them gradually: switched at once, a partner rolled over in the upa dropped 37 cm in a step)
 
   // pelvis, spine and head at the lesson's hip (no height correction yet)
   function core(n) {
@@ -1191,10 +1192,14 @@ function poseAvatar(n, theta, move, pins, who) {
   function planFoot(s, n, w) {
     var d = D[s.X], a = n['a' + s.k], t = n['t' + s.k], kn = n['k' + s.k], hp = n['hip' + s.k], f = { X: s.X, k: s.k, region: s.foot, turn: 0, slide: 0, adj: 0 };
     f.touch = 1 - smooth(0.035, 0.08, Math.max(0, Math.min(a.y, t.y)));   // drawn at floor level, whatever its angle
-    f.w = w === undefined ? (move && move.air ? 0 : f.touch) : w;
+    f.w = w === undefined ? f.touch * (1 - air) : w;
     f.rel = a.clone().sub(hp);                               // the lesson's hip → ankle
     f.ext = Math.min(1, f.rel.length() / (d.thigh + d.shin));
-    f.bendDir = perp(kn.clone().sub(hp), f.rel.clone().normalize());
+    // (the knee's own direction from the hip: the leg solver takes the part across the line it reaches along. Taken across the
+    //  lesson's hip → ankle line instead, a foot tucked under the hip — kneeling astride — left almost nothing, and the knee
+    //  flipped between that and the fallback, the shin swinging 18 cm through the mat)
+    var kd = kn.clone().sub(hp), bd = perp(kd, f.rel.clone().normalize()), kfold = 1 - smooth(0.005, 0.02, bd.length() / Math.max(kd.length(), 1e-6));
+    f.bendDir = bd.lerp(kd, kfold);
     var h = flat(t.clone().sub(a)), braw;                    // braw: + = toes lower than the ankle (heel lifted)
     if (frontView) {                                         // front-view stances: toes follow a bent knee, point forward on a straight leg
       // (a move may say how far: the horse stance keeps its feet parallel — move.toes)
@@ -1216,7 +1221,8 @@ function poseAvatar(n, theta, move, pins, who) {
   }
   function planHand(s, n, C, w) {
     var d = D[s.X], h = n['h' + s.k], sh = n['sh' + s.k], S = C.Sh[s.X], H = { X: s.X, k: s.k, region: s.hand, slide: 0, adj: 0 };
-    H.w = w === undefined ? (bar ? 0 : (1 - smooth(0.045, 0.075, Math.max(0, h.y))) * grounded) : w;
+    var hy0 = A === avatar ? n0['h' + s.k].y0 : undefined;   // (the drawn height, if your hand was moved out of the partner's body)
+    H.w = w === undefined ? (bar ? 0 : (1 - smooth(0.045, 0.075, Math.max(0, hy0 === undefined ? h.y : Math.max(h.y, hy0)))) * grounded) : w;
     if (A.hold && A.hold[s.k]) H.w *= 1 - A.hold[s.k].w;     // a hand holding the other person is not on the floor
     H.rel = h.clone().sub(sh).multiplyScalar((d.upper + d.fore) / ((KTFigure.DIM.upper + KTFigure.DIM.fore) * K));   // the lesson's shoulder → hand, at this arm's length
     H.bendDir = perp(n['e' + s.k].clone().sub(sh), H.rel.clone().normalize());
@@ -1228,7 +1234,7 @@ function poseAvatar(n, theta, move, pins, who) {
     H.barY = Math.max(h0.y, PLATE_R) + BAR_GRIP * Math.max(0, -H.rel.y / Math.max(dl, 1e-4));  // wrist height that puts the bar in the finger crease
     H.barW = Math.max(h0.y, PLATE_R) + BAR_GRIP;                          // the same with the arm hanging straight down
     // forearm on the floor too (forearm plank): the shoulder sits one upper arm above the elbow
-    var e = n['e' + s.k], we = H.w * (1 - smooth(0.045, 0.075, Math.max(0, n0['e' + s.k].y)));
+    var e = n['e' + s.k], e0 = n0['e' + s.k], we = H.w * (1 - smooth(0.045, 0.075, Math.max(0, e0.y0 === undefined ? e0.y : Math.max(e0.y, e0.y0))));
     H.fore = we;
     if (we > 0) {
       var he = Math.hypot(e.x - sh.x, e.z - sh.z) * d.upper / (KTFigure.DIM.upper * K);
@@ -1518,7 +1524,7 @@ function poseAvatar(n, theta, move, pins, who) {
   var gBody = 1e9;
   Object.keys(n0).forEach(function (k) { if (k !== 'head' && !/^[at][NF]$/.test(k)) gBody = Math.min(gBody, n0[k].y); });
   rest = Math.max(rest * grounded, Math.max(lying, 1 - smooth(0.05, 0.08, Math.max(0, gBody))) * (1 - maxFoot));
-  if (move && move.air) rest = 0;
+  rest *= 1 - air;
   // (`onThem`, per move: on those key frames your chest rests on the partner's back or body, not on the mat — the drawing's
   //  low trunk is them under you; lowered to the floor you sank through them, knees under the mat)
   var kneesRest = A === avatar ? ON_THEM : 0;                // …the knees are what rest on the mat then (blended in)                           // thrown: nothing of theirs is lowered onto the mat (a trunk lying along your back is not lying on the floor)
@@ -1615,7 +1621,16 @@ function poseAvatar(n, theta, move, pins, who) {
     hands.forEach(function (H) { solveArm(H, n, C, wb); });
     // lowest point of the body, leaving out limbs that end in a planted foot or hand (those are handled below)
     var lows = A.skin.lows(), low = lows[0], pen = 0;
-    feet.forEach(function (f) { if (f.wo < 0.5) low = Math.min(low, lows[f.region], lows[f.region + 8]); else pen = Math.min(pen, lows[f.region + 8]); });
+    // (a foot lying on the floor that is not a standing foot — kneeling, the top of the foot down — leaves its knee to carry the
+    //  body: that leg counts as resting too. Left out, nothing seemed to touch, the body was dropped 40 cm into the mat and
+    //  pushed back out by a different amount every few milliseconds: the wrestling, BJJ and judo floor moves flickered.)
+    // (a body being lowered to rest on the floor, on a foot that is not a standing one: between "planted" and "not" that foot
+    //  is blended — switched over at wo 0.5, the lowest point changed by 10 cm at once and the body dropped 18 cm in a step)
+    feet.forEach(function (f) {
+      var hard = f.wo < 0.5 ? 0 : 1, lie = 1 - smooth(0, 0.25, f.w);   // lie: no standing weight on it at all (a foot on its toes is not)
+      var ww = hard + (smooth(0.35, 0.65, f.wo) - hard) * lie * rest, lowIn = Math.min(low, lows[f.region], lows[f.region + 8]), lowOut = low + (Math.min(low, lows[f.region + 8]) - low) * lie;
+      low = lowIn + (lowOut - lowIn) * ww; pen = Math.min(pen, lows[f.region + 8] * ww);
+    });
     if (kneesRest > 0) low += (Math.min(lows[feet[0].region + 8], lows[feet[1].region + 8]) - low) * kneesRest;
     hands.forEach(function (H) { pen = Math.min(pen, lows[H.region + 4]); });   // arms never carry the resting body (a sunk hand is lifted on its own, below)
     // sunk into the floor → lift; a knee or elbow of a planted limb sunk → lift a little; meant to rest on the floor → lower until it touches
@@ -1767,7 +1782,7 @@ function useModel(key, force) {
  * round to face you. Here the same joints are turned into 3D and a second model is posed on them. Facing you, the limbs the
  * lesson draws nearest the viewer are the partner's left ones. The partner moves with you when your steps move the body.
  */
-var PARTNER_MOVE = { mode: 'side' }, PARTNER_AIR = { mode: 'side', air: 1 };
+var PARTNER_MOVE = { mode: 'side' };
 var LANDED = null;
 function partnerJoints(t, q, raw) {
   var p = sideP.poseAt(t).pose;
@@ -2038,7 +2053,7 @@ function drawPartner(time, q) {
   var np = partnerJoints(time, q);
   AP.hold = holdsNow('partner', avatar, q.r, AP);
   var restart = np.restart; delete np.restart;
-  var pth = Math.PI + (cur.oyaw || 0) * DEG, cw = framesW(cur.carry, q.r), PM = cw > 0.01 ? PARTNER_AIR : PARTNER_MOVE;
+  var pth = Math.PI + (cur.oyaw || 0) * DEG, cw = framesW(cur.carry, q.r), PM = cw > 0.001 ? { mode: 'side', air: smooth(0, 0.3, cw) } : PARTNER_MOVE;
   throwPath(np, q.r);
   layOnBack(np, framesW(cur.onBack, q.r));
   carryApart(np, AP, pth, cw, PM);
@@ -2074,6 +2089,10 @@ function armsOutside(n, theta, move, pins, X, caps, posed) {
       var dh = push(kn, 0.02), dw = push(wr, 0.035), de = push(el, 0.045), dm = push(mid, 0.04);
       var hand = dh.lengthSq() > dw.lengthSq() ? dh : dw, elb = de.lengthSq() > dm.lengthSq() ? de : dm;
       if (X.hold && X.hold[s.k] && X.hold[s.k].w > 0.5) return;   // a holding hand is where the hold puts it
+      // (the drawn heights are kept on the points, y0: your hand or elbow moved out of the partner's body down towards the mat is
+      //  still not a hand on the floor — taken as one, the body tipped ~30 cm on to it, on and off, every few milliseconds; the
+      //  partner's hands keep the old way: pushed down by you on top of them, as in the sprawl, they really are on the mat)
+      ['h', 'e'].forEach(function (p) { var v = n[p + s.k]; if (v.y0 === undefined) v.y0 = v.y; });
       if (hand.lengthSq() > 1e-6) { n['h' + s.k].addScaledVector(hand, 1.1); moved = true; }
       if (elb.lengthSq() > 1e-6) { n['e' + s.k].addScaledVector(elb, 2); if (dm.lengthSq() > 1e-6) n['h' + s.k].addScaledVector(dm, 1); moved = true; }
     });
