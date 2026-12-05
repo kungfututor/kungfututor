@@ -239,9 +239,9 @@ var MOVES = [
   // drawing can only show it as a dive over your head, and its last frame drawn in 3D would be them face down
   mv('grapple', 'BJJ', 'upa', { duo: 1, restart: 1, matFeet: 1, carry: [0, 1, 2, 3], fix: { 0: { ola: 70, olb: -90, ol: -70, olf: 90, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 24, oroll: 0 }, 1: { ola: 70, olb: -90, ol: -70, olf: 90, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 24, oroll: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, oa1: 70, oa2: 40, ob1: 64, ob2: 36, olift: 8, ospread: 24, oroll: 0 }, 3: { ot: 88, oh: 0, ola: -88, olb: -92, ol: 88, olf: 92, oa1: 150, oa2: 130, ob1: 140, ob2: 120, kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ox: 168, olift: 10, ospread: 0, oroll: 90, face: -1, x: 228, y: 176, t: 30, fN: { x: 196, y: 209 }, fF: { x: 190, y: 209 }, ftN: -90, ftF: -90, su: 60, sl: 80, fu: 50, fl: 70 }, 4: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ospread: 0, oroll: 180 } } }),
   // (bumped, they are still kneeling: the drawing's far leg on that frame was turned the other way and stood them up)
-  mv('grapple', 'BJJ', 'hipbump', { duo: 1, restart: 1, matFeet: 1, odx: 14, fix: { 0: { kzN: 12, kzF: -12, fzN: 0.6, fzF: 0.6, myaw: 0 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ola: 15, olb: -90, ol: -15, olf: 90, olift: 0 }, 3: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 4: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 } } }),
-  mv('grapple', 'BJJ', 'kneecut', { duo: 1, fix: { 0: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 3: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 90 } } }),
-  mv('grapple', 'BJJ', 'mount', { duo: 1, fix: { 0: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 90 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 45 }, 2: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 }, 3: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 } } }),
+  mv('grapple', 'BJJ', 'hipbump', { duo: 1, steady: 1, restart: 1, matFeet: 1, odx: 14, fix: { 0: { kzN: 12, kzF: -12, fzN: 0.6, fzF: 0.6, myaw: 0 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ola: 15, olb: -90, ol: -15, olf: 90, olift: 0 }, 3: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 4: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 } } }),
+  mv('grapple', 'BJJ', 'kneecut', { duo: 1, steady: 1, fix: { 0: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0 }, 3: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 90 } } }),
+  mv('grapple', 'BJJ', 'mount', { duo: 1, steady: 1, fix: { 0: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 90 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 45 }, 2: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 }, 3: { kzN: 26, kzF: -26, fzN: 2.6, fzF: 2.6, myaw: 0 } } }),
   mv('grapple', 'BJJ', 'armbar', { duo: 1, odx: 2, fix: { 0: { kzN: 12, kzF: -12, fzN: 0.6, fzF: 0.6, myaw: 0, ot: 62 }, 1: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ot: 50 }, 2: { kzN: 0, kzF: 0, fzN: 1, fzF: 1, myaw: 0, ot: 56 }, 3: { kzN: 12, kzF: -12, fzN: 0.6, fzF: 0.6, myaw: 0, ot: 62 } },
     // their hand on your chest (as the lesson says — drawn reaching down it counted as a hand on the mat and dropped them);
     // you hug that arm with both hands; pulled forward, their posture breaks as your leg comes over
@@ -1324,6 +1324,7 @@ function poseAvatar(n, theta, move, pins, who) {
     return { axis: new THREE.Vector3().crossVectors(dv.normalize(), UPV).normalize(), pivot: Hm, phi: phi };
   }
   function solveLeg(f, n, C) {
+    var pk = CONT.dt !== null && A === avatar && A.contPrev ? A.contPrev[f.k] : null;   // (carry-over: this foot's answers last frame; yours only)
     var d = D[f.X], S = wpos(B[f.X + 'UpLeg']), reach = d.thigh + d.shin - 0.001;
     var Tfree = S.clone().add(f.rel), dl = f.rel.length(), hl = Math.hypot(f.rel.x, f.rel.z), keep = smooth(0.955, 0.99, f.ext) * smooth(0.2, 0.4, hl / Math.max(dl, 1e-4));
     var r, td, sd, hinge, h0, shinUp, p = 0, flex0 = 0;
@@ -1341,6 +1342,11 @@ function poseAvatar(n, theta, move, pins, who) {
     }
     var pin = pins && pins[f.k], fixedTurn = pin && typeof pin.turn === 'number' && !frontView;   // (in a front-view stance the toes already follow the knee)
     if (fixedTurn && f.turn !== pin.turn) { f.turn = pin.turn; footShape(f); }   // turned out once, when it was planted
+    var bLo = -88 * DEG, bHi = 150 * DEG;
+    if (pk && pk.beta !== undefined) {                       // (carry-over: the heel turns only so fast)
+      bLo = Math.max(bLo, pk.beta - RATE.beta * CONT.dt); bHi = Math.min(bHi, pk.beta + RATE.beta * CONT.dt);
+      if (f.beta < bLo || f.beta > bHi) { f.beta = Math.max(bLo, Math.min(bHi, f.beta)); footShape(f); }
+    }
     for (var pass = 0; pass < 7; pass++) {
       // planted: the ankle stays over the spot the lesson's leg reaches, at the height the foot needs
       var ay = f.Ay + f.adj, hd = hl, dy = S.y - ay;
@@ -1387,8 +1393,16 @@ function poseAvatar(n, theta, move, pins, who) {
         var want = Math.sign(ang) * Math.min(Math.abs(ang), Math.PI - Math.abs(ang)) * say;
         var turn = (want - ang) * smooth(0.02, 0.06, hinge.length()) * smooth(0.2, 0.4, hr.length());
         if (Math.abs(ang) > 2 * Math.PI / 3 && hinge.length() > 0.03) f.flipped = true;
-        if (Math.abs(turn) < 1e-4) break;
-        r.v.applyAxisAngle(r.u, turn); r.set();
+        if (Math.abs(turn) >= 1e-4) r.v.applyAxisAngle(r.u, turn);
+        // (carry-over: the knee turns round the leg's line only so fast)
+        var pvk = pk && pk.v ? perp(pk.v, r.u) : null, moved = Math.abs(turn) >= 1e-4;
+        if (pvk && pvk.lengthSq() > 0.04 && hinge.length() > 0.03) {
+          pvk.normalize();
+          var dk = Math.atan2(r.u.dot(new THREE.Vector3().crossVectors(pvk, r.v)), pvk.dot(r.v)), mk = RATE.knee * CONT.dt;
+          if (Math.abs(dk) > mk) { r.v.copy(pvk.applyAxisAngle(r.u, Math.sign(dk) * mk)); moved = true; }
+        }
+        if (!moved) break;
+        r.set();
       }
       f.bend = hinge.length();
       // a straight planted leg turns with its foot (toes out → knee out)
@@ -1405,7 +1419,7 @@ function poseAvatar(n, theta, move, pins, who) {
       if ((f.w > 0.5 || f.wo > 0.5) && pass < 6) {           // still past the ankle's range: lift the heel (or lower it)
         var far = f.beta > 3 * DEG ? 70 * DEG : 40 * DEG;     // a foot on its toes points further than a flat or heel-resting one
         var fix = p < -38 * DEG ? -38 * DEG - p : p > far ? far - p : 0;
-        if (Math.abs(fix) > 0.3 * DEG) { f.beta = Math.max(-88 * DEG, Math.min(150 * DEG, f.beta + fix * 1.4)); footShape(f); f.ankleFix = fix; continue; }
+        if (Math.abs(fix) > 0.3 * DEG) { var nb = Math.max(bLo, Math.min(bHi, f.beta + fix * 1.4)); if (Math.abs(nb - f.beta) > 1e-4) { f.beta = nb; footShape(f); f.ankleFix = fix; continue; } }
       }
       break;
     }
@@ -1423,6 +1437,7 @@ function poseAvatar(n, theta, move, pins, who) {
     setWQ(B[f.X + 'ToeBase'], (f.beta > 0 ? rot.clone().slerp(f.rotFlat, f.wo * (1 - smooth(92 * DEG, 115 * DEG, f.beta))) : rot).clone().multiply(W0(f.X + 'ToeBase')));
     f.ankle = pf + (p - pf) * f.wo; f.twist = hinge.angleTo(C.pLeft.clone().applyQuaternion(new THREE.Quaternion().setFromUnitVectors(C.up.clone().negate(), td.clone().normalize())));
     f.knee = td.angleTo(sd); f.short = r.short; f.hip = C.up.clone().negate().angleTo(td);
+    f.kv = r.v.clone();                                      // (for the carry-over)
     info.feet[f.k] = f;
   }
   function solveArm(H, n, C, wb) {
@@ -1670,10 +1685,22 @@ function poseAvatar(n, theta, move, pins, who) {
     //  pushed back out by a different amount every few milliseconds: the wrestling, BJJ and judo floor moves flickered.)
     // (a body being lowered to rest on the floor, on a foot that is not a standing one: between "planted" and "not" that foot
     //  is blended — switched over at wo 0.5, the lowest point changed by 10 cm at once and the body dropped 18 cm in a step)
-    var matFeet = A === avatar && move && move.matFeet;
+    var matFeet = A === avatar && move && move.matFeet, steady = CONT.dt !== null && A === avatar && A.contPrev;
     feet.forEach(function (f) {
       var hard = f.wo < 0.5 ? 0 : 1, lie = 1 - smooth(0, 0.25, f.w);   // lie: no standing weight on it at all (a foot on its toes is not)
       f.press = hard ? 1e9 : 0;
+      if (steady || (cur && cur.steady && A === avatar)) {
+        // (`steady` moves: the planted share as below (matFeet: by the drawing's weight), carried over from the last frame
+        //  and changed only so fast while playing; a foot partly planted may go `press` under before it lifts the body)
+        var pt = matFeet ? hard + (Math.max(smooth(0.35, 0.65, f.wo) * (1 - smooth(0.05, 0.25, f.w)), smooth(0.05, 0.5, f.w)) - hard) * smooth(0, 0.3, rest)
+                         : hard + (smooth(0.35, 0.65, f.wo) - hard) * lie * rest;
+        var pk2 = steady ? A.contPrev[f.k] : null;
+        pt = contClamp(pt, pk2 ? pk2.ww : undefined, RATE.ww); f.ww = pt;
+        var lg2 = lows[f.region + 8], legIn2 = Math.min(low, lg2), legOut2 = low + (legIn2 - low) * lie;
+        f.press = pt > 0.999 ? 1e9 : 0.1 * pt / (1 - pt);
+        low = Math.min(legIn2 + (legOut2 - legIn2) * pt, lows[f.region] + f.press); pen = Math.min(pen, lg2 * pt);
+        return;
+      }
       if (matFeet) {
         // (`matFeet`: planted by the drawing's weight; a foot with next to no weight by how near the floor it comes. A foot
         //  partly planted may go `press` under before it lifts the body, and is pressed up by that much.)
@@ -1716,7 +1743,7 @@ function poseAvatar(n, theta, move, pins, who) {
     var again = false, step = it < 2 ? 1 : 0.5;              // later rounds take half steps so they settle
     if (it < 4) {
       feet.forEach(function (f) {
-        if (!matFeet && f.wo < 0.5) return;
+        if (!matFeet && !(cur && cur.steady && A === avatar) && f.wo < 0.5) return;
         var e = lows[f.region] * step;
         if (e < -0.002) { if (f.press > 0) { f.adj += Math.min(-e, f.press * step); again = true; } }
         else if (f.wo >= 0.5 && e > 0.003 && (it === 0 || f.w > 0.98)) { f.adj -= e * smooth(0.8, 0.98, f.w); again = again || f.w > 0.8; }   // (never cancel the other foot's correction)
@@ -1762,6 +1789,9 @@ function poseAvatar(n, theta, move, pins, who) {
   }
   info.barPush = barPush;
   info.kneeDrop = kneeDrop; info.rest = rest; info.g = g; info.wb = wb; info.C = C; info.n = n;
+  if (cur && cur.steady && A === avatar) {   // (carry-over: this call's answers; the frame's last call is kept)
+    var cc = {}; feet.forEach(function (f) { cc[f.k] = { ww: f.ww, beta: f.beta, v: f.kv ? f.kv.clone() : null }; }); A.contCand = cc;
+  }
   return info;
 }
 function redJacket(mat, geo) {
@@ -2039,14 +2069,20 @@ function carryApart(np, AP, theta, w, PM) {
     });
     return q.sub(p);
   }
+  // (each push exactly to the surface, and no joint more than 15 cm from where the lesson had it: pushed 1.2 times as far
+  //  round after round, a leg deep inside your body was thrown 40 cm out sideways for one frame — the upa's partner's knee
+  //  swung 49 cm)
+  var legRef = {}; ['k', 'a', 't'].forEach(function (p) { SIDES.forEach(function (sd) { legRef[p + sd.k] = np[p + sd.k].clone(); }); });
+  function capLeg(key) { var dv = np[key].clone().sub(legRef[key]); if (dv.length() > 0.15) np[key].copy(legRef[key]).addScaledVector(dv.normalize(), 0.15); }
   for (var round = 0; round < 4; round++) {
     var moved = false, B = AP.B;
     SIDES.forEach(function (sd) {
       var hp = wpos(B[sd.X + 'UpLeg']), kn = wpos(B[sd.X + 'Leg']), an = wpos(B[sd.X + 'Foot']);
       var dk = out(kn, 0.075), dt = out(hp.clone().lerp(kn, 0.6), 0.085), da = out(an, 0.06), ds = out(kn.clone().lerp(an, 0.5), 0.06);
       var mk = dk.lengthSq() > dt.lengthSq() ? dk : dt, ma = da.lengthSq() > ds.lengthSq() ? da : ds;
-      if (mk.lengthSq() > 1e-5) { np['k' + sd.k].addScaledVector(mk, 1.2); np['a' + sd.k].addScaledVector(mk, 1.2); np['t' + sd.k].addScaledVector(mk, 1.2); moved = true; }
-      if (ma.lengthSq() > 1e-5) { np['a' + sd.k].addScaledVector(ma, 1.2); np['t' + sd.k].addScaledVector(ma, 1.2); moved = true; }
+      if (mk.lengthSq() > 1e-5) { np['k' + sd.k].add(mk); np['a' + sd.k].add(mk); np['t' + sd.k].add(mk); moved = true; }
+      if (ma.lengthSq() > 1e-5) { np['a' + sd.k].add(ma); np['t' + sd.k].add(ma); moved = true; }
+      ['k', 'a', 't'].forEach(function (p) { capLeg(p + sd.k); });
     });
     if (!moved) break;
     poseAvatar(np, theta, PM, null, AP);
@@ -2258,16 +2294,39 @@ function pushOut(n, caps) {
   return moved;
 }
 var TIME_NOW = 0;
+/* Carry-over while playing (`steady`, per move): every moment the legs are worked out afresh, and on the floor moves some
+ * of what that decides — whether a foot is planted, how far its heel is raised, which way its knee points — can tip from
+ * one answer to another between two frames (the BJJ knee cut and mount jumped 10 cm with knees swinging 25 cm). While the
+ * move plays, each frame starts from the last frame's answers and may move away from them only so fast (a foot goes from
+ * planted to free over ~50 ms, the heel turns ~1°/ms, the knee ~1.7°/ms of the move). The floor settling still places the
+ * body, so nothing sinks into the mat. A new move, the mirror, a jump in time (scrubbing) or a `restart` cut start afresh,
+ * as does any moment posed on its own (CHECK_API.pose); CHECK_API.play plays in order as the page does. */
+var CONT = { dt: null }, RATE = { ww: 0.02, beta: 0.06, knee: 0.03 };   // per ms of the move (beta, knee: radians)
+function contBegin(time) {
+  var key = state.move + ':' + !!state.flip, cyc = Math.floor(time / state.total);
+  var ok = cur && cur.steady && CONT.key === key && CONT.t !== undefined && time > CONT.t && time - CONT.t <= 100 && !(cur.restart && cyc !== CONT.cyc);
+  CONT.dt = ok ? time - CONT.t : null;
+  CONT.key = key; CONT.t = time; CONT.cyc = cyc;
+  [avatar, AVS.partner].forEach(function (X) { if (X) { if (!ok) X.contPrev = null; X.contCand = null; } });
+}
+function contEnd() {
+  [avatar, AVS.partner].forEach(function (X) { if (X && X.contCand) { X.contPrev = X.contCand; X.contCand = null; } });
+  CONT.dt = null;
+}
+function contClamp(v, prev, rate) { return CONT.dt === null || prev === undefined ? v : Math.max(prev - rate * CONT.dt, Math.min(prev + rate * CONT.dt, v)); }
 function drawBody(time) {
   TIME_NOW = time;
+  contBegin(time);
   var q = lessonJoints(time), r = q.r, J = r.J, V = r.V, n = q.n;
   faceQ.setFromAxisAngle(UPV, r.theta);
   if (avatar) {
     drawBar(r, J, V, poseOrHang(n, r.theta, q));
     drawPartner(time, q);
+    contEnd();
     drawStick(r); drawClub(r); drawKit(r, TIME_NOW);
     return r.seg;
   }
+  CONT.dt = null;
   place(parts.thighN, n.hipN, n.kN); place(parts.shinN, n.kN, n.aN); place(parts.shoeN, n.aN, n.tN);
   place(parts.thighF, n.hipF, n.kF); place(parts.shinF, n.kF, n.aF); place(parts.shoeF, n.aF, n.tF);
   parts.kneeN.position.copy(n.kN); parts.kneeF.position.copy(n.kF);
@@ -2795,7 +2854,10 @@ var CHECK_API = {
   load: function (i) { setPlaying(false); setMove(i, true); return state.total; },
   frames: function () { return clip.frames; },
   name: function (m) { return KT.name(m.s); },
-  pose: function (t) {
+  // in order, as the page plays (carry-over from the previous call: `steady` moves)
+  play: function (t) { contBegin(t); return CHECK_API.pose(t, true); },
+  pose: function (t, playing) {
+    if (!playing) { CONT.dt = null; if (avatar) avatar.contPrev = null; if (AVS.partner) AVS.partner.contPrev = null; CONT.t = undefined; }
     state.t = t; TIME_NOW = t;
     var q = lessonJoints(t), r = q.r, n = q.n;
     faceQ.setFromAxisAngle(UPV, r.theta);
@@ -2803,6 +2865,7 @@ var CHECK_API = {
     if (info && (cur.kit === 'push' || cur.kit === 'bench')) info.supported = 1;   // (leaning into the sled / lying on the bench: not standing on the feet)
     if (info && ON_THEM > 0.5) info.supported = 1;   // (lying on the partner — your weight is on them, not over your feet)
     var pinfo = drawPartner(t, q);
+    if (playing) contEnd();
     if (q.info) info = q.info;
     // for the checker: how far each fixed grip's palm is from its spot (yours and the partner's), and golf hands' spacing
     if (info) {
