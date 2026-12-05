@@ -2059,14 +2059,21 @@ function carryApart(np, AP, theta, w, PM) {
   }
   if (cur.throwPath) poseAvatar(np, theta, PM, null, AP);
   // 2. then each leg on its own: knee and foot moved out of your body (a hanging leg goes round yours, it does not lift them)
+  // (every part of your body pushes at once and the pushes are added up: taken one part after another, a point wedged
+  //  between two of them ended outside whichever came last, and the upa partner's knee flicked 20 cm between frames)
   function out(p, m) {
-    var q = p.clone();
-    for (var r = 0; r < 3; r++) M.forEach(function (C) {
-      var L2 = C.ab.lengthSq(), t = L2 > 1e-9 ? Math.max(0, Math.min(1, wv.subVectors(q, C.a).dot(C.ab) / L2)) : 0;
-      wv.copy(C.a).addScaledVector(C.ab, t);
-      var d = q.distanceTo(wv), need = C.r + m;
-      if (d < need && d > 1e-4) q.copy(wv).addScaledVector(q.clone().sub(wv).divideScalar(d), need);
-    });
+    var q = p.clone(), acc = new THREE.Vector3();
+    for (var r = 0; r < 6; r++) {
+      acc.set(0, 0, 0);
+      M.forEach(function (C) {
+        var L2 = C.ab.lengthSq(), t = L2 > 1e-9 ? Math.max(0, Math.min(1, wv.subVectors(q, C.a).dot(C.ab) / L2)) : 0;
+        wv.copy(C.a).addScaledVector(C.ab, t);
+        var d = q.distanceTo(wv), need = C.r + m;
+        if (d < need && d > 1e-4) acc.addScaledVector(q.clone().sub(wv).divideScalar(d), need - d);
+      });
+      if (acc.lengthSq() < 1e-8) break;
+      q.addScaledVector(acc, 0.7);
+    }
     return q.sub(p);
   }
   // (each push exactly to the surface, and no joint more than 15 cm from where the lesson had it: pushed 1.2 times as far
@@ -2079,7 +2086,9 @@ function carryApart(np, AP, theta, w, PM) {
     SIDES.forEach(function (sd) {
       var hp = wpos(B[sd.X + 'UpLeg']), kn = wpos(B[sd.X + 'Leg']), an = wpos(B[sd.X + 'Foot']);
       var dk = out(kn, 0.075), dt = out(hp.clone().lerp(kn, 0.6), 0.085), da = out(an, 0.06), ds = out(kn.clone().lerp(an, 0.5), 0.06);
-      var mk = dk.lengthSq() > dt.lengthSq() ? dk : dt, ma = da.lengthSq() > ds.lengthSq() ? da : ds;
+      // (each pair blended by size, not the bigger picked: the leg went one way or the other between two frames)
+      var mix = function (p, q) { var a2 = p.lengthSq(), b2 = q.lengthSq(); return a2 + b2 < 1e-12 ? p : p.clone().multiplyScalar(a2 / (a2 + b2)).addScaledVector(q, b2 / (a2 + b2)); };
+      var mk = mix(dk, dt), ma = mix(da, ds);
       if (mk.lengthSq() > 1e-5) { np['k' + sd.k].add(mk); np['a' + sd.k].add(mk); np['t' + sd.k].add(mk); moved = true; }
       if (ma.lengthSq() > 1e-5) { np['a' + sd.k].add(ma); np['t' + sd.k].add(ma); moved = true; }
       ['k', 'a', 't'].forEach(function (p) { capLeg(p + sd.k); });
