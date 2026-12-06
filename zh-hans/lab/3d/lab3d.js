@@ -24,7 +24,7 @@ var CATS = [
 var LIB = {
   STANCES: [P('功夫步型', 'Kung fu stances'), '../../kungfu/stances/'], STRIKES: [P('功夫拳腳', 'Kung fu strikes'), '../../kungfu/strikes/'],
   TAICHI: [P('太極拳', 'Tai Chi'), '../../kungfu/tai-chi/'], LETHWEI: [P('緬甸拳', 'Lethwei'), '../../combat/lethwei/'],
-  MUAYTHAI: [P('泰拳', 'Muay Thai'), '../../combat/muay-thai/'], GYMNASTICS: [P('體操', 'Gymnastics'), '../../sports/gymnastics/'], WEIGHTLIFTING: [P('舉重', 'Weightlifting'), '../../sports/weightlifting/'], ATHLETICS: [P('田徑', 'Athletics'), '../../sports/athletics/'], TENNIS: [P('網球', 'Tennis'), '../../sports/tennis/'], TABLETENNIS: [P('桌球', 'Table Tennis'), '../../sports/table-tennis/'], BADMINTON: [P('羽毛球', 'Badminton'), '../../sports/badminton/'], SQUASH: [P('壁球', 'Squash'), '../../sports/squash/'], BASEBALL: [P('棒壘球', 'Baseball / Softball'), '../../sports/baseball-softball/'], CRICKET: [P('板球', 'Cricket'), '../../sports/cricket/'], FOOTBALL: [P('足球', 'Football'), '../../sports/football/'], FLAGFOOTBALL: [P('腰旗美式足球', 'Flag Football'), '../../sports/flag-football/'], BASKETBALL: [P('籃球', 'Basketball'), '../../sports/basketball/'], HANDBALL: [P('手球', 'Handball'), '../../sports/handball/'], VOLLEYBALL: [P('排球', 'Volleyball'), '../../sports/volleyball/'], RUGBY: [P('七人制橄欖球', 'Rugby Sevens'), '../../sports/rugby-sevens/'], HOCKEY: [P('曲棍球', 'Field Hockey'), '../../sports/field-hockey/'], LACROSSE: [P('袋棍球', 'Lacrosse'), '../../sports/lacrosse/'], FENCING: [P('擊劍', 'Fencing'), '../../combat/fencing/'], TAEKWONDO: [P('跆拳道', 'Taekwondo'), '../../combat/taekwondo/'], BOXING: [P('拳擊', 'Boxing'), '../../combat/boxing/'],
+  MUAYTHAI: [P('泰拳', 'Muay Thai'), '../../combat/muay-thai/'], GYMNASTICS: [P('體操', 'Gymnastics'), '../../sports/gymnastics/'], WEIGHTLIFTING: [P('舉重', 'Weightlifting'), '../../sports/weightlifting/'], ATHLETICS: [P('田徑', 'Athletics'), '../../sports/athletics/'], TENNIS: [P('網球', 'Tennis'), '../../sports/tennis/'], TABLETENNIS: [P('桌球', 'Table Tennis'), '../../sports/table-tennis/'], BADMINTON: [P('羽毛球', 'Badminton'), '../../sports/badminton/'], SQUASH: [P('壁球', 'Squash'), '../../sports/squash/'], BASEBALL: [P('棒壘球', 'Baseball / Softball'), '../../sports/baseball-softball/'], CRICKET: [P('板球', 'Cricket'), '../../sports/cricket/'], FOOTBALL: [P('足球', 'Football'), '../../sports/football/'], FLAGFOOTBALL: [P('腰旗美式足球', 'Flag Football'), '../../sports/flag-football/'], BASKETBALL: [P('籃球', 'Basketball'), '../../sports/basketball/'], HANDBALL: [P('手球', 'Handball'), '../../sports/handball/'], VOLLEYBALL: [P('排球', 'Volleyball'), '../../sports/volleyball/'], RUGBY: [P('七人制橄欖球', 'Rugby Sevens'), '../../sports/rugby-sevens/'], HOCKEY: [P('曲棍球', 'Field Hockey'), '../../sports/field-hockey/'], LACROSSE: [P('袋棍球', 'Lacrosse'), '../../sports/lacrosse/'], ARCHERY: [P('射箭', 'Archery'), '../../sports/archery/'], SHOOTING: [P('射擊', 'Shooting'), '../../sports/shooting/'], CLIMBING: [P('運動攀登', 'Sport Climbing'), '../../sports/sport-climbing/'], FENCING: [P('擊劍', 'Fencing'), '../../combat/fencing/'], TAEKWONDO: [P('跆拳道', 'Taekwondo'), '../../combat/taekwondo/'], BOXING: [P('拳擊', 'Boxing'), '../../combat/boxing/'],
   MMA: [P('綜合格鬥', 'MMA'), '../../combat/mma/'], JUDO: [P('柔道', 'Judo'), '../../combat/judo/'],
   BJJ: [P('巴西柔術', 'BJJ'), '../../combat/bjj/'], WRESTLING: [P('摔跤', 'Wrestling'), '../../combat/wrestling/'],
   SELFDEF: [P('防身術', 'Self-defence'), '../../self-defence/basics/'], KRAV: [P('以色列格鬥術', 'Krav Maga'), '../../self-defence/krav-maga/'],
@@ -153,6 +153,12 @@ var MOVES = [
   mv('fit', 'FOOTBALL', 'shot', { ball: 'football', goal: 'football-goal', restart: 1 }), mv('fit', 'FOOTBALL', 'header', { ball: 'football', restart: 1 }), mv('fit', 'FOOTBALL', 'goalkeeper', { ball: 'football', restart: 1 }),
   mv('fit', 'FLAGFOOTBALL', 'stance', { ball: 'flag-football', restart: 1 }), mv('fit', 'FLAGFOOTBALL', 'route', { ball: 'flag-football', restart: 1 }), mv('fit', 'FLAGFOOTBALL', 'throw', { ball: 'flag-football', restart: 1 }),
   mv('fit', 'FLAGFOOTBALL', 'catch', { ball: 'flag-football', restart: 1 }),
+  mv('fit', 'ARCHERY', 'stance', { held: 'recurve-bow', heldHand: 'L', goal: 'archery-target', restart: 1 }), mv('fit', 'ARCHERY', 'draw', { held: 'recurve-bow', heldHand: 'L', goal: 'archery-target', restart: 1 }), mv('fit', 'ARCHERY', 'anchor', { held: 'recurve-bow', heldHand: 'L', goal: 'archery-target', restart: 1 }), mv('fit', 'ARCHERY', 'release', { held: 'recurve-bow', heldHand: 'L', goal: 'archery-target', restart: 1 }), mv('fit', 'ARCHERY', 'cycle', { held: 'recurve-bow', heldHand: 'L', goal: 'archery-target', restart: 1 }),
+  mv('fit', 'SHOOTING', 'pistol', { held: 'air-pistol', restart: 1 }), mv('fit', 'SHOOTING', 'trigger', { held: 'air-pistol', restart: 1 }), mv('fit', 'SHOOTING', 'standing', { held: 'air-rifle', restart: 1 }), mv('fit', 'SHOOTING', 'kneeling', { held: 'air-rifle', restart: 1 }), mv('fit', 'SHOOTING', 'prone', { held: 'air-rifle', restart: 1 }), mv('fit', 'SHOOTING', 'shotgun', { held: 'shotgun', restart: 1 }),
+  // sport climbing: 2D only for now — the model's arms and legs are longer than the drawing's, so hands and feet miss the
+  // holds; it needs hands and feet pinned to the holds (as the pull-up pins the hands to the bar). The wall, holds, crash
+  // mat and camera (`view`) code is ready: put these back when that is done.
+  // mv('fit', 'CLIMBING', 'quiet', { goal: 'climbing-panel', restart: 1, view: [-3.4, 2.1, 3.4], viewY: 1.3 }), mv('fit', 'CLIMBING', 'highstep', { goal: 'climbing-panel', restart: 1, view: [-3.4, 2.1, 3.4], viewY: 1.3 }), mv('fit', 'CLIMBING', 'flag', { goal: 'climbing-panel', restart: 1, view: [-3.4, 2.1, 3.4], viewY: 1.3 }), mv('fit', 'CLIMBING', 'dyno', { goal: 'climbing-panel', restart: 1, view: [-3.4, 2.1, 3.4], viewY: 1.3 }), mv('fit', 'CLIMBING', 'fall', { goal: 'climbing-panel', restart: 1, view: [-3.4, 2.1, 3.4], viewY: 1.3 }), mv('fit', 'CLIMBING', 'speed', { goal: 'climbing-panel', restart: 1, view: [-3.4, 2.1, 3.4], viewY: 1.3 }),
   mv('fit', 'BASKETBALL', 'stance', { ball: 'basketball', restart: 1 }), mv('fit', 'BASKETBALL', 'dribble', { ball: 'basketball', restart: 1 }), mv('fit', 'BASKETBALL', 'chest', { ball: 'basketball', restart: 1 }),
   mv('fit', 'BASKETBALL', 'layup', { ball: 'basketball', goal: 'basketball-hoop', restart: 1 }), mv('fit', 'BASKETBALL', 'shot', { ball: 'basketball', goal: 'basketball-hoop', restart: 1 }), mv('fit', 'BASKETBALL', 'defence', { ball: 'basketball', restart: 1 }),
   mv('fit', 'HANDBALL', 'pass', { ball: 'handball', restart: 1 }), mv('fit', 'HANDBALL', 'dribble', { ball: 'handball', restart: 1 }), mv('fit', 'HANDBALL', 'jumpshot', { ball: 'handball', goal: 'handball-goal', restart: 1 }),
@@ -356,6 +362,7 @@ function solveAt(player, t, flat) {
   if (flat) p.face = 1;
   return { J: KTFigure.solve(p, OPT), face: face, pose: p };
 }
+var viewSet = false;
 function loadMove(m) {
   cur = m;
   var mode = m.mode || 'side';
@@ -372,6 +379,13 @@ function loadMove(m) {
   }
   useModel(m.model);
   planGait();
+  // a move can choose where the camera starts (`view`: [x, y, z], target height `viewY`) — climbing faces a wall, so the
+  // usual front-angle view would look at the back of the wall
+  if (camera && controls && (m.view || viewSet)) {
+    var v0 = m.view || [3.1, 1.6, 3.6];
+    camera.position.set(v0[0], v0[1], v0[2]); controls.target.set(0, m.viewY || 0.85, 0); controls.update();
+    viewSet = !!m.view;                                      // (leaving such a move puts the usual view back once)
+  }
 }
 
 /* ---------- three.js scene ---------- */
@@ -2528,6 +2542,7 @@ var heldKit = {};
 function drawHeld(r) {
   var id = cur && cur.held;
   for (var k in heldKit) heldKit[k].visible = false;
+  if (bowBits) bowBits.forEach(function (m) { m.visible = false; });
   if (!id || !avatar) return;
   var g = heldKit[id] || (heldKit[id] = makeKit(THREE, id));
   if (!g.parent) {
@@ -2540,19 +2555,84 @@ function drawHeld(r) {
     g.traverse(function (o) { if (o.isMesh) o.castShadow = true; }); scene.add(g);
   }
   g.visible = true;
-  var B = avatar.B, X = sidesNow().arms ? 'Left' : 'Right', w = wpos(B[X + 'Hand']), a = (r.pose.ra === undefined ? 90 : r.pose.ra) * Math.PI / 180;
+  // `heldHand: 'L'` (archery): the piece is in the other hand
+  var B = avatar.B, X = (sidesNow().arms ? 1 : 0) ^ (cur.heldHand === 'L' ? 1 : 0) ? 'Left' : 'Right', w = wpos(B[X + 'Hand']), a = (r.pose.ra === undefined ? 90 : r.pose.ra) * Math.PI / 180;
   var dir = new THREE.Vector3(Math.sin(a), -Math.cos(a), 0).applyAxisAngle(UPV, r.theta).normalize();
   g.position.copy(w.add(wpos(B[X + 'HandMiddle1']).sub(w).multiplyScalar(0.62)));
   // `sd` (stick sports): the right hand is that many lesson units down the shaft from its top end, so the top sits further back
   if (typeof r.pose.sd === 'number') g.position.addScaledVector(dir, -Math.max(0, r.pose.sd * K - g.userData.butt));
   g.quaternion.setFromUnitVectors(g.userData.axis, dir);
+  // pieces with a front or a top: turn the piece round its own length so that side faces the lesson's forward (bow: arrow
+  // ahead) or straight up (guns: sights on top)
+  var tw = HELD_TWIST[id];
+  if (tw) {
+    var want = tw[1] === 'up' ? UPV.clone() : new THREE.Vector3(1, 0, 0).applyAxisAngle(UPV, r.theta);
+    var have = tw[0].clone().applyQuaternion(g.quaternion);
+    want.addScaledVector(dir, -want.dot(dir)); have.addScaledVector(dir, -have.dot(dir));
+    if (want.lengthSq() > 1e-6 && have.lengthSq() > 1e-6) {
+      want.normalize(); have.normalize();
+      var ang = Math.atan2(new THREE.Vector3().crossVectors(have, want).dot(dir), have.dot(want));
+      g.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(dir, ang));
+    }
+  }
+  if (id === 'recurve-bow') { g.updateMatrixWorld(true); drawBowString(g, r, X); }
 }
+// archery: while the fingers are on the string (`hk`), the string runs from both limb tips to the drawing hand and the
+// arrow lies from there across the rest; `av` = 0 hides the arrow, `af` > 0 means it has been shot (it flies off)
+var bowBits = null;
+function seg(m, a, b) { var d = b.clone().sub(a), L = d.length(); m.position.copy(a).add(b).multiplyScalar(0.5); m.scale.set(1, Math.max(L, 1e-4), 1); m.quaternion.setFromUnitVectors(UPV, d.normalize()); }
+function drawBowString(g, r, X) {
+  var p = r.pose, str = g.getObjectByName('string'), arw = g.getObjectByName('arrow');
+  if (!bowBits) {
+    var sm = new THREE.MeshStandardMaterial({ color: '#F4F4F0', roughness: 0.9 }), am = new THREE.MeshStandardMaterial({ color: '#C8C8C8', roughness: 0.4, metalness: 0.5 });
+    bowBits = [new THREE.Mesh(new THREE.CylinderGeometry(0.0015, 0.0015, 1, 6), sm), new THREE.Mesh(new THREE.CylinderGeometry(0.0015, 0.0015, 1, 6), sm),
+      new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.0036, 1, 8), am)];
+    bowBits.forEach(function (m) { m.castShadow = true; scene.add(m); });
+  }
+  var hooked = cur.held === 'recurve-bow' && g.visible && (p.hk || 0) > 0.5;
+  bowBits.forEach(function (m) { m.visible = false; });
+  if (!str) return;
+  str.visible = !hooked; arw.visible = cur.held === 'recurve-bow' && (p.av === undefined || p.av > 0.5) && !((p.af || 0) > 0.02) && !hooked;
+  if (!hooked) return;
+  var other = X === 'Left' ? 'Right' : 'Left', nock = gripPoint(other);
+  var top = g.localToWorld(new THREE.Vector3(0, 0.86, -0.01)), bot = g.localToWorld(new THREE.Vector3(0, -0.86, -0.01)), rest = g.localToWorld(new THREE.Vector3(0, 0.01, 0.03));
+  seg(bowBits[0], top, nock); seg(bowBits[1], bot, nock); bowBits[0].visible = bowBits[1].visible = true;
+  if ((p.av === undefined || p.av > 0.5) && !((p.af || 0) > 0.02)) {
+    var d = rest.clone().sub(nock).normalize();
+    seg(bowBits[2], nock, nock.clone().addScaledVector(d, 0.76)); bowBits[2].visible = true;
+  }
+}
+var HELD_TWIST = { 'recurve-bow': [new THREE.Vector3(0, 0, 1), 'fwd'], 'air-pistol': [new THREE.Vector3(0, 0, 1), 'up'], 'air-rifle': [new THREE.Vector3(0, 0, 1), 'up'], 'shotgun': [new THREE.Vector3(0, 0, 1), 'up'] };
 // ball sports: the move's `ball` (a ball id from lab3d-kit.js) and `goal` (a floor piece: goal, hoop or net).
 // The ball follows the lesson's ball keys — bv shown; bx / bh where it is in the air (lesson units: along the figure's x, height
 // above the floor); bn / bf in the near / far hand; b2 between both hands; bft at the near foot's toe; bat on the held stick's
 // head — blended by their weights, as the 2D page draws it. The goal stands at the lesson's GOAL_X (or NET_X / HOOP_X),
 // facing the player.
 var ballKit = {}, goalKit = {};
+// sport climbing: the lesson's own holds (HOLDS[lesson]: x, y in lesson units, 'h' hand / 'f' foot, colour) on the plain
+// panel, as rails wide enough for both hands or feet, and the crash mat (MAT) in the falling lesson
+var climbSets = {};
+function climbBits(g, L, gx) {
+  Object.keys(climbSets).forEach(function (k) { climbSets[k].visible = false; });
+  var list = L.HOLDS[cur.key]; if (!list) return;
+  if (!Array.isArray(list)) list = Object.keys(list).map(function (k) { return list[k]; });
+  var set = climbSets[cur.key];
+  if (!set) {
+    set = climbSets[cur.key] = new THREE.Group(); g.add(set);
+    var fl = typeof L.FLOOR === 'number' ? L.FLOOR : 214;
+    list.forEach(function (h) {
+      var hand = h.k === 'h', m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), new THREE.MeshStandardMaterial({ color: h.c || '#E0A526', roughness: 0.8 }));
+      m.scale.set(hand ? 0.24 : 0.2, hand ? 0.035 : 0.028, hand ? 0.05 : 0.045); m.castShadow = m.receiveShadow = true;
+      m.position.set(0, (fl - h.y) * K - m.scale.y * 0.5, m.scale.z * 0.6 + (gx - h.x) * K); set.add(m);
+    });
+    if (L.MAT && cur.key === 'fall') {
+      var d = (L.MAT.x1 - L.MAT.x0) * K, hh = L.MAT.h * K;
+      var mat = new THREE.Mesh(new THREE.BoxGeometry(2.2, hh, d), new THREE.MeshStandardMaterial({ color: '#2F5FA8', roughness: 0.9 }));
+      mat.position.set(0, hh / 2, (gx - L.MAT.x1) * K + d / 2); mat.receiveShadow = mat.castShadow = true; set.add(mat);
+    }
+  }
+  set.visible = true;
+}
 function kitOnce(store, id) {
   var g = store[id];
   if (!g) {
@@ -2570,12 +2650,13 @@ function drawBallGoal(r) {
   var p = r.pose, B = avatar.B, fwd = new THREE.Vector3(1, 0, 0).applyAxisAngle(UPV, r.theta);
   var origin = wpos(B.Hips).addScaledVector(fwd, -(typeof p.x === 'number' ? p.x : 200) * K); origin.y = 0;   // lesson x = 0 on the floor
   if (cur.goal) {
-    var L = window[cur.lib] || {}, per = L.GOAL_XS || L.NET_XS || L.HOOP_XS || {};   // (…_XS: per lesson, where each lesson draws it)
-    var gx = [per[cur.key], L.GOAL_X, L.NET_X, L.HOOP_X].filter(function (v) { return typeof v === 'number'; })[0];
+    var L = window[cur.lib] || {}, per = L.GOAL_XS || L.NET_XS || L.HOOP_XS || L.TARGET_XS || {};   // (…_XS: per lesson, where each lesson draws it)
+    var gx = [per[cur.key], L.GOAL_X, L.NET_X, L.HOOP_X, L.TARGET_X, L.WALL_X].filter(function (v) { return typeof v === 'number'; })[0];
     if (gx !== undefined) {
       var g = kitOnce(goalKit, cur.goal); g.visible = true;
       g.position.copy(origin).addScaledVector(fwd, gx * K - (cur.goal === 'basketball-hoop' ? 0.816 : 0));   // (the hoop: ring, not pole, at the lesson's x)
       g.rotation.set(0, r.theta - Math.PI / 2, 0);                // its open side (+Z) towards the player
+      if (L.HOLDS) climbBits(g, L, gx);
     }
   }
   if (!cur.ball || !((p.bv || 0) > 0.5)) return;

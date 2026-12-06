@@ -43,6 +43,9 @@ export var KIT_LIST = [
   { id: 'hockey-stick', kind: 'held', sports: 'Field hockey', note: '93 cm long (typical adult 36.5 in); passes a 51 mm ring' },
   { id: 'lacrosse-stick', kind: 'held', sports: 'Lacrosse', note: "men's attack stick 40–42 in (1.02–1.07 m); head 6½–10 in across" },
   { id: 'recurve-bow', kind: 'held', sports: 'Archery', note: 'Olympic recurve about 68 in (1.73 m) (typical); arrow about 75 cm' },
+  { id: 'air-pistol', kind: 'held', sports: 'Shooting', note: '10 m air pistol: about 35 cm long (typical); barrel ahead (+Y), sights on top (+Z)' },
+  { id: 'air-rifle', kind: 'held', sports: 'Shooting', note: '10 m air rifle: about 1.1 m long (typical); barrel ahead (+Y), stock behind the grip' },
+  { id: 'shotgun', kind: 'held', sports: 'Shooting (trap / skeet)', note: 'over-and-under, about 1.2 m long (typical); barrel ahead (+Y)' },
   { id: 'epee', kind: 'held', sports: 'Fencing', note: 'at most 110 cm long, blade 90 cm, bell guard 13.5 cm across' },
   { id: 'foil', kind: 'held', sports: 'Fencing', note: 'at most 110 cm long, blade 90 cm, bell guard 12 cm across' },
   { id: 'sabre', kind: 'held', sports: 'Fencing', note: 'at most 105 cm long, blade 88 cm, guard 15 × 14 cm' },
@@ -71,6 +74,7 @@ export var KIT_LIST = [
   { id: 'balance-beam', kind: 'floor', sports: 'Gymnastics', note: '5 m long, 10 cm wide, top 1.25 m up' },
   { id: 'pommel-horse', kind: 'floor', sports: 'Gymnastics', note: 'top 1.15 m up, 1.60 m long, 35 cm wide; pommels 12 cm high, 40–45 cm apart' },
   { id: 'vault-table', kind: 'floor', sports: 'Gymnastics', note: 'top 1.35 m up (women 1.25), 1.20 m long, 0.95 m wide' },
+  { id: 'climbing-panel', kind: 'floor', sports: 'Sport climbing', note: 'the same panel with no holds: a lesson adds its own' },
   { id: 'climbing-wall', kind: 'floor', sports: 'Sport climbing', note: 'a 3 m wide, 4 m high panel with holds (the real wall is 15 m)' },
   { id: 'skateboard', kind: 'floor', sports: 'Skateboarding', note: '81 cm long, 20 cm wide (typical)' },
   { id: 'surfboard', kind: 'floor', sports: 'Surfing', note: 'shortboard 1.83 m long, 48 cm wide (typical)' },
@@ -174,8 +178,25 @@ export function makeKit(THREE, id) {
       for (var i = 0; i <= 24; i++) { var t = i / 24 * 2 - 1, y = t * 0.86, z = 0.05 * (1 - t * t) - 0.06 * Math.pow(Math.abs(t), 6); pts.push(new THREE.Vector3(0, y, z)); }
       var curve = new THREE.CatmullRomCurve3(pts); add(new THREE.TubeGeometry(curve, 48, 0.012, 8), '#1E2A44', 0.4);
       box(0.03, 0.16, 0.05, '#16181D', 0, 0, 0.03, 0.6);
-      rod([0, 0.86, -0.01], [0, -0.86, -0.01], 0.0015, '#F4F4F0', 0.9);
-      rod([0, 0.01, 0.05], [0, 0.01, 0.8], 0.0036, '#C8C8C8', 0.4, 0.5);      // the arrow on the rest, pointing ahead (+Z)
+      rod([0, 0.86, -0.01], [0, -0.86, -0.01], 0.0015, '#F4F4F0', 0.9).name = 'string';
+      rod([0, 0.01, 0.05], [0, 0.01, 0.8], 0.0036, '#C8C8C8', 0.4, 0.5).name = 'arrow';      // the arrow on the rest, pointing ahead (+Z)
+      break;
+    }
+    case 'air-pistol':                                        // the grip at the origin, barrel ahead (+Y), sights on top (+Z)
+      k = box(0.032, 0.06, 0.13, '#5B3A1E', 0, -0.015, -0.04, 0.7); k.rotation.x = -0.25;   // wooden grip, raked back, below the barrel line
+      box(0.03, 0.2, 0.045, '#2A2D33', 0, 0.06, 0.045, 0.4, 0.6);                   // body, starting just behind the hand
+      rod([0, 0.16, 0.05], [0, 0.3, 0.05], 0.008, '#16181D', 0.3, 0.8);             // barrel
+      box(0.012, 0.012, 0.02, '#16181D', 0, 0.29, 0.078); box(0.03, 0.012, 0.02, '#16181D', 0, -0.03, 0.075);
+      box(0.006, 0.05, 0.04, '#16181D', 0, 0.035, -0.005);                          // trigger guard
+      break;
+    case 'air-rifle': case 'shotgun': {                       // the pistol grip at the origin, barrel ahead (+Y), stock back to the shoulder (-Y)
+      var sg2 = id === 'shotgun', wood = sg2 ? '#6B4423' : '#2B4A7A', bt = sg2 ? -0.3 : -0.27;   // butt about 27–30 cm behind the grip
+      box(0.04, -bt, 0.07, wood, 0, bt / 2, -0.02, 0.6);                             // stock
+      box(0.04, 0.03, 0.15, '#16181D', 0, bt, -0.04, 0.7);                           // butt plate
+      box(0.035, 0.05, 0.09, wood, 0, 0, -0.04, 0.6);                               // pistol grip
+      box(0.04, 0.3, 0.05, sg2 ? '#9AA0A8' : '#2A2D33', 0, 0.14, 0.02, 0.4, 0.6);   // action
+      if (sg2) { rod([0, 0.28, 0.035], [0, 0.98, 0.035], 0.011, '#1B1D22', 0.3, 0.8); rod([0, 0.28, 0.012], [0, 0.98, 0.012], 0.011, '#1B1D22', 0.3, 0.8); box(0.04, 0.3, 0.035, wood, 0, 0.4, -0.012, 0.6); }
+      else { rod([0, 0.28, 0.03], [0, 0.82, 0.03], 0.01, '#1B1D22', 0.3, 0.8); box(0.04, 0.34, 0.04, wood, 0, 0.4, 0, 0.6); box(0.02, 0.06, 0.04, '#16181D', 0, 0.06, 0.07); rod([0, 0.8, 0.05], [0, 0.84, 0.05], 0.012, '#16181D'); }
       break;
     }
     case 'epee': case 'foil': case 'sabre': {
@@ -284,6 +305,7 @@ export function makeKit(THREE, id) {
       k = box(1.2, 0.2, 0.95, '#1E2A44', 0, 1.35 - 0.1, 0, 0.8);
       rod([0, 0, 0], [0, 1.15, 0], 0.07, '#9AA0A8', 0.4, 0.5); box(1.0, 0.05, 0.9, '#9AA0A8', 0, 0.025, 0, 0.4, 0.5);
       break;
+    case 'climbing-panel': box(3, 4, 0.12, '#6B7A8F', 0, 2, -0.06, 0.9); break;
     case 'climbing-wall': {
       box(3, 4, 0.12, '#6B7A8F', 0, 2, -0.06, 0.9);
       var holdC = ['#D92D20', '#F2C230', '#1F6FD1', '#2E7D32', '#E2561B'];
