@@ -23,7 +23,7 @@ var CATS = [
 var LIB = {
   STANCES: [P('功夫步型', 'Kung fu stances'), '../../kungfu/stances/'], STRIKES: [P('功夫拳腳', 'Kung fu strikes'), '../../kungfu/strikes/'],
   TAICHI: [P('太極拳', 'Tai Chi'), '../../kungfu/tai-chi/'], LETHWEI: [P('緬甸拳', 'Lethwei'), '../../combat/lethwei/'],
-  MUAYTHAI: [P('泰拳', 'Muay Thai'), '../../combat/muay-thai/'], GYMNASTICS: [P('體操', 'Gymnastics'), '../../sports/gymnastics/'], FENCING: [P('擊劍', 'Fencing'), '../../combat/fencing/'], TAEKWONDO: [P('跆拳道', 'Taekwondo'), '../../combat/taekwondo/'], BOXING: [P('拳擊', 'Boxing'), '../../combat/boxing/'],
+  MUAYTHAI: [P('泰拳', 'Muay Thai'), '../../combat/muay-thai/'], GYMNASTICS: [P('體操', 'Gymnastics'), '../../sports/gymnastics/'], WEIGHTLIFTING: [P('舉重', 'Weightlifting'), '../../sports/weightlifting/'], FENCING: [P('擊劍', 'Fencing'), '../../combat/fencing/'], TAEKWONDO: [P('跆拳道', 'Taekwondo'), '../../combat/taekwondo/'], BOXING: [P('拳擊', 'Boxing'), '../../combat/boxing/'],
   MMA: [P('綜合格鬥', 'MMA'), '../../combat/mma/'], JUDO: [P('柔道', 'Judo'), '../../combat/judo/'],
   BJJ: [P('巴西柔術', 'BJJ'), '../../combat/bjj/'], WRESTLING: [P('摔跤', 'Wrestling'), '../../combat/wrestling/'],
   SELFDEF: [P('防身術', 'Self-defence'), '../../self-defence/basics/'], KRAV: [P('以色列格鬥術', 'Krav Maga'), '../../self-defence/krav-maga/'],
@@ -130,6 +130,10 @@ var MOVES = [
   // the body sinks until the head is on the mat (a headstand, rolling over the top of the head); and the L-sit, whose
   // parallettes are not drawn in 3D yet.
   mv('fitness', 'GYMNASTICS', 'hollow'), mv('fitness', 'GYMNASTICS', 'candle'), mv('fitness', 'GYMNASTICS', 'bridge'),
+  // Olympic weightlifting: the bar in both hands (bar: 'hands'), feet placed by the lesson on the platform
+  mv('fit', 'WEIGHTLIFTING', 'start', { bar: 'hands' }), mv('fit', 'WEIGHTLIFTING', 'pull', { bar: 'hands', grip: 0.42 }), mv('fit', 'WEIGHTLIFTING', 'ohs', { bar: 'hands', grip: 0.42 }),
+  mv('fit', 'WEIGHTLIFTING', 'snatch', { bar: 'hands', grip: 0.42 }), mv('fit', 'WEIGHTLIFTING', 'frontsquat', { bar: 'hands' }), mv('fit', 'WEIGHTLIFTING', 'clean', { bar: 'hands' }),
+  mv('fit', 'WEIGHTLIFTING', 'jerk', { bar: 'hands' }), mv('fit', 'WEIGHTLIFTING', 'cleanjerk', { bar: 'hands' }),
   mv('fitness', 'GYMNASTICS', 'jump'), mv('fitness', 'GYMNASTICS', 'tuck'), mv('fitness', 'GYMNASTICS', 'pike'),
   // (fencing footwork: the lesson places every foot itself, step by step — the step planner is not needed: gait false)
   mv('strike', 'FENCING', 'guard', { sword: 1 }), mv('strike', 'FENCING', 'advance', { sword: 1, gait: false }), mv('strike', 'FENCING', 'retreat', { sword: 1, gait: false }), mv('strike', 'FENCING', 'lunge', { sword: 1 }), mv('strike', 'FENCING', 'parry4', { sword: 1 }),
@@ -476,7 +480,8 @@ function pose3d(t) {
   var Js = S ? S.J : F.J, Jf = F ? F.J : null;
   var face = S ? S.face : 1, theta = (1 - face) / 2 * Math.PI;
   var hx = mode === 'front' ? 0 : (Js.hip.x - x0) * K, cos = Math.cos(theta), sin = Math.sin(theta);
-  var wide = cur.bar && cur.bar !== 'back' ? 0.25 : cur.bar === 'back' ? 0.3 : 0, P0 = S ? S.pose : F.pose;
+  // (`grip`, per move: how far each hand is out from the middle of the bar, in metres — the snatch is held far wider)
+  var wide = cur.bar && cur.bar !== 'back' ? (cur.grip || 0.25) : cur.bar === 'back' ? 0.3 : 0, P0 = S ? S.pose : F.pose;
   // a lesson upper arm drawn shorter than full length (luN / luF) points out towards the viewer: put that elbow out to the side
   function elbowZ(name) {
     var lu = P0[name === 'eN' ? 'luN' : 'luF'];
