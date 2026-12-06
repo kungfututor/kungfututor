@@ -24,7 +24,7 @@ var CATS = [
 var LIB = {
   STANCES: [P('功夫步型', 'Kung fu stances'), '../../kungfu/stances/'], STRIKES: [P('功夫拳腳', 'Kung fu strikes'), '../../kungfu/strikes/'],
   TAICHI: [P('太極拳', 'Tai Chi'), '../../kungfu/tai-chi/'], LETHWEI: [P('緬甸拳', 'Lethwei'), '../../combat/lethwei/'],
-  MUAYTHAI: [P('泰拳', 'Muay Thai'), '../../combat/muay-thai/'], GYMNASTICS: [P('體操', 'Gymnastics'), '../../sports/gymnastics/'], WEIGHTLIFTING: [P('舉重', 'Weightlifting'), '../../sports/weightlifting/'], ATHLETICS: [P('田徑', 'Athletics'), '../../sports/athletics/'], TENNIS: [P('網球', 'Tennis'), '../../sports/tennis/'], TABLETENNIS: [P('桌球', 'Table Tennis'), '../../sports/table-tennis/'], BADMINTON: [P('羽毛球', 'Badminton'), '../../sports/badminton/'], SQUASH: [P('壁球', 'Squash'), '../../sports/squash/'], FENCING: [P('擊劍', 'Fencing'), '../../combat/fencing/'], TAEKWONDO: [P('跆拳道', 'Taekwondo'), '../../combat/taekwondo/'], BOXING: [P('拳擊', 'Boxing'), '../../combat/boxing/'],
+  MUAYTHAI: [P('泰拳', 'Muay Thai'), '../../combat/muay-thai/'], GYMNASTICS: [P('體操', 'Gymnastics'), '../../sports/gymnastics/'], WEIGHTLIFTING: [P('舉重', 'Weightlifting'), '../../sports/weightlifting/'], ATHLETICS: [P('田徑', 'Athletics'), '../../sports/athletics/'], TENNIS: [P('網球', 'Tennis'), '../../sports/tennis/'], TABLETENNIS: [P('桌球', 'Table Tennis'), '../../sports/table-tennis/'], BADMINTON: [P('羽毛球', 'Badminton'), '../../sports/badminton/'], SQUASH: [P('壁球', 'Squash'), '../../sports/squash/'], BASEBALL: [P('棒壘球', 'Baseball / Softball'), '../../sports/baseball-softball/'], CRICKET: [P('板球', 'Cricket'), '../../sports/cricket/'], FENCING: [P('擊劍', 'Fencing'), '../../combat/fencing/'], TAEKWONDO: [P('跆拳道', 'Taekwondo'), '../../combat/taekwondo/'], BOXING: [P('拳擊', 'Boxing'), '../../combat/boxing/'],
   MMA: [P('綜合格鬥', 'MMA'), '../../combat/mma/'], JUDO: [P('柔道', 'Judo'), '../../combat/judo/'],
   BJJ: [P('巴西柔術', 'BJJ'), '../../combat/bjj/'], WRESTLING: [P('摔跤', 'Wrestling'), '../../combat/wrestling/'],
   SELFDEF: [P('防身術', 'Self-defence'), '../../self-defence/basics/'], KRAV: [P('以色列格鬥術', 'Krav Maga'), '../../self-defence/krav-maga/'],
@@ -142,6 +142,11 @@ var MOVES = [
   mv('fit', 'TENNIS', 'ready', { held: 'tennis-racket' }), mv('fit', 'TENNIS', 'forehand', { held: 'tennis-racket', restart: 1 }), mv('fit', 'TENNIS', 'backhand', { held: 'tennis-racket', restart: 1 }),
   mv('fit', 'TENNIS', 'serve', { held: 'tennis-racket', restart: 1 }), mv('fit', 'TENNIS', 'volley', { held: 'tennis-racket' }),
   // (table tennis footwork is drawn from behind the player, so it stays in 2D)
+  // bat sports: the bat follows the right fist at the lesson's `ra` angle (the throws and bowling hold no bat)
+  mv('fit', 'BASEBALL', 'stance', { held: 'baseball-bat', restart: 1 }), mv('fit', 'BASEBALL', 'swing', { held: 'baseball-bat', restart: 1 }), mv('fit', 'BASEBALL', 'throw', { restart: 1 }),
+  mv('fit', 'BASEBALL', 'pitch', { restart: 1 }), mv('fit', 'BASEBALL', 'windmill', { restart: 1 }), mv('fit', 'BASEBALL', 'fielding', { restart: 1 }),
+  mv('fit', 'CRICKET', 'stance', { held: 'cricket-bat', restart: 1 }), mv('fit', 'CRICKET', 'defence', { held: 'cricket-bat', restart: 1 }), mv('fit', 'CRICKET', 'drive', { held: 'cricket-bat', restart: 1 }),
+  mv('fit', 'CRICKET', 'pull', { held: 'cricket-bat', restart: 1 }), mv('fit', 'CRICKET', 'bowling', { restart: 1 }), mv('fit', 'CRICKET', 'catching', { restart: 1 }),
   mv('fit', 'TABLETENNIS', 'ready', { held: 'table-tennis-bat', restart: 1 }), mv('fit', 'TABLETENNIS', 'forehand', { held: 'table-tennis-bat', restart: 1 }), mv('fit', 'TABLETENNIS', 'backhand', { held: 'table-tennis-bat', restart: 1 }), mv('fit', 'TABLETENNIS', 'serve', { held: 'table-tennis-bat', restart: 1 }),
   mv('fit', 'BADMINTON', 'ready', { held: 'badminton-racket', restart: 1 }), mv('fit', 'BADMINTON', 'clear', { held: 'badminton-racket', restart: 1 }), mv('fit', 'BADMINTON', 'smash', { held: 'badminton-racket', restart: 1 }), mv('fit', 'BADMINTON', 'netshot', { held: 'badminton-racket', restart: 1 }), mv('fit', 'BADMINTON', 'serve', { held: 'badminton-racket', restart: 1 }),
   mv('fit', 'SQUASH', 'ready', { held: 'squash-racket', restart: 1 }), mv('fit', 'SQUASH', 'forehand', { held: 'squash-racket', restart: 1 }), mv('fit', 'SQUASH', 'backhand', { held: 'squash-racket', restart: 1 }), mv('fit', 'SQUASH', 'serve', { held: 'squash-racket', restart: 1 }), mv('fit', 'SQUASH', 'lunge', { held: 'squash-racket', restart: 1 }),
@@ -1849,6 +1854,54 @@ function redJacket(mat, geo) {
   t2.flipY = tex.flipY; t2.colorSpace = tex.colorSpace; t2.wrapS = tex.wrapS; t2.wrapT = tex.wrapT; t2.channel = tex.channel;
   mat.map = t2; mat.needsUpdate = true;
 }
+// outfit test (?outfit=top-hex,bottom-hex,shoes-hex on the lab address): recolour each part of the instructor's clothes with its
+// shading kept. Parts come from where their triangles sit on the model as built: shoes = the lowest 7 %, trousers = up to the
+// hips (49 %), jacket = above. Inside each part only cloth is changed: light, colourless pixels on the jacket and shoes, dark
+// colourless pixels on the trousers; skin and hair (warm colours) stay.
+function outfitTint(mat, geo, cols) {
+  var tex = mat.map, img = tex && tex.image, pos = geo && geo.attributes.position, uv = geo && geo.attributes.uv;
+  if (!img || !img.width || !pos || !uv) return;
+  var W = img.width, H = img.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
+  var d = cx.getImageData(0, 0, W, H), p = d.data;
+  geo.computeBoundingBox();
+  var y0 = geo.boundingBox.min.y, hh = geo.boundingBox.max.y - y0, idx = geo.index, nT = (idx ? idx.count : pos.count) / 3;
+  var U = function (v) { return [uv.getX(v) * W, (tex.flipY ? 1 - uv.getY(v) : uv.getY(v)) * H]; };
+  function mask(lo, hi) {                                       // the picture used by triangles whose middle is between lo and hi
+    var mk = document.createElement('canvas'); mk.width = W; mk.height = H;
+    var g = mk.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff'; g.lineWidth = 4;
+    for (var f = 0; f < nT; f++) {
+      var a = idx ? idx.getX(3 * f) : 3 * f, b = idx ? idx.getX(3 * f + 1) : 3 * f + 1, c = idx ? idx.getX(3 * f + 2) : 3 * f + 2;
+      var y = ((pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3 - y0) / hh;
+      if (y < lo || y >= hi) continue;
+      var A = U(a), B = U(b), Cc = U(c);
+      g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.lineTo(Cc[0], Cc[1]); g.closePath(); g.fill(); g.stroke();
+    }
+    return g.getImageData(0, 0, W, H).data;
+  }
+  var MS = mask(0, 0.07), MB = mask(0.07, 0.49);
+  var part = function (i) { return MS[i] >= 128 ? 'shoes' : MB[i] >= 128 ? 'bottom' : 'top'; };
+  var hex = function (s) { var c = new THREE.Color(s); return [c.r, c.g, c.b]; };
+  var T = { top: cols[0] && hex(cols[0]), bottom: cols[1] && hex(cols[1]), shoes: cols[2] && hex(cols[2]) };
+  function cloth(k, l, sat) { return k === 'bottom' ? (l < 0.45 && sat < 0.35) : (l > 0.38 && sat < 0.24); }
+  var sum = { top: 0, bottom: 0, shoes: 0 }, n = { top: 0, bottom: 0, shoes: 0 }, i, k, r, g, b, mx, mn, l, sat;
+  for (i = 0; i < p.length; i += 4) {                          // each part's usual lightness, so shading is kept relative to it
+    r = p[i]; g = p[i + 1]; b = p[i + 2]; mx = Math.max(r, g, b); mn = Math.min(r, g, b); l = (r + g + b) / 765; sat = mx ? (mx - mn) / mx : 0;
+    k = part(i); if (cloth(k, l, sat)) { sum[k] += l; n[k]++; }
+  }
+  for (i = 0; i < p.length; i += 4) {
+    k = part(i); if (!T[k]) continue;
+    r = p[i]; g = p[i + 1]; b = p[i + 2]; mx = Math.max(r, g, b); mn = Math.min(r, g, b); l = (r + g + b) / 765; sat = mx ? (mx - mn) / mx : 0;
+    if (!cloth(k, l, sat)) continue;
+    var ref = sum[k] / Math.max(1, n[k]), sh = k === 'bottom' ? 0.6 + 0.4 * Math.min(2, l / ref) : Math.min(1.25, l / ref);
+    p[i] = Math.min(255, 255 * T[k][0] * sh); p[i + 1] = Math.min(255, 255 * T[k][1] * sh); p[i + 2] = Math.min(255, 255 * T[k][2] * sh);
+  }
+  cx.putImageData(d, 0, 0);
+  var t2 = new THREE.CanvasTexture(cv);
+  t2.flipY = tex.flipY; t2.colorSpace = tex.colorSpace; t2.wrapS = tex.wrapS; t2.wrapT = tex.wrapT; t2.channel = tex.channel;
+  mat.map = t2; mat.needsUpdate = true;
+}
+var OUTFIT = (/[?&]outfit=([^&#]+)/.exec(location.search) || [])[1];
 function loadAvatar(key, done) {
   if (AVS[key]) { if (done) done(); return; }
   if (avLoading[key]) { if (done) avLoading[key].push(done); return; }
@@ -1857,6 +1910,7 @@ function loadAvatar(key, done) {
     // the partner is a second copy of the instructor in a red jacket: the light, colourless parts of the picture wrapped round the
     // model (the jacket) are turned red with their shading kept; skin (warm colours), dark trousers and the shoes stay as they are
     if (key === 'partner') g.scene.traverse(function (o) { if (o.isMesh && o.material) { o.material = o.material.clone(); redJacket(o.material, o.geometry); } });
+    if (key === 'instructor' && OUTFIT) g.scene.traverse(function (o) { if (o.isMesh && o.material) { o.material = o.material.clone(); outfitTint(o.material, o.geometry, decodeURIComponent(OUTFIT).split(',').map(function (s) { return s ? '#' + s : null; })); } });
     var a = setupAvatar(g.scene);
     if (!a) return;
     AVS[key] = a; a.rig.visible = false;
