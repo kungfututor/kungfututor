@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { makeKit } from './lab3d-kit.js';
 
 var KT = window.KT, P = function (zh, en) { return KT.pick(zh, en); };
 var K = 0.0095;          // metres per lesson unit (torso 58 units ≈ 0.55 m)
@@ -23,7 +24,7 @@ var CATS = [
 var LIB = {
   STANCES: [P('功夫步型', 'Kung fu stances'), '../../kungfu/stances/'], STRIKES: [P('功夫拳腳', 'Kung fu strikes'), '../../kungfu/strikes/'],
   TAICHI: [P('太極拳', 'Tai Chi'), '../../kungfu/tai-chi/'], LETHWEI: [P('緬甸拳', 'Lethwei'), '../../combat/lethwei/'],
-  MUAYTHAI: [P('泰拳', 'Muay Thai'), '../../combat/muay-thai/'], GYMNASTICS: [P('體操', 'Gymnastics'), '../../sports/gymnastics/'], WEIGHTLIFTING: [P('舉重', 'Weightlifting'), '../../sports/weightlifting/'], ATHLETICS: [P('田徑', 'Athletics'), '../../sports/athletics/'], FENCING: [P('擊劍', 'Fencing'), '../../combat/fencing/'], TAEKWONDO: [P('跆拳道', 'Taekwondo'), '../../combat/taekwondo/'], BOXING: [P('拳擊', 'Boxing'), '../../combat/boxing/'],
+  MUAYTHAI: [P('泰拳', 'Muay Thai'), '../../combat/muay-thai/'], GYMNASTICS: [P('體操', 'Gymnastics'), '../../sports/gymnastics/'], WEIGHTLIFTING: [P('舉重', 'Weightlifting'), '../../sports/weightlifting/'], ATHLETICS: [P('田徑', 'Athletics'), '../../sports/athletics/'], TENNIS: [P('網球', 'Tennis'), '../../sports/tennis/'], TABLETENNIS: [P('桌球', 'Table Tennis'), '../../sports/table-tennis/'], BADMINTON: [P('羽毛球', 'Badminton'), '../../sports/badminton/'], SQUASH: [P('壁球', 'Squash'), '../../sports/squash/'], FENCING: [P('擊劍', 'Fencing'), '../../combat/fencing/'], TAEKWONDO: [P('跆拳道', 'Taekwondo'), '../../combat/taekwondo/'], BOXING: [P('拳擊', 'Boxing'), '../../combat/boxing/'],
   MMA: [P('綜合格鬥', 'MMA'), '../../combat/mma/'], JUDO: [P('柔道', 'Judo'), '../../combat/judo/'],
   BJJ: [P('巴西柔術', 'BJJ'), '../../combat/bjj/'], WRESTLING: [P('摔跤', 'Wrestling'), '../../combat/wrestling/'],
   SELFDEF: [P('防身術', 'Self-defence'), '../../self-defence/basics/'], KRAV: [P('以色列格鬥術', 'Krav Maga'), '../../self-defence/krav-maga/'],
@@ -137,6 +138,13 @@ var MOVES = [
   //  side-view drawing cannot say which way the jumper faces)
   mv('fit', 'ATHLETICS', 'hurdles', { restart: 1 }), mv('fit', 'ATHLETICS', 'longjump', { restart: 1 }), mv('fit', 'ATHLETICS', 'triplejump', { restart: 1 }),
   mv('fit', 'ATHLETICS', 'javelin', { restart: 1 }),
+  // racket sports: the racket (from lab3d-kit.js) follows the right fist at the lesson's `ra` angle
+  mv('fit', 'TENNIS', 'ready', { held: 'tennis-racket' }), mv('fit', 'TENNIS', 'forehand', { held: 'tennis-racket', restart: 1 }), mv('fit', 'TENNIS', 'backhand', { held: 'tennis-racket', restart: 1 }),
+  mv('fit', 'TENNIS', 'serve', { held: 'tennis-racket', restart: 1 }), mv('fit', 'TENNIS', 'volley', { held: 'tennis-racket' }),
+  // (table tennis footwork is drawn from behind the player, so it stays in 2D)
+  mv('fit', 'TABLETENNIS', 'ready', { held: 'table-tennis-bat', restart: 1 }), mv('fit', 'TABLETENNIS', 'forehand', { held: 'table-tennis-bat', restart: 1 }), mv('fit', 'TABLETENNIS', 'backhand', { held: 'table-tennis-bat', restart: 1 }), mv('fit', 'TABLETENNIS', 'serve', { held: 'table-tennis-bat', restart: 1 }),
+  mv('fit', 'BADMINTON', 'ready', { held: 'badminton-racket', restart: 1 }), mv('fit', 'BADMINTON', 'clear', { held: 'badminton-racket', restart: 1 }), mv('fit', 'BADMINTON', 'smash', { held: 'badminton-racket', restart: 1 }), mv('fit', 'BADMINTON', 'netshot', { held: 'badminton-racket', restart: 1 }), mv('fit', 'BADMINTON', 'serve', { held: 'badminton-racket', restart: 1 }),
+  mv('fit', 'SQUASH', 'ready', { held: 'squash-racket', restart: 1 }), mv('fit', 'SQUASH', 'forehand', { held: 'squash-racket', restart: 1 }), mv('fit', 'SQUASH', 'backhand', { held: 'squash-racket', restart: 1 }), mv('fit', 'SQUASH', 'serve', { held: 'squash-racket', restart: 1 }), mv('fit', 'SQUASH', 'lunge', { held: 'squash-racket', restart: 1 }),
   mv('fit', 'WEIGHTLIFTING', 'start', { bar: 'hands' }), mv('fit', 'WEIGHTLIFTING', 'pull', { bar: 'hands', grip: 0.42 }), mv('fit', 'WEIGHTLIFTING', 'ohs', { bar: 'hands', grip: 0.42 }),
   mv('fit', 'WEIGHTLIFTING', 'snatch', { bar: 'hands', grip: 0.42 }), mv('fit', 'WEIGHTLIFTING', 'frontsquat', { bar: 'hands' }), mv('fit', 'WEIGHTLIFTING', 'clean', { bar: 'hands' }),
   mv('fit', 'WEIGHTLIFTING', 'jerk', { bar: 'hands' }), mv('fit', 'WEIGHTLIFTING', 'cleanjerk', { bar: 'hands' }),
@@ -2442,7 +2450,22 @@ function drawClub(r) {
   golfBall.position.set(bx, 0.0214, bz);
   golfBall.visible = golfBall.visible && !(r.pose.bt > 0.05 && r.pose.bv > 0.5) && !(r.pose.bt > 0.5);
 }
+// a racket or bat from lab3d-kit.js in the right hand (the move's `held` id; the lesson's `ra` angle, like the stick's `sk`)
+var heldKit = {};
+function drawHeld(r) {
+  var id = cur && cur.held;
+  for (var k in heldKit) heldKit[k].visible = false;
+  if (!id || !avatar) return;
+  var g = heldKit[id] || (heldKit[id] = makeKit(THREE, id));
+  if (!g.parent) { g.traverse(function (o) { if (o.isMesh) o.castShadow = true; }); scene.add(g); }
+  g.visible = true;
+  var B = avatar.B, X = sidesNow().arms ? 'Left' : 'Right', w = wpos(B[X + 'Hand']), a = (r.pose.ra === undefined ? 90 : r.pose.ra) * Math.PI / 180;
+  g.position.copy(w.add(wpos(B[X + 'HandMiddle1']).sub(w).multiplyScalar(0.62)));
+  var dir = new THREE.Vector3(Math.sin(a), -Math.cos(a), 0).applyAxisAngle(UPV, r.theta);
+  g.quaternion.setFromUnitVectors(UPV, dir.normalize());
+}
 function drawStick(r) {
+  drawHeld(r);
   sword.visible = !!(cur.sword && avatar);
   if (sword.visible) {
     var Bs = avatar.B, Xs = sidesNow().arms ? 'Left' : 'Right', ws = wpos(Bs[Xs + 'Hand']), as = (r.pose.bk || 90) * Math.PI / 180;
