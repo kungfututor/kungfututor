@@ -177,5 +177,5 @@
       bars: [['反應', 'Reaction', 92], ['手腕穩定', 'Firm wrist', 88], ['步法', 'Footwork', 85], ['手感', 'Touch', 85]] }
   ];
 
-  w.TENNIS = { LIST: LIST, makeClip: makeClip };
+  w.TENNIS = { LIST: LIST, makeClip: makeClip, NET_X: NET_X };
 })(window);
