@@ -1969,8 +1969,8 @@ function useModel(key, force) {
 (function startModels() {
   // the self-check needs every model in memory before it starts
   if (SPAR) { body.visible = false; loadAvatar('instructor', function () { loadAvatar('partner', function () { AVS.instructor.rig.visible = AVS.partner.rig.visible = true; window.LAB3D_SPAR(SPAR_API); }); }); return; }
-  if (/[?&]check\b/.test(location.search)) {
-    loadAvatar('instructor', function () { loadAvatar('golfer', function () { loadAvatar('partner', function () { useModel(cur && cur.model, true); import('./lab3d-check.js').then(function (m) { m.run(CHECK_API); }); }); }); });
+  if (/[?&](check|mctest)\b/.test(location.search)) {
+    loadAvatar('instructor', function () { loadAvatar('golfer', function () { loadAvatar('partner', function () { useModel(cur && cur.model, true); if (/[?&]check\b/.test(location.search)) import('./lab3d-check.js').then(function (m) { m.run(CHECK_API); }); }); }); });
   } else loadAvatar(cur && cur.model === 'golfer' ? 'golfer' : 'instructor');
 })();
 
@@ -2598,7 +2598,8 @@ function drawMocap(time) {
     // the ball of the foot stays where it was put down while it is on the floor; a heel lift keeps its recorded shape
     var toe = P['toe' + k], ank = P['ankle' + k].clone(), lock = mocapToeLock(d, time, k, m);
     if (lock) ank.add(v3(lock.x - toe.x, 0, lock.z - toe.z));
-    mcIK(B[X + 'UpLeg'], B[X + 'Leg'], B[X + 'Foot'], ank, P['knee' + k], Dd.thigh, Dd.shin);
+    var kDir = perp(P['knee' + k].clone().sub(P['hip' + k]), P['ankle' + k].clone().sub(P['hip' + k])); if (kDir.lengthSq() < 1e-8) kDir = v3(1, 0, 0);
+    mcIK(B[X + 'UpLeg'], B[X + 'Leg'], B[X + 'Foot'], ank, wpos(B[X + 'UpLeg']).addScaledVector(kDir.normalize(), 0.4), Dd.thigh, Dd.shin);
     aimBone(B[X + 'Foot'], B[X + 'ToeBase'], toe.clone().sub(P['ankle' + k]));
   });
   // arms: both hands on the club. The grip spot comes from the recorded hands, placed round the model's own shoulders
@@ -2606,7 +2607,11 @@ function drawMocap(time) {
   var lead = state.flip ? 'Right' : 'Left', trail = state.flip ? 'Left' : 'Right', lk = state.flip ? 'R' : 'L', tk = state.flip ? 'L' : 'R';
   var gLead = shM.clone().add(mid(P.wrL, P.wrR).sub(shR).multiplyScalar(sa)), dir = m.club;
   var want = {}; want[lead] = gLead; want[trail] = gLead.clone().addScaledVector(dir, 0.085);
-  var elb = {}; elb[lead] = shM.clone().add(P['el' + lk].clone().sub(shR).multiplyScalar(sa)); elb[trail] = shM.clone().add(P['el' + tk].clone().sub(shR).multiplyScalar(sa));
+  // (each elbow bends the way the recorded one bends: the recorded elbow's offset from its shoulder–wrist line, as a direction)
+  var elb = {}; [[lead, lk], [trail, tk]].forEach(function (h) {
+    var e = perp(P['el' + h[1]].clone().sub(P['sh' + h[1]]), P['wr' + h[1]].clone().sub(P['sh' + h[1]])); if (e.lengthSq() < 1e-8) e = v3(0, -1, 0);
+    elb[h[0]] = wpos(B[h[0] + 'Arm']).addScaledVector(e.normalize(), 0.4);
+  });
   // a real golf grip: each hand turned so the shaft runs through the crease of its fingers (fingers across the shaft, wrapped
   // round it). The back of the lead hand faces the target at address and the trail palm faces the target; the wrists bend to suit
   // (that bend is the wrist hinge of the swing). The hand's middle sits 1.5 cm behind the shaft (the shaft is in the fingers, not inside the hand).
@@ -2623,9 +2628,18 @@ function drawMocap(time) {
     });
   }
   var backOf = {}, qNow = across(dir);
+  // each hand keeps the swing-plane grip; only if its wrist would bend past 92° is the hand turned round the shaft (the shaft stays
+  // in the fingers) just far enough to bring the wrist back to 92° — less where the forearm lines up with the shaft
   function gripHand(X) {
     var back = qNow.clone().multiplyScalar(d.gripSgn * (X === lead ? 1 : -1));
     var f = new THREE.Vector3().crossVectors(dir, back).normalize().multiplyScalar(d.fingerSgn[X]);
+    var fa = wpos(B[X + 'Hand']).sub(wpos(B[X + 'ForeArm'])).normalize(), pa = perp(fa, dir), pl = pa.length();
+    if (pl > 0.18) {
+      pa.normalize();
+      var r0 = Math.atan2(new THREE.Vector3().crossVectors(pa, f).dot(dir), pa.dot(f)), rMax = Math.acos(Math.min(1, Math.cos(92 * DEG) / pl));
+      var turn = (Math.abs(r0) - rMax) * smooth(0.18, 0.35, pl);
+      if (turn > 0) { var q = new THREE.Quaternion().setFromAxisAngle(dir, -Math.sign(r0) * turn); f.applyQuaternion(q); back.applyQuaternion(q); }
+    }
     setWQ(B[X + 'Hand'], frameRot(A.D[X].finger, UPV, f, back).multiply(A.RQ[X + 'Hand']));
     backOf[X] = back;
   }
@@ -2638,8 +2652,25 @@ function drawMocap(time) {
       var miss = spot.sub(palmOf(A, X)); if (miss.length() < 0.003) break; tgt.add(miss);
     }
   }
+  // the Rust solver's answer (engine/motion mo_solve), when the move file has one: grip spot, club direction, each hand's turn
+  // round the shaft and each elbow's bend, solved together per frame — followed exactly here
+  var SV = d.solved && d.solved[state.flip ? 'L' : 'R'];
+  if (SV && SV.rows && SV.rows.length) {
+    var rows = SV.rows, tt = time / 1000, ri = 0; while (ri < rows.length - 2 && rows[ri + 1][0] <= tt) ri++;
+    var ra = rows[ri], rb = rows[Math.min(rows.length - 1, ri + 1)], rw = rb[0] > ra[0] ? Math.max(0, Math.min(1, (tt - ra[0]) / (rb[0] - ra[0]))) : 0;
+    var col = function (k) { return v3(ra[k] * (1 - rw) + rb[k] * rw, ra[k + 1] * (1 - rw) + rb[k + 1] * rw, ra[k + 2] * (1 - rw) + rb[k + 2] * rw); };
+    gLead = col(1); dir = col(4).normalize(); qNow = null;
+    var bks = {}; bks[lead] = col(7).normalize(); bks[trail] = col(10).normalize();
+    elb[lead] = wpos(B[lead + 'Arm']).addScaledVector(col(13).normalize(), 0.4); elb[trail] = wpos(B[trail + 'Arm']).addScaledVector(col(16).normalize(), 0.4);
+    gripHand = function (X) {
+      var back = bks[X], f = new THREE.Vector3().crossVectors(dir, back).normalize().multiplyScalar(X === 'Left' ? 1 : -1);   // (left and right hands wrap opposite ways)
+      setWQ(B[X + 'Hand'], frameRot(A.D[X].finger, UPV, f, back).multiply(A.RQ[X + 'Hand'])); backOf[X] = back;
+    };
+    reach(lead, gLead); reach(trail, gLead.clone().addScaledVector(dir, 0.085));
+    d.fitMul = d.fitMul || {}; d.clubFit = SV.club_len / (d.club * m.s) * (d.fitMul[state.flip ? 'L' : 'R'] || 1);   // (the ball is put where this club's head really is at impact, below)
+  }
   // both hands stay on the grip, 8.5 cm apart: if the trail hand cannot reach its spot, the grip moves toward it
-  for (var gi = 0; gi < 8; gi++) {
+  for (var gi = 0; gi < (SV ? 0 : 8); gi++) {               // (with the solver's answer the hands already fit: nothing is moved)
     reach(lead, gLead); reach(trail, gLead.clone().addScaledVector(dir, 0.085));
     var tm = gLead.clone().addScaledVector(dir, 0.085).addScaledVector(backOf[trail], 0.02).sub(palmOf(A, trail)), lm = gLead.clone().addScaledVector(backOf[lead], 0.02).sub(palmOf(A, lead));
     if (tm.length() < 0.003 && lm.length() < 0.003) break;
@@ -2650,7 +2681,7 @@ function drawMocap(time) {
   R.updateMatrixWorld(true);
   // club and ball
   club.visible = golfBall.visible = true;
-  var L = d.club * m.s * (d.clubFit || 1), g = palmOf(A, lead).addScaledVector(backOf[lead], -0.02);   // the shaft, in the fingers
+  var L = d.club * m.s * (d.clubFit || 1), g = gLead.clone();   // the shaft runs through the grip spot the hands were placed round
   if (g.y + dir.y * (L + 0.0225) < 0.003) {                 // the sole rests on the floor, never through it (as at address; the head is 4.5 cm tall)
     var need = (0.003 - g.y) / (L + 0.0225); dir = dir.clone(); dir.y = need; var hz = Math.hypot(dir.x, dir.z) || 1, k2 = Math.sqrt(Math.max(0, 1 - need * need)) / hz; dir.x *= k2; dir.z *= k2;
   }
@@ -2665,9 +2696,12 @@ function drawMocap(time) {
   var bz = state.flip ? -d.ball[2] : d.ball[2], ball = v3(d.ball[0] * m.s, 0.0214, bz * m.s), ti = time / 1000 - d.impact;
   if (!d.ballAt || d.ballFlip !== state.flip || d.ballS !== m.s) {   // the ball sits where this model's clubhead meets the floor at impact
     d.ballFlip = state.flip; d.ballS = m.s; d.ballAt = null;
-    var save = time; d.clubFit = 1; drawMocapHeadAt(d, d.impact * 1000);
+    var save = time; if (!SV) d.clubFit = 1; drawMocapHeadAt(d, d.impact * 1000);
     var gImp = club.position.clone(), lenNow = MOCAP_HEAD.distanceTo(gImp), dy = MOCAP_HEAD.y - gImp.y;   // fit the length: head on the floor at impact
-    if (dy < -0.05) d.clubFit = Math.max(0.85, Math.min(1.2, (lenNow + (MOCAP_HEAD.y - 0.004) / (-dy / lenNow)) / lenNow));
+    if (dy < -0.05) {
+      var ratio = (lenNow + (MOCAP_HEAD.y - 0.004) / (-dy / lenNow)) / lenNow;
+      if (!SV) d.clubFit = Math.max(0.85, Math.min(1.2, ratio));
+    }
     drawMocapHeadAt(d, d.impact * 1000); d.ballAt = MOCAP_HEAD.clone(); d.ballAt.y = 0.0214; return drawMocap(save);
   }
   ball.copy(d.ballAt);
@@ -3359,20 +3393,33 @@ if (/[?&]mctest\b/.test(location.search)) window.LAB3D_MC = {
   view: function (p, t) { camera.position.set(p[0], p[1], p[2]); controls.target.set(t[0], t[1], t[2]); controls.update(); renderer.render(scene, camera); },
   data: function () { return mocapNow(); }, flip: function (on) { state.flip = !!on; draw(); },
   // every frame of the rendered model: bone positions, both hands' middles, the club's grip end and head (for the Rust checkers)
+  // every move: list, select, wait until its model (and data) are in, then dump every frame of the rendered model
+  moves: function () { return MOVES.map(function (m) { return { slug: m.slug, cat: m.cat, lib: m.lib, name: KT.name(m.s), mocap: !!m.mocap, model: m.model || 'instructor' }; }); },
+  select: function (slug) { var i = MOVES.findIndex(function (m) { return m.slug === slug; }); if (i < 0) return false; setMove(i); setPlaying(false); return true; },
+  ready: function () { return !!(cur && avatar && avKey === (cur.model || 'instructor') && (!cur.mocap || mocapNow()) && AVS.partner); },
   dump: function (fps) {
-    var d = mocapNow(); if (!d || !avatar) return null;
-    var lead = state.flip ? 'Right' : 'Left', trail = state.flip ? 'Left' : 'Right', B = avatar.B, out = [], dur = d.frames.length / d.fps;
+    if (!avatar || !cur) return null;
+    fps = fps || 60;
+    var d = mocapNow(), lead = state.flip ? 'Right' : 'Left', trail = state.flip ? 'Left' : 'Right', out = [];
+    var dur = d ? d.frames.length / d.fps : state.total / 1000;
     var names = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'HeadTop_End'].concat(['Left', 'Right'].reduce(function (a, X) {
       return a.concat(['Shoulder', 'Arm', 'ForeArm', 'Hand', 'HandMiddle1', 'UpLeg', 'Leg', 'Foot', 'ToeBase', 'Toe_End'].map(function (n) { return X + n; })); }, []));
-    var times = []; for (var t0 = 0; t0 <= dur + 1e-9; t0 += 1 / (fps || 60)) times.push(t0);
-    times.push(d.impact); times.sort(function (x, y) { return x - y; });   // (plus the exact moment of impact)
+    // checkpoints: the recording's own, or the lesson clip's steps
+    var checks = d ? d.checks : [], acc = 0;
+    if (!d) clip.frames.forEach(function (f, k) { checks.push({ id: 'step ' + (k + 1) + (f.c ? ' ' + (f.c.en || '') : ''), t: +(acc / 1000).toFixed(3) }); acc += f.d; });
+    var times = []; for (var t0 = 0; t0 <= dur + 1e-9; t0 += 1 / fps) times.push(t0);
+    if (d) times.push(d.impact);                                // (plus the exact moment of impact)
+    times.sort(function (x, y) { return x - y; });
+    var bones = function (A) { var b = {}; names.forEach(function (n) { if (A.B[n]) b[n] = wpos(A.B[n]).toArray(); }); return b; };
     for (var ti = 0; ti < times.length; ti++) {
-      var t = times[ti]; setPlaying(false); state.t = t * 1000; draw();
-      var b = {}; names.forEach(function (n) { if (B[n]) b[n] = wpos(B[n]).toArray(); });
-      out.push({ t: +t.toFixed(4), b: b, lead: palmOf(avatar, lead).toArray(), trail: palmOf(avatar, trail).toArray(),
-        grip: club.position.toArray(), head: clubHead.getWorldPosition(new THREE.Vector3()).toArray() });
+      var t = times[ti]; setPlaying(false); state.t = Math.min(t * 1000, state.total - 0.5); draw();
+      var fr = { t: +t.toFixed(4), b: bones(avatar), lead: palmOf(avatar, lead).toArray(), trail: palmOf(avatar, trail).toArray() };
+      if (club.visible) { fr.grip = club.position.toArray(); fr.head = clubHead.getWorldPosition(new THREE.Vector3()).toArray(); }
+      if (AVS.partner && AVS.partner !== avatar && AVS.partner.rig.visible) fr.p = bones(AVS.partner);
+      out.push(fr);
     }
-    return { move: cur.slug, flip: state.flip, fps: fps || 60, impact: d.impact, checks: d.checks, ball: d.ballAt ? d.ballAt.toArray() : null, frames: out };
+    return { move: cur.slug, lib: cur.lib, cat: cur.cat, flip: state.flip, fps: fps, mocap: !!d, impact: d ? d.impact : null, checks: checks,
+             ball: d && d.ballAt ? d.ballAt.toArray() : null, club: club.visible, frames: out };
   },
   measure: function () {                                      // grip gap, hands to grip, feet heights, head of the club to the floor
     var A = avatar, B = A.B, lead = state.flip ? 'Right' : 'Left', trail = state.flip ? 'Left' : 'Right';
