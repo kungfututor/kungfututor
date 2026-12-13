@@ -2651,12 +2651,17 @@ function drawMocap(time) {
   // club and ball
   club.visible = golfBall.visible = true;
   var L = d.club * m.s * (d.clubFit || 1), g = palmOf(A, lead).addScaledVector(backOf[lead], -0.02);   // the shaft, in the fingers
-  if (g.y + dir.y * L < 0.004) {                            // the sole rests on the floor, never through it (as at address)
-    var need = (0.004 - g.y) / L; dir = dir.clone(); dir.y = need; var hz = Math.hypot(dir.x, dir.z) || 1, k2 = Math.sqrt(Math.max(0, 1 - need * need)) / hz; dir.x *= k2; dir.z *= k2;
+  if (g.y + dir.y * (L + 0.0225) < 0.003) {                 // the sole rests on the floor, never through it (as at address; the head is 4.5 cm tall)
+    var need = (0.003 - g.y) / (L + 0.0225); dir = dir.clone(); dir.y = need; var hz = Math.hypot(dir.x, dir.z) || 1, k2 = Math.sqrt(Math.max(0, 1 - need * need)) / hz; dir.x *= k2; dir.z *= k2;
   }
   g.addScaledVector(dir, -0.03); L += 0.03;                  // (the end of the grip shows 3 cm above the lead hand)
-  club.position.copy(g); club.quaternion.setFromUnitVectors(UPV, dir);
   clubShaft.scale.set(1, L, 1); clubShaft.position.set(0, L / 2, 0); clubGrip.position.set(0, 0.06, 0); clubHead.position.set(0.025, L, 0);
+  for (var fl = 0; fl < 4; fl++) {                          // where the head really is (it sits beside the shaft): lift the club until its sole clears the floor
+    club.position.copy(g); club.quaternion.setFromUnitVectors(UPV, dir); club.updateMatrixWorld(true);
+    var low = clubHead.getWorldPosition(new THREE.Vector3()).y - 0.0225;
+    if (low >= 0.002) break;
+    dir = dir.clone(); dir.y += (0.003 - low) / L; var hz2 = Math.hypot(dir.x, dir.z) || 1, k3 = Math.sqrt(Math.max(0, 1 - dir.y * dir.y)) / hz2; dir.x *= k3; dir.z *= k3;
+  }
   var bz = state.flip ? -d.ball[2] : d.ball[2], ball = v3(d.ball[0] * m.s, 0.0214, bz * m.s), ti = time / 1000 - d.impact;
   if (!d.ballAt || d.ballFlip !== state.flip || d.ballS !== m.s) {   // the ball sits where this model's clubhead meets the floor at impact
     d.ballFlip = state.flip; d.ballS = m.s; d.ballAt = null;
@@ -3353,6 +3358,22 @@ if (/[?&]mctest\b/.test(location.search)) window.LAB3D_MC = {
   at: function (ms) { setPlaying(false); state.t = ms; draw(); renderer.render(scene, camera); },
   view: function (p, t) { camera.position.set(p[0], p[1], p[2]); controls.target.set(t[0], t[1], t[2]); controls.update(); renderer.render(scene, camera); },
   data: function () { return mocapNow(); }, flip: function (on) { state.flip = !!on; draw(); },
+  // every frame of the rendered model: bone positions, both hands' middles, the club's grip end and head (for the Rust checkers)
+  dump: function (fps) {
+    var d = mocapNow(); if (!d || !avatar) return null;
+    var lead = state.flip ? 'Right' : 'Left', trail = state.flip ? 'Left' : 'Right', B = avatar.B, out = [], dur = d.frames.length / d.fps;
+    var names = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'HeadTop_End'].concat(['Left', 'Right'].reduce(function (a, X) {
+      return a.concat(['Shoulder', 'Arm', 'ForeArm', 'Hand', 'HandMiddle1', 'UpLeg', 'Leg', 'Foot', 'ToeBase', 'Toe_End'].map(function (n) { return X + n; })); }, []));
+    var times = []; for (var t0 = 0; t0 <= dur + 1e-9; t0 += 1 / (fps || 60)) times.push(t0);
+    times.push(d.impact); times.sort(function (x, y) { return x - y; });   // (plus the exact moment of impact)
+    for (var ti = 0; ti < times.length; ti++) {
+      var t = times[ti]; setPlaying(false); state.t = t * 1000; draw();
+      var b = {}; names.forEach(function (n) { if (B[n]) b[n] = wpos(B[n]).toArray(); });
+      out.push({ t: +t.toFixed(4), b: b, lead: palmOf(avatar, lead).toArray(), trail: palmOf(avatar, trail).toArray(),
+        grip: club.position.toArray(), head: clubHead.getWorldPosition(new THREE.Vector3()).toArray() });
+    }
+    return { move: cur.slug, flip: state.flip, fps: fps || 60, impact: d.impact, checks: d.checks, ball: d.ballAt ? d.ballAt.toArray() : null, frames: out };
+  },
   measure: function () {                                      // grip gap, hands to grip, feet heights, head of the club to the floor
     var A = avatar, B = A.B, lead = state.flip ? 'Right' : 'Left', trail = state.flip ? 'Left' : 'Right';
     var gl = palmOf(A, lead), gt = palmOf(A, trail), h = clubHead.getWorldPosition(new THREE.Vector3());
