@@ -2607,28 +2607,54 @@ function drawMocap(time) {
   var gLead = shM.clone().add(mid(P.wrL, P.wrR).sub(shR).multiplyScalar(sa)), dir = m.club;
   var want = {}; want[lead] = gLead; want[trail] = gLead.clone().addScaledVector(dir, 0.085);
   var elb = {}; elb[lead] = shM.clone().add(P['el' + lk].clone().sub(shR).multiplyScalar(sa)); elb[trail] = shM.clone().add(P['el' + tk].clone().sub(shR).multiplyScalar(sa));
-  function reach(X, at) {                                  // the palm, not the wrist, goes on the grip: correct by the miss
+  // a real golf grip: each hand turned so the shaft runs through the crease of its fingers (fingers across the shaft, wrapped
+  // round it). The back of the lead hand faces the target at address and the trail palm faces the target; the wrists bend to suit
+  // (that bend is the wrist hinge of the swing). The hand's middle sits 1.5 cm behind the shaft (the shaft is in the fingers, not inside the hand).
+  // (the hands' frame comes from the swing plane, which never lines up with the shaft: the back of the lead hand lies in the
+  //  plane across the shaft, the trail hand's back faces the other way; which way round is fixed once, from the address)
+  var plane = v3(d.plane[0], d.plane[1], state.flip ? -d.plane[2] : d.plane[2]);
+  function across(sd) { return new THREE.Vector3().crossVectors(plane, sd).normalize(); }
+  if (d.gripSgn === undefined || d.gripSgnFlip !== state.flip) {
+    var pa = mocapPose(d, d.checks[0].t * 1000), tgtDir = v3(0, 0, state.flip ? 1 : -1), q0 = across(pa.club);
+    d.gripSgn = q0.dot(tgtDir) > 0 ? 1 : -1; d.gripSgnFlip = state.flip; d.fingerSgn = {};
+    [[lead, lk, 1], [trail, tk, -1]].forEach(function (h) {
+      var b0 = q0.clone().multiplyScalar(d.gripSgn * h[2]), f0 = new THREE.Vector3().crossVectors(pa.club, b0);
+      d.fingerSgn[h[0]] = f0.dot(pa.P['wr' + h[1]].clone().sub(pa.P['el' + h[1]])) > 0 ? 1 : -1;
+    });
+  }
+  var backOf = {}, qNow = across(dir);
+  function gripHand(X) {
+    var back = qNow.clone().multiplyScalar(d.gripSgn * (X === lead ? 1 : -1));
+    var f = new THREE.Vector3().crossVectors(dir, back).normalize().multiplyScalar(d.fingerSgn[X]);
+    setWQ(B[X + 'Hand'], frameRot(A.D[X].finger, UPV, f, back).multiply(A.RQ[X + 'Hand']));
+    backOf[X] = back;
+  }
+  function reach(X, at) {                                  // the hand's middle, not the wrist, goes on its spot: correct by the miss
     var Dd = A.D[X], tgt = at.clone();
-    for (var it = 0; it < 3; it++) {
+    for (var it = 0; it < 4; it++) {
       mcIK(B[X + 'Arm'], B[X + 'ForeArm'], B[X + 'Hand'], tgt, elb[X], Dd.upper, Dd.fore);
-      var miss = at.clone().sub(palmOf(A, X)); if (miss.length() < 0.003) break; tgt.add(miss);
+      gripHand(X);
+      var spot = at.clone().addScaledVector(backOf[X], 0.02);
+      var miss = spot.sub(palmOf(A, X)); if (miss.length() < 0.003) break; tgt.add(miss);
     }
   }
   // both hands stay on the grip, 8.5 cm apart: if the trail hand cannot reach its spot, the grip moves toward it
   for (var gi = 0; gi < 8; gi++) {
     reach(lead, gLead); reach(trail, gLead.clone().addScaledVector(dir, 0.085));
-    var tm = gLead.clone().addScaledVector(dir, 0.085).sub(palmOf(A, trail)), lm = gLead.clone().sub(palmOf(A, lead));
+    var tm = gLead.clone().addScaledVector(dir, 0.085).addScaledVector(backOf[trail], 0.02).sub(palmOf(A, trail)), lm = gLead.clone().addScaledVector(backOf[lead], 0.02).sub(palmOf(A, lead));
     if (tm.length() < 0.003 && lm.length() < 0.003) break;
     gLead.sub(tm.add(lm).multiplyScalar(0.85));               // (desired minus reached: move the grip back toward the hands)
   }
-  [lead, trail].forEach(function (X) { A.fist[X].forEach(function (p) { p[0].quaternion.copy(p[2]).multiply(p[1]); }); });
+  // fingers curled round the shaft (about three quarters of a fist: a 2.5 cm handle fills the rest)
+  [lead, trail].forEach(function (X) { A.fist[X].forEach(function (p) { p[0].quaternion.copy(p[2]).multiply(IDQ.clone().slerp(p[1], 0.74)); }); });
   R.updateMatrixWorld(true);
   // club and ball
   club.visible = golfBall.visible = true;
-  var L = d.club * m.s * (d.clubFit || 1), g = palmOf(A, lead);
+  var L = d.club * m.s * (d.clubFit || 1), g = palmOf(A, lead).addScaledVector(backOf[lead], -0.02);   // the shaft, in the fingers
   if (g.y + dir.y * L < 0.004) {                            // the sole rests on the floor, never through it (as at address)
     var need = (0.004 - g.y) / L; dir = dir.clone(); dir.y = need; var hz = Math.hypot(dir.x, dir.z) || 1, k2 = Math.sqrt(Math.max(0, 1 - need * need)) / hz; dir.x *= k2; dir.z *= k2;
   }
+  g.addScaledVector(dir, -0.03); L += 0.03;                  // (the end of the grip shows 3 cm above the lead hand)
   club.position.copy(g); club.quaternion.setFromUnitVectors(UPV, dir);
   clubShaft.scale.set(1, L, 1); clubShaft.position.set(0, L / 2, 0); clubGrip.position.set(0, 0.06, 0); clubHead.position.set(0.025, L, 0);
   var bz = state.flip ? -d.ball[2] : d.ball[2], ball = v3(d.ball[0] * m.s, 0.0214, bz * m.s), ti = time / 1000 - d.impact;
@@ -3330,7 +3356,7 @@ if (/[?&]mctest\b/.test(location.search)) window.LAB3D_MC = {
   measure: function () {                                      // grip gap, hands to grip, feet heights, head of the club to the floor
     var A = avatar, B = A.B, lead = state.flip ? 'Right' : 'Left', trail = state.flip ? 'Left' : 'Right';
     var gl = palmOf(A, lead), gt = palmOf(A, trail), h = clubHead.getWorldPosition(new THREE.Vector3());
-    return { gripGap: gl.distanceTo(gt), leadToClub: gl.distanceTo(club.position), headY: h.y, head: [h.x, h.y, h.z],
+    return { gripGap: gl.distanceTo(gt), palms: [gl.toArray(), gt.toArray()], leadToClub: gl.distanceTo(club.position), headY: h.y, head: [h.x, h.y, h.z],
       ankleL: wpos(B.LeftFoot).toArray(), clubFit: (mocapNow() || {}).clubFit, ankleR: wpos(B.RightFoot).toArray(), toeL: wpos(B.LeftToeBase).toArray(), toeR: wpos(B.RightToeBase).toArray(), ball: golfBall.position.toArray() };
   } };
 var CHECK_API = {
