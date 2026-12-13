@@ -14,6 +14,8 @@ import { makeKit } from './lab3d-kit.js';
 var KT = window.KT, P = function (zh, en) { return KT.pick(zh, en); };
 var K = 0.0095;          // metres per lesson unit (torso 58 units ≈ 0.55 m)
 var FLOOR = 211;         // lesson floor line
+// the sparring page (lab/sparring/) sets window.LAB3D_SPAR before loading this file: same engine, no lab buttons, two fighters
+var SPAR = !!window.LAB3D_SPAR;
 
 /* ---------- the moves (reused from the lesson pages) ---------- */
 var CATS = [
@@ -416,6 +418,7 @@ controls.enableDamping = true;
 controls.minDistance = 1.6;
 controls.maxDistance = 8;
 controls.maxPolarAngle = Math.PI * 0.495;
+if (SPAR) { controls.minDistance = 2.2; controls.maxDistance = 9; }   // (sparring: drag to turn round the fight, as in the lab)
 controls.update();
 
 scene.add(new THREE.HemisphereLight('#FFFFFF', '#CBBFA8', 1.4));
@@ -1949,7 +1952,7 @@ function loadAvatar(key, done) {
     AVS[key] = a; a.rig.visible = false;
     if (key === 'instructor') { barbell.scale.setScalar(1.155); PLATE_R = 0.225 * 1.155; }   // the barbell at the instructor's size
     if (avKey === key) useModel(key, true);
-    if (key === 'partner' && clip) draw();
+    if (!SPAR && key === 'partner' && clip) draw();
     avLoading[key].forEach(function (f) { f(); }); avLoading[key] = null;
   }, undefined, function (e) { console.error('3D model could not be loaded:', key, e && (e.stack || e.message || e)); });
 }
@@ -1965,6 +1968,7 @@ function useModel(key, force) {
 }
 (function startModels() {
   // the self-check needs every model in memory before it starts
+  if (SPAR) { body.visible = false; loadAvatar('instructor', function () { loadAvatar('partner', function () { AVS.instructor.rig.visible = AVS.partner.rig.visible = true; window.LAB3D_SPAR(SPAR_API); }); }); return; }
   if (/[?&]check\b/.test(location.search)) {
     loadAvatar('instructor', function () { loadAvatar('golfer', function () { loadAvatar('partner', function () { useModel(cur && cur.model, true); import('./lab3d-check.js').then(function (m) { m.run(CHECK_API); }); }); }); });
   } else loadAvatar(cur && cur.model === 'golfer' ? 'golfer' : 'instructor');
@@ -3044,6 +3048,7 @@ function showCat(k) {
   [].forEach.call(list.querySelectorAll('button'), function (b) { b.hidden = b.getAttribute('data-cat') !== k; });
 }
 
+if (!SPAR) {
 CATS.forEach(function (c) {
   if (!MOVES.some(function (m) { return m.cat === c.k; })) return;
   var b = document.createElement('button');
@@ -3086,6 +3091,7 @@ var VIEWS = { front: [4.4, 1.25, 0], back: [-4.4, 1.25, 0], left: [0, 1.25, 4.4]
     camera.position.set(v[0], v[1], v[2]); controls.target.set(0, 0.85, 0); controls.update();
   });
 });
+}
 
 function resize() {
   var w = box.clientWidth, h = box.clientHeight;
@@ -3111,9 +3117,9 @@ function fromHash() {
   for (var i = 0; i < MOVES.length; i++) if (MOVES[i].slug === h[1]) return i;
   return -1;
 }
-window.addEventListener('hashchange', function () { var i = fromHash(); if (i >= 0 && i !== state.move) { setMove(i, true); setPlaying(true); } });
+if (!SPAR) window.addEventListener('hashchange', function () { var i = fromHash(); if (i >= 0 && i !== state.move) { setMove(i, true); setPlaying(true); } });
 
-if (MOVES.length) {
+if (SPAR) { /* the sparring page runs its own loop */ } else if (MOVES.length) {
   var start = fromHash();
   resize(); showCat((MOVES[start] || MOVES[0]).cat);
   var dflt = MOVES.findIndex(function (m) { return m.slug === 'lethwei-flyknee'; });
@@ -3122,6 +3128,45 @@ if (MOVES.length) {
 } else {
   box.innerHTML = '<p class="lab-fail">' + P('動作資料載入失敗。', 'The moves could not be loaded.') + '</p>';
 }
+
+/* ---------- the sparring page (lab/sparring/): two fighters, each playing its own lesson clips through this same engine ----------
+ * Every fighter keeps its own move, clip, 2D player and step plan; before a fighter is posed they are put into the globals the
+ * engine reads (cur, clip, sideP, GAIT, avatar …), so the pose is made exactly as on the lab page. Step plans are made once per
+ * clip (and per mirror side) and shared. After posing, the body is turned (yaw) and moved along the floor to the fighter's spot:
+ * the floor is level, so foot contact is unchanged. */
+var SPAR_CACHE = {}, _spq = new THREE.Quaternion();
+function sparBind(f) { cur = f.move; clip = f.clip; sideP = f.sideP; if (f.frontP) frontP = f.frontP; x0 = f.x0; xf0 = 0; GOLFREF = null; GAIT = f.gait; PIVOT0 = f.pivot0 || null; avatar = f.avatar; state.flip = !!f.flip; TIME_NOW = f.t || 0; CONT.dt = null; }
+// m: an entry of MOVES; c (optional): a ready-made side-view clip with an id (the page builds steps from an art's stance; steps
+// are always planned, even for a stance the lab shows without steps)
+function sparPrep(f, m, c) {
+  var k = m.slug + (c ? ':' + c.id : '') + (f.flip ? ':m' : '') + ':' + (f.avatar === AVS.partner ? 'p' : 'i');
+  var S = SPAR_CACHE[k];
+  if (!S) {
+    var mm = m, mode = m.mode || 'side', sp = null, fp = null, cl;
+    if (c) { mm = {}; for (var o in m) mm[o] = m[o]; mm.mode = 'side'; delete mm.gait; delete mm.gaitOnly; mode = 'side'; }
+    if (mode !== 'front') { cl = c || build(mm, 'side'); sp = new KTFigure.Player(hiddenSvg(), { autoplay: false }); sp.load(cl); }
+    if (mode !== 'side') { var fc = build(mm, 'front'); fp = new KTFigure.Player(hiddenSvg(), { autoplay: false }); fp.load(fc); if (mode === 'front') cl = fc; }
+    S = { move: mm, clip: cl, sideP: sp || fp, frontP: fp, x0: mode === 'front' ? 0 : solveAt(sp, 0, true).J.hip.x, total: (mode === 'front' ? fp : sp).total, mode: mode };
+    sparBind({ move: mm, clip: cl, sideP: S.sideP, frontP: fp, x0: S.x0, gait: null, avatar: f.avatar, flip: f.flip }); planGait(); S.gait = GAIT;
+    SPAR_CACHE[k] = S;
+  }
+  f.move = S.move; f.clip = S.clip; f.sideP = S.sideP; f.frontP = S.frontP; f.x0 = S.x0; f.total = S.total; f.mode = S.mode; f.gait = S.gait; f.pivot0 = null;
+  return S;
+}
+// pose fighter f at time t (ms) of its clip, then turn it by yaw and move it ox metres along x
+function sparPose(f, t, yaw, ox) {
+  f.t = t; sparBind(f);
+  var q = lessonJoints(t), info = poseOrHang(q.n, q.r.theta, q);
+  f.pivot0 = PIVOT0;
+  var R = f.avatar.rig;
+  R.position.applyAxisAngle(UPV, yaw); R.position.x += ox;
+  R.quaternion.premultiply(_spq.setFromAxisAngle(UPV, yaw)); R.updateMatrixWorld(true);
+  return { info: info, pose: q.r.pose, J: q.r.J };
+}
+// the 2D joints of a clip at time t (lesson units, y down), for finding when a strike reaches furthest
+function sparJoints(f, t) { return solveAt(f.sideP, t, true).J; }
+var SPAR_API = { THREE: THREE, scene: scene, camera: camera, controls: controls, renderer: renderer, box: box, MOVES: MOVES, LIB: LIB, AVS: AVS, K: K, FLOOR: FLOOR, UPV: UPV,
+  wpos: wpos, prep: sparPrep, pose: sparPose, joints: sparJoints, resize: resize, name: function (m) { return KT.name(m.s); } };
 
 // used by lab3d-check.js (opened with ?check) — poses every move and measures floor contact and joint limits
 var CHECK_API = {

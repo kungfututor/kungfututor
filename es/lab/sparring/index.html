@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es" data-page-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combate 3D — Lucha con los movimientos que aprendiste | KungfuTutor</title>
+<meta name="description" content="Dos luchadores 3D que controlas, cada uno con todas las técnicas de nuestras lecciones: Wing Chun, golpes de kung fu, boxeo, Muay Thai, taekwondo, Lethwei, MMA, Krav Maga y defensa personal. Juega con un amigo en un mismo teclado, contra la computadora o contra un maniquí de práctica.">
+<meta property="og:title" content="Combate 3D de KungfuTutor — Lucha con los movimientos que aprendiste">
+<!-- kt:alternates -->
+<link rel="alternate" hreflang="en" href="https://kungfututor.com/lab/sparring/">
+<link rel="alternate" hreflang="zh-Hans" href="https://kungfututor.com/zh-hans/lab/sparring/">
+<link rel="alternate" hreflang="zh-Hant" href="https://kungfututor.com/zh-hant/lab/sparring/">
+<link rel="alternate" hreflang="id" href="https://kungfututor.com/id/lab/sparring/">
+<link rel="alternate" hreflang="ms" href="https://kungfututor.com/ms/lab/sparring/">
+<link rel="alternate" hreflang="th" href="https://kungfututor.com/th/lab/sparring/">
+<link rel="alternate" hreflang="vi" href="https://kungfututor.com/vi/lab/sparring/">
+<link rel="alternate" hreflang="ja" href="https://kungfututor.com/ja/lab/sparring/">
+<link rel="alternate" hreflang="ko" href="https://kungfututor.com/ko/lab/sparring/">
+<link rel="alternate" hreflang="fil" href="https://kungfututor.com/fil/lab/sparring/">
+<link rel="alternate" hreflang="pt" href="https://kungfututor.com/pt/lab/sparring/">
+<link rel="alternate" hreflang="hi" href="https://kungfututor.com/hi/lab/sparring/">
+<link rel="alternate" hreflang="es" href="https://kungfututor.com/es/lab/sparring/">
+<link rel="alternate" hreflang="fr" href="https://kungfututor.com/fr/lab/sparring/">
+<link rel="alternate" hreflang="bn" href="https://kungfututor.com/bn/lab/sparring/">
+<link rel="alternate" hreflang="ar" href="https://kungfututor.com/ar/lab/sparring/">
+<link rel="alternate" hreflang="ur" href="https://kungfututor.com/ur/lab/sparring/">
+<link rel="alternate" hreflang="x-default" href="https://kungfututor.com/lab/sparring/">
+<!-- /kt:alternates -->
+<link rel="canonical" href="https://kungfututor.com/es/lab/sparring/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../assets/img/kungfututor-icon-32.png">
+<link rel="apple-touch-icon" href="../../../assets/img/kungfututor-icon-180.png">
+<link rel="stylesheet" href="../../../assets/css/kt-base.css">
+<link rel="stylesheet" href="../../../assets/css/kt-home.css">
+<style>
+  .sp-hero { padding: 30px 0 6px; }
+  .sp-hero .crumb { font: 600 13px var(--f-ui); color: var(--muted); }
+  .sp-hero .crumb a { color: var(--sage); text-decoration: none; }
+  .sp-hero h1 { font: 400 clamp(30px, 5vw, 50px)/1.12 var(--f-serif); letter-spacing: -.02em; margin: 12px 0 10px; }
+  .sp-hero h1 em { color: var(--terra); }
+  .sp-hero p { color: var(--ink-2); max-width: 720px; margin: 0; font-size: 17px; line-height: 1.7; }
+  .sp { background: var(--card); border-radius: 24px; box-shadow: var(--sh-1); padding: 14px; margin-top: 22px; }
+  .sp-pick { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin-bottom: 12px; }
+  .sp-pick label { display: flex; flex-direction: column; gap: 4px; font: 700 12px var(--f-ui); letter-spacing: .04em; color: var(--muted); }
+  .sp-pick label:last-child { text-align: end; }
+  .sp-pick select { font: 600 16px var(--f-ui); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--bg-high); background: var(--bg-low); color: var(--ink); min-height: 44px; }
+  .sp-pick .vs { font: 500 26px var(--f-serif); color: var(--terra); }
+  #lab-stage { position: relative; height: min(62vh, 560px); min-height: 320px; border-radius: 16px; overflow: hidden; background: #F4EFE6; touch-action: none; }
+  #lab-stage canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; }
+  .sp-hud { position: absolute; left: 12px; right: 12px; top: 10px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: start; pointer-events: none; }
+  .sp-bar { height: 16px; border-radius: 9px; background: rgba(0,0,0,.18); overflow: hidden; }
+  .sp-bar i { display: block; height: 100%; width: 100%; transition: width .15s; }
+  #hp0 { background: #2E5E4E; } #hp1 { background: #C8402E; margin-left: auto; }
+  .sp-hud .nm { display: flex; justify-content: space-between; font: 700 13px var(--f-ui); margin-top: 4px; color: var(--ink); }
+  .sp-hud .r .nm { flex-direction: row-reverse; }
+  #clock { font: 500 26px var(--f-serif); background: var(--ink); color: #fff; border-radius: 10px; padding: 2px 12px; min-width: 52px; text-align: center; }
+  #pops span { position: absolute; transform: translate(-50%, -50%); font: 800 17px var(--f-ui); white-space: nowrap; text-shadow: 0 0 4px #fff, 0 0 8px #fff; pointer-events: none; }
+  .sp-msg { position: absolute; left: 0; right: 0; top: 42%; transform: translateY(-50%); text-align: center; background: rgba(27,27,27,.78); color: #fff; padding: 16px; font: 500 30px var(--f-serif); }
+  .sp-msg small { display: block; font: 600 14px var(--f-ui); margin-top: 6px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .bar .grp { display: flex; flex-wrap: wrap; gap: 4px; background: var(--bg-mid); border-radius: 20px; padding: 4px; }
+  .bar button { border: 0; cursor: pointer; padding: 10px 14px; min-height: 44px; border-radius: 999px; font: 600 14px var(--f-ui); background: transparent; color: var(--ink-2); white-space: nowrap; }
+  .bar button:hover { background: var(--bg-high); }
+  .bar button[aria-pressed="true"] { background: var(--sage); color: #fff; }
+  .bar .soft { background: var(--bg-mid); }
+  .bar .stats { margin-left: auto; font: 600 13px var(--f-ui); color: var(--muted); }
+  .pad { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 12px; }
+  .pad .grp { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pad button { min-height: 52px; padding: 8px 14px; border: 0; border-radius: 14px; background: var(--bg-mid); color: var(--ink); font: 700 14px var(--f-ui); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+  #padAct button { background: var(--terra); color: #fff; }
+  #padAct button.def { background: var(--sage); }
+  .pad button.dn { filter: brightness(.82); transform: translateY(1px); }
+  .sp-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 22px; }
+  .sp-card { background: var(--bg-low); border-radius: 20px; padding: 18px 20px; color: var(--ink-2); font-size: 15px; line-height: 1.65; }
+  .sp-card h2 { font: 500 20px var(--f-serif); margin: 0 0 8px; color: var(--ink); }
+  .sp-card ul { margin: 0; padding-inline-start: 18px; }
+  .sp-card a { color: var(--sage); font-weight: 700; }
+  kbd { display: inline-block; min-width: 26px; text-align: center; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--bg-high); border-bottom-width: 3px; background: var(--card); font: 700 13px var(--f-ui); }
+  .lab-fail { padding: 40px; text-align: center; }
+  .sp-hint { position: absolute; left: 12px; bottom: 10px; font: 600 12px var(--f-ui); color: var(--muted); background: rgba(254,249,240,.8); padding: 4px 10px; border-radius: 999px; pointer-events: none; }
+  @media (max-width: 640px) { .pad { grid-template-columns: 1fr; } .sp-pick { grid-template-columns: 1fr 1fr; } .sp-pick .vs { display: none; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body class="home">
+<header class="h-top">
+  <div class="wrap">
+    <a class="h-logo" href="../../"><img class="logo-full" src="../../../assets/img/kungfututor-logo.png" alt="Kung Fu Tutor — Master your moves" width="168" height="44"><img class="logo-icon" src="../../../assets/img/kungfututor-icon-72.png" alt="Kung Fu Tutor" width="36" height="36"></a>
+    <nav class="h-nav" aria-label="Main">
+      <a href="../../#kungfu" data-zh="傳統功夫" data-en="Kung Fu">Kung Fu</a>
+      <a href="../../#combat" data-zh="格鬥技" data-en="Fighting">Fighting</a>
+      <a href="../../#defence" data-zh="自我防衛" data-en="Self-Defence">Self-Defence</a>
+      <a href="../../#sports" data-zh="運動技巧" data-en="Sports">Sports</a>
+      <a href="../../#fitness" data-zh="體能訓練" data-en="Fitness">Fitness</a>
+      <a href="../3d/" data-zh="3D 動作實驗室" data-en="3D Lab">3D Lab</a>
+    </nav>
+    <div class="h-right">
+      <div class="kt-lang" role="group" aria-label="Language"></div>
+      <button class="btn btn-terra btn-sm" type="button" data-kt-auth data-zh="登入" data-en="Sign in">Sign in</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="sp-hero">
+    <div class="wrap">
+      <div class="crumb"><a href="../../">KungfuTutor</a> / <a href="../3d/" data-zh="3D 動作實驗室" data-en="3D Movement Lab"></a> / <span data-zh="3D 對打" data-en="3D Sparring"></span></div>
+      <h1><span data-zh="3D 對打：" data-en="3D Sparring:"></span> <em data-zh="用學過的招式出手" data-en="fight with the moves you learned"></em></h1>
+      <p data-zh="每位選手選一種武術。每一個站姿、步法、攻擊和防守，都是那門武術課程裡教的同一個動作。和朋友在同一個鍵盤對打、對電腦，或對沙包練習。" data-en="Each fighter picks a martial art. Every stance, step, strike and defence is the same move that art's lessons teach. Play a friend on one keyboard, take on the computer, or practise on a dummy."></p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="sp">
+      <div class="sp-pick">
+        <label><span data-zh="白衣（玩家 1）" data-en="Cream (player 1)"></span><select id="art0" aria-label="Cream fighter's martial art"></select></label>
+        <span class="vs">vs</span>
+        <label><span data-zh="紅衣（玩家 2 或電腦）" data-en="Red (player 2 or computer)"></span><select id="art1" aria-label="Red fighter's martial art"></select></label>
+      </div>
+      <div id="lab-stage">
+        <div class="sp-hud">
+          <div class="l"><div class="sp-bar"><i id="hp0"></i></div><div class="nm"><span data-zh="白衣" data-en="Cream"></span><span id="w0"></span></div></div>
+          <div id="clock">60</div>
+          <div class="r"><div class="sp-bar"><i id="hp1"></i></div><div class="nm"><span data-zh="紅衣" data-en="Red"></span><span id="w1"></span></div></div>
+        </div>
+        <div id="pops" aria-live="polite"></div>
+        <div class="sp-hint" data-zh="拖動畫面 360° 轉看 · 滾輪或雙指縮放" data-en="Drag to turn round the fight 360° · scroll or pinch to zoom"></div>
+        <div class="sp-msg" id="banner" hidden><span></span><small data-zh="按「重新開始」再打一場" data-en="Press Restart to fight again" hidden></small></div>
+        <div class="sp-msg" id="busy" hidden><span data-zh="準備招式中…" data-en="Getting the moves ready…"></span></div>
+        <div class="sp-msg" id="paused" hidden><span data-zh="暫停" data-en="Paused"></span></div>
+      </div>
+      <div class="bar">
+        <div class="grp" role="group" aria-label="Mode">
+          <button type="button" data-mode="cpu" aria-pressed="true" data-zh="對電腦" data-en="Vs computer"></button>
+          <button type="button" data-mode="2p" aria-pressed="false" data-zh="兩位玩家" data-en="Two players"></button>
+          <button type="button" data-mode="dummy" aria-pressed="false" data-zh="沙包練習" data-en="Practice dummy"></button>
+        </div>
+        <button class="soft" type="button" id="pause" data-zh="暫停" data-en="Pause"></button>
+        <button class="soft" type="button" id="restart" data-zh="重新開始" data-en="Restart"></button>
+        <button class="soft" type="button" id="sound" aria-pressed="true" data-zh="聲音：開" data-en="Sound on"></button>
+        <button class="soft" type="button" id="view" data-zh="回到側面" data-en="Side view"></button>
+        <span class="stats" id="stats"></span>
+      </div>
+      <div class="pad" aria-label="Touch buttons for the cream fighter">
+        <div class="grp" id="padMove"><button type="button" data-t="back" data-zh="◀ 後退" data-en="◀ Step back"></button><button type="button" data-t="fwd" data-zh="前進 ▶" data-en="Step in ▶"></button></div>
+        <div class="grp" id="padAct"></div>
+      </div>
+    </div>
+
+    <div class="sp-info">
+      <div class="sp-card"><h2 data-zh="白衣的按鍵" data-en="Cream's keys"></h2><ul id="keys0"></ul><p><a id="link0" href="../../" data-zh="打開這門武術的課程 →" data-en="Open this art's lessons →"></a></p></div>
+      <div class="sp-card"><h2 data-zh="紅衣的按鍵（兩位玩家時）" data-en="Red's keys (two players)"></h2><ul id="keys1"></ul><p><a id="link1" href="../../" data-zh="打開這門武術的課程 →" data-en="Open this art's lessons →"></a></p></div>
+      <div class="sp-card"><h2 data-zh="怎樣打" data-en="How it works"></h2>
+        <ul>
+          <li data-zh="每一招都要在對的距離才打得到：拳比腳短，先走近再出拳。" data-en="Every move only lands from the right distance: punches reach less than kicks, so step in before you punch."></li>
+          <li data-zh="防守要算準時間：在對方的招式打到之前做出防守。" data-en="Defences need timing: start yours before the other fighter's strike arrives."></li>
+          <li data-zh="一招出手就要做完，像真的一樣，所以不要亂按。" data-en="Once a move starts it plays to the end, as in real training, so don't just mash the keys."></li>
+          <li data-zh="先贏兩回合的人勝出。按 P 暫停。" data-en="First to win two rounds takes the match. Press P to pause."></li>
+          <li data-zh="每門武術都帶齊課程裡一個人能做的招式。需要抓住或被抓住對方的招式（纏抱、摔投、地面、解脫）和棍法不在這裡。" data-en="Each art brings every lesson move one person can do alone. Moves that need holding or being held (clinch, takedowns, ground work, grab releases) and stick work are not in the fight."></li>
+          <li data-zh="拳擊用課程裡的步法（前腳先進、後腳先退）；其他武術用自己的站架踏步。" data-en="Boxing moves with its footwork lesson (lead foot first going in, rear foot first going out); the other arts step in their own guard."></li>
+        </ul></div>
+    </div>
+    <div class="sp-info"><div class="sp-card"><p data-zh="這是遊戲，不是真的對打訓練。真正對練要戴護具，並在合格教練指導下進行。" data-en="This is a game, not real sparring practice. Real sparring needs protective gear and a qualified coach."></p></div></div>
+    <div class="ad-slot" data-slot="mid" data-label="Advertisement"></div>
+  </div>
+</main>
+
+<footer class="h-foot">
+  <div class="wrap">
+    <div class="legal">
+      <span data-zh="本站內容僅供教育參考。練習前請評估自身健康狀況，並盡可能在合格教練指導下進行。" data-en="Content is for education only. Check your health before training and practise under a qualified instructor where possible."></span>
+      <span><a href="../../about.html" data-zh="關於我們" data-en="About">About</a> · <a href="../../privacy.html" data-zh="隱私權政策" data-en="Privacy">Privacy</a> · <a href="../../terms.html" data-zh="使用條款與安全聲明" data-en="Terms &amp; Safety">Terms &amp; Safety</a> · © <span id="kt-year"></span> KungfuTutor.com</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../../assets/js/kt-site.js"></script>
+<script src="../../../assets/js/kt-figure.js"></script>
+<script src="../../../assets/js/kt-partner.js"></script>
+<script src="../../kungfu/wing-chun/wingchun-data.js"></script>
+<script src="../../kungfu/strikes/strikes-data.js"></script>
+<script src="../../combat/boxing/boxing-data.js"></script>
+<script src="../../combat/muay-thai/muaythai-data.js"></script>
+<script src="../../combat/taekwondo/taekwondo-data.js"></script>
+<script src="../../combat/lethwei/lethwei-data.js"></script>
+<script src="../../combat/mma/mma-data.js"></script>
+<script src="../../self-defence/krav-maga/krav-data.js"></script>
+<script src="../../self-defence/basics/sd-data.js"></script>
+<script src="sparring.js"></script>
+<script>window.LAB3D_SPAR = window.LAB3D_SPAR || function () {};</script>
+<script type="module" src="../3d/lab3d.js"></script>
+</body>
+</html>
