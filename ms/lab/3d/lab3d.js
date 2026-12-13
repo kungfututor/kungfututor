@@ -313,7 +313,7 @@ var MOVES = [
   // golf: the golfer model, a club and a ball; drawn face-on, with the forward bend taken from the lesson's side-view setup
   mv('golf', 'GOLF', 'setup', { mode: 'front', golf: 1 }), mv('golf', 'GOLF', 'takeaway', { mode: 'front', golf: 1 }), mv('golf', 'GOLF', 'top', { mode: 'front', golf: 1 }),
   mv('golf', 'GOLF', 'downswing', { mode: 'front', golf: 1 }), mv('golf', 'GOLF', 'impact', { mode: 'front', golf: 1 }), mv('golf', 'GOLF', 'finish', { mode: 'front', golf: 1 }),
-  mv('golf', 'GOLF', 'full', { mode: 'front', golf: 1 }), mv('golf', 'GOLF', 'driver', { mode: 'front', golf: 1 }), mv('golf', 'GOLF', 'chip', { mode: 'front', golf: 1 }),
+  mv('golf', 'GOLF', 'full', { mode: 'front', golf: 1, mocap: '/sports/golf/golf-mocap-full.json' }), mv('golf', 'GOLF', 'driver', { mode: 'front', golf: 1 }), mv('golf', 'GOLF', 'chip', { mode: 'front', golf: 1 }),
   mv('golf', 'GOLF', 'putt', { mode: 'front', golf: 1 }),
   // HYROX: each station with its equipment (kit). The walking stations (belt) are drawn like the 2D lesson: the athlete stays in
   // the middle and the mat slides back under the feet like a treadmill belt — the markings on it show the travel.
@@ -2455,6 +2455,7 @@ function contEnd() {
 }
 function contClamp(v, prev, rate) { return CONT.dt === null || prev === undefined ? v : Math.max(prev - rate * CONT.dt, Math.min(prev + rate * CONT.dt, v)); }
 function drawBody(time) {
+  if (cur && cur.mocap && avatar && MOCAP[cur.mocap] && MOCAP[cur.mocap].frames) return drawMocap(time);
   TIME_NOW = time;
   contBegin(time);
   var q = lessonJoints(time), r = q.r, J = r.J, V = r.V, n = q.n;
@@ -2516,6 +2517,155 @@ function drawBar(r, J, V, info) {
   barbell.quaternion.copy(faceQ);
 }
 
+/* ---------- golf from real motion capture ----------
+ * The full swing is not drawn from the flat lesson picture: it is a real golfer's recorded swing (CMU Graphics Lab Motion
+ * Capture Database, subject 64 trial 10: "may be copied, modified, or redistributed without permission"), turned into joint
+ * paths by engine/golf_mocap.py. Here the golfer model is posed from those paths every frame:
+ * - the pelvis is turned to the recorded hip line and spine, and placed between the recorded hip joints;
+ * - the spine bends along the recorded back and twists to the recorded shoulder line;
+ * - legs and arms are two-bone IK chains to the recorded ankles / hands, bending the way the recorded knees and elbows point;
+ * - sizes: everything is scaled by leg length (arms by arm length round the shoulders), so the model's own bones stay their length;
+ * - the club is not in the recording: it lies in the plane the hands swing in, hinged from the lead forearm (solved so the head
+ *   reaches the ball at address and impact). Both hands hold it: lead hand at the top of the grip, trail hand 8.5 cm below.
+ * "Swap left / right" mirrors the recording itself (left and right joints swapped), never the model by a negative scale. */
+var MOCAP = {};
+var MOCAP_NAMES = {
+  'address': { zh: '準備站位', en: 'Address' }, 'takeaway': { zh: '起桿', en: 'Takeaway' }, 'mid-backswing': { zh: '上桿一半', en: 'Mid-backswing' },
+  'late backswing': { zh: '上桿後段', en: 'Late backswing' }, 'top': { zh: '上桿頂點', en: 'Top of the backswing' }, 'transition': { zh: '轉換', en: 'Transition' },
+  'early downswing': { zh: '下桿初段', en: 'Early downswing' }, 'mid-downswing': { zh: '下桿一半', en: 'Mid-downswing' }, 'pre-impact': { zh: '擊球前', en: 'Just before impact' },
+  'impact': { zh: '擊球', en: 'Impact' }, 'early follow-through': { zh: '送桿初段', en: 'Early follow-through' }, 'mid-follow-through': { zh: '送桿一半', en: 'Mid follow-through' },
+  'late follow-through': { zh: '送桿後段', en: 'Late follow-through' }, 'finish': { zh: '平衡收桿', en: 'Balanced finish' } };
+function mocapNow() { var d = cur && cur.mocap && MOCAP[cur.mocap]; return d && d.frames ? d : null; }
+function loadMocap(m) {
+  if (MOCAP[m.mocap]) { if (MOCAP[m.mocap].frames) state.total = MOCAP[m.mocap].frames.length / MOCAP[m.mocap].fps * 1000; return; }
+  MOCAP[m.mocap] = {};
+  fetch(m.mocap).then(function (r) { return r.json(); }).then(function (d) {
+    MOCAP[m.mocap] = d;
+    var f0 = d.frames[0], at = function (k) { var i = d.joints.indexOf(k) * 3; return v3(f0[i], f0[i + 1], f0[i + 2]); };
+    d.leg = at('hipR').distanceTo(at('kneeR')) + at('kneeR').distanceTo(at('ankleR'));
+    d.arm = at('shL').distanceTo(at('elL')) + at('elL').distanceTo(at('wrL'));
+    d.ankle0 = Math.min(at('ankleL').y, at('ankleR').y); d.toe0 = Math.min(at('toeL').y, at('toeR').y);
+    if (cur === m) { state.total = d.frames.length / d.fps * 1000; state.lastSeg = -1; draw(); }
+  }).catch(function (e) { console.error('golf motion data could not be loaded', e); });
+}
+function mocapPose(d, time) {                                // joint positions (scaled to the model) at this time
+  var A = avatar, s = (A.D.Right.thigh + A.D.Right.shin) / d.leg, fl = state.flip;
+  var tf = Math.max(0, Math.min(d.frames.length - 1.001, time / 1000 * d.fps)), i0 = Math.floor(tf), w = tf - i0;
+  var r0 = d.frames[i0], r1 = d.frames[Math.min(d.frames.length - 1, i0 + 1)], P = {};
+  var lift = A.D.Right.ankleH - d.ankle0 * s;                // the recorded ankles sit at the model's own ankle height
+  d.joints.forEach(function (k, j) {
+    var key = fl ? (k.slice(-1) === 'L' ? k.slice(0, -1) + 'R' : k.slice(-1) === 'R' ? k.slice(0, -1) + 'L' : k) : k;
+    var b = 3 * j, v = v3(r0[b] * (1 - w) + r1[b] * w, r0[b + 1] * (1 - w) + r1[b + 1] * w, r0[b + 2] * (1 - w) + r1[b + 2] * w).multiplyScalar(s);
+    v.y += lift; if (fl) v.z = -v.z; P[key] = v;
+  });
+  var c = r0.length - 3, dir = v3(r0[c] * (1 - w) + r1[c] * w, r0[c + 1] * (1 - w) + r1[c + 1] * w, r0[c + 2] * (1 - w) + r1[c + 2] * w).normalize();
+  if (fl) dir.z = -dir.z;
+  return { P: P, club: dir, s: s };
+}
+function mcIK(up, mid, end, target, pole, la, lb) {          // two-bone chain: aim so `end` reaches target, bending toward pole
+  var S = wpos(up), dv = target.clone().sub(S), dl = Math.min(dv.length(), (la + lb) * 0.9995);
+  dv.normalize();
+  var ca = Math.max(-1, Math.min(1, (la * la + dl * dl - lb * lb) / (2 * la * dl))), sa = Math.sqrt(1 - ca * ca);
+  var pv = perp(pole.clone().sub(S), dv); if (pv.lengthSq() < 1e-8) pv = perp(v3(0, 1, 0), dv); pv.normalize();
+  var E = S.clone().addScaledVector(dv, la * ca).addScaledVector(pv, la * sa);
+  aimBone(up, mid, E.clone().sub(S)); aimBone(mid, end, target.clone().sub(wpos(mid)));
+}
+function drawMocap(time) {
+  var d = MOCAP[cur.mocap], A = avatar, B = A.B, R = A.rig, m = mocapPose(d, time), P = m.P;
+  Object.keys(B).forEach(function (n) { B[n].quaternion.copy(A.rest[n]); });
+  R.position.set(0, 0, 0); R.quaternion.identity(); R.updateMatrixWorld(true);
+  var mid = function (a, b) { return a.clone().add(b).multiplyScalar(0.5); };
+  // pelvis
+  var hipsW = mid(P.hipL, P.hipR);
+  setWQ(B.Hips, frameRot(wpos(B.RightUpLeg).sub(wpos(B.LeftUpLeg)), wpos(B.Spine).sub(wpos(B.Hips)), P.hipR.clone().sub(P.hipL), P.spine1.clone().sub(P.pelvis)).multiply(wquat(B.Hips)));
+  R.position.add(hipsW.clone().sub(mid(wpos(B.LeftUpLeg), wpos(B.RightUpLeg)))); R.updateMatrixWorld(true);
+  // spine: bend along the recorded back, then twist to the recorded shoulder line (half in each upper segment)
+  aimBone(B.Spine, B.Spine1, P.spine1.clone().sub(P.pelvis));
+  aimBone(B.Spine1, B.Spine2, P.spine2.clone().sub(P.spine1));
+  aimBone(B.Spine2, B.Neck, P.neck.clone().sub(P.spine2));
+  [B.Spine1, B.Spine2].forEach(function (b, k) {
+    var ax = wpos(B.Neck).sub(wpos(B.Spine1)).normalize();
+    var have = perp(wpos(B.RightArm).sub(wpos(B.LeftArm)), ax).normalize(), want = perp(P.shR.clone().sub(P.shL), ax).normalize();
+    var ang = Math.atan2(new THREE.Vector3().crossVectors(have, want).dot(ax), have.dot(want));
+    var q = new THREE.Quaternion().setFromAxisAngle(ax, ang * (k === 0 ? 0.5 : 1));
+    setWQ(b, q.multiply(wquat(b)));
+  });
+  aimBone(B.Neck, B.Head, P.headBase.clone().sub(P.neck));
+  if (B.HeadTop_End) aimBone(B.Head, B.HeadTop_End, P.headTop.clone().sub(P.headBase));
+  // legs: ankles where recorded, knees bending the recorded way; feet turned to the recorded toes
+  [['Left', 'L'], ['Right', 'R']].forEach(function (x) {
+    var X = x[0], k = x[1], Dd = A.D[X];
+    // the ball of the foot stays where it was put down while it is on the floor; a heel lift keeps its recorded shape
+    var toe = P['toe' + k], ank = P['ankle' + k].clone(), lock = mocapToeLock(d, time, k, m);
+    if (lock) ank.add(v3(lock.x - toe.x, 0, lock.z - toe.z));
+    mcIK(B[X + 'UpLeg'], B[X + 'Leg'], B[X + 'Foot'], ank, P['knee' + k], Dd.thigh, Dd.shin);
+    aimBone(B[X + 'Foot'], B[X + 'ToeBase'], toe.clone().sub(P['ankle' + k]));
+  });
+  // arms: both hands on the club. The grip spot comes from the recorded hands, placed round the model's own shoulders
+  var shM = mid(wpos(B.LeftArm), wpos(B.RightArm)), shR = mid(P.shL, P.shR), sa = (A.D.Left.upper + A.D.Left.fore) / (d.arm * m.s);
+  var lead = state.flip ? 'Right' : 'Left', trail = state.flip ? 'Left' : 'Right', lk = state.flip ? 'R' : 'L', tk = state.flip ? 'L' : 'R';
+  var gLead = shM.clone().add(mid(P.wrL, P.wrR).sub(shR).multiplyScalar(sa)), dir = m.club;
+  var want = {}; want[lead] = gLead; want[trail] = gLead.clone().addScaledVector(dir, 0.085);
+  var elb = {}; elb[lead] = shM.clone().add(P['el' + lk].clone().sub(shR).multiplyScalar(sa)); elb[trail] = shM.clone().add(P['el' + tk].clone().sub(shR).multiplyScalar(sa));
+  function reach(X, at) {                                  // the palm, not the wrist, goes on the grip: correct by the miss
+    var Dd = A.D[X], tgt = at.clone();
+    for (var it = 0; it < 3; it++) {
+      mcIK(B[X + 'Arm'], B[X + 'ForeArm'], B[X + 'Hand'], tgt, elb[X], Dd.upper, Dd.fore);
+      var miss = at.clone().sub(palmOf(A, X)); if (miss.length() < 0.003) break; tgt.add(miss);
+    }
+  }
+  // both hands stay on the grip, 8.5 cm apart: if the trail hand cannot reach its spot, the grip moves toward it
+  for (var gi = 0; gi < 8; gi++) {
+    reach(lead, gLead); reach(trail, gLead.clone().addScaledVector(dir, 0.085));
+    var tm = gLead.clone().addScaledVector(dir, 0.085).sub(palmOf(A, trail)), lm = gLead.clone().sub(palmOf(A, lead));
+    if (tm.length() < 0.003 && lm.length() < 0.003) break;
+    gLead.sub(tm.add(lm).multiplyScalar(0.85));               // (desired minus reached: move the grip back toward the hands)
+  }
+  [lead, trail].forEach(function (X) { A.fist[X].forEach(function (p) { p[0].quaternion.copy(p[2]).multiply(p[1]); }); });
+  R.updateMatrixWorld(true);
+  // club and ball
+  club.visible = golfBall.visible = true;
+  var L = d.club * m.s * (d.clubFit || 1), g = palmOf(A, lead);
+  if (g.y + dir.y * L < 0.004) {                            // the sole rests on the floor, never through it (as at address)
+    var need = (0.004 - g.y) / L; dir = dir.clone(); dir.y = need; var hz = Math.hypot(dir.x, dir.z) || 1, k2 = Math.sqrt(Math.max(0, 1 - need * need)) / hz; dir.x *= k2; dir.z *= k2;
+  }
+  club.position.copy(g); club.quaternion.setFromUnitVectors(UPV, dir);
+  clubShaft.scale.set(1, L, 1); clubShaft.position.set(0, L / 2, 0); clubGrip.position.set(0, 0.06, 0); clubHead.position.set(0.025, L, 0);
+  var bz = state.flip ? -d.ball[2] : d.ball[2], ball = v3(d.ball[0] * m.s, 0.0214, bz * m.s), ti = time / 1000 - d.impact;
+  if (!d.ballAt || d.ballFlip !== state.flip || d.ballS !== m.s) {   // the ball sits where this model's clubhead meets the floor at impact
+    d.ballFlip = state.flip; d.ballS = m.s; d.ballAt = null;
+    var save = time; d.clubFit = 1; drawMocapHeadAt(d, d.impact * 1000);
+    var gImp = club.position.clone(), lenNow = MOCAP_HEAD.distanceTo(gImp), dy = MOCAP_HEAD.y - gImp.y;   // fit the length: head on the floor at impact
+    if (dy < -0.05) d.clubFit = Math.max(0.85, Math.min(1.2, (lenNow + (MOCAP_HEAD.y - 0.004) / (-dy / lenNow)) / lenNow));
+    drawMocapHeadAt(d, d.impact * 1000); d.ballAt = MOCAP_HEAD.clone(); d.ballAt.y = 0.0214; return drawMocap(save);
+  }
+  ball.copy(d.ballAt);
+  if (ti > 0) { ball.addScaledVector(v3(0.15, 0.55, state.flip ? 1 : -1).normalize(), ti * 30); ball.y += ti * 4; }
+  golfBall.position.copy(ball); golfBall.visible = ti < 0.35;
+  stick.visible = false; barbell.visible = false;
+  var seg = 0; d.checks.forEach(function (c, k) { if (time / 1000 >= c.t - 1e-6) seg = k; });
+  return seg;
+}
+var MOCAP_HEAD = new THREE.Vector3();
+// where the ball of a foot was put down: found by walking back to when it last touched the floor (recorded toe below 3 cm)
+function mocapToeLock(d, time, k, m) {
+  var key = 'lock' + k + (state.flip ? 'f' : ''), cache = d[key];
+  if (!cache) {                                              // per frame: the locked spot (x, z) or null while the foot is in the air
+    cache = d[key] = []; var j = d.joints.indexOf((state.flip ? (k === 'L' ? 'toeR' : 'toeL') : 'toe' + k)) * 3, spot = null;
+    d.frames.forEach(function (r) {
+      var on = r[j + 1] < 0.03 + (d.toe0 || 0);
+      if (on && !spot) spot = { x: r[j], z: state.flip ? -r[j + 2] : r[j + 2] };
+      if (!on) spot = null;
+      cache.push(spot);
+    });
+  }
+  var i = Math.max(0, Math.min(cache.length - 1, Math.round(time / 1000 * d.fps))), c = cache[i];
+  return c ? { x: c.x * m.s, z: c.z * m.s } : null;
+}
+function drawMocapHeadAt(d, t) {                             // clubhead position at time t (used once to place the ball)
+  var keep = d.ballAt; d.ballAt = v3(0, 0, 0); drawMocap(t);
+  MOCAP_HEAD.copy(clubHead.getWorldPosition(new THREE.Vector3())); d.ballAt = keep;
+}
 // the club's direction from the lesson (ca: its angle; leaning forward to the ball as it points down; turned with the body)
 function clubDir(r) {
   var a = (r.pose.ca || 0) * Math.PI / 180, GS = GOLFREF && GOLFREF.side, fwd = GS ? Math.max(0, (GS.hN.y < 0 ? 0 : 1)) : 1;
@@ -3020,6 +3170,7 @@ function setMove(i, fromHash) {
   state.flip = false; if ($('lab-mirror')) $('lab-mirror').setAttribute('aria-pressed', 'false');   // every move starts on its own correct side
   loadMove(m);
   state.total = (m.mode === 'front' ? frontP : sideP).total; state.t = 0; state.lastSeg = -1;
+  if (m.mocap) loadMocap(m);
   elName.textContent = KT.name(m.s);
   elCat.textContent = LIB[m.lib][0];
   elLink.href = LIB[m.lib][1];
@@ -3032,8 +3183,9 @@ function draw() {
   var seg = drawBody(state.t);
   if (seg !== state.lastSeg) {
     state.lastSeg = seg;
-    var c = clip.frames[seg] && clip.frames[seg].c;
-    elStep.textContent = (seg + 1) + ' / ' + clip.frames.length + (c ? ' · ' + KT.t(c) : '');
+    var mc = mocapNow();
+    if (mc) elStep.textContent = (seg + 1) + ' / ' + mc.checks.length + ' · ' + KT.t(MOCAP_NAMES[mc.checks[seg].id]) + ' · ' + P('真人動作捕捉（尚未經教練審核）', 'real motion capture (not yet reviewed by a coach)');
+    else { var c = clip.frames[seg] && clip.frames[seg].c; elStep.textContent = (seg + 1) + ' / ' + clip.frames.length + (c ? ' · ' + KT.t(c) : ''); }
   }
   elScrub.value = String(Math.round(((state.t % state.total) + state.total) % state.total / state.total * 1000));
 }
@@ -3073,7 +3225,8 @@ if ($('lab-mirror')) $('lab-mirror').addEventListener('click', function () {
 });
 $('lab-next').addEventListener('click', function () {
   setPlaying(false);
-  var acc = 0, t = state.t % state.total;
+  var acc = 0, t = state.t % state.total, mc = mocapNow();
+  if (mc) { var nx = mc.checks.filter(function (c) { return c.t * 1000 > t + 1; })[0]; state.t = nx ? nx.t * 1000 : mc.checks[0].t * 1000; draw(); return; }
   for (var i = 0; i < clip.frames.length; i++) { acc += clip.frames[i].d; if (acc > t + 1) { state.t = acc % state.total; break; } }
   draw();
 });
@@ -3169,6 +3322,17 @@ var SPAR_API = { THREE: THREE, scene: scene, camera: camera, controls: controls,
   wpos: wpos, prep: sparPrep, pose: sparPose, joints: sparJoints, resize: resize, name: function (m) { return KT.name(m.s); } };
 
 // used by lab3d-check.js (opened with ?check) — poses every move and measures floor contact and joint limits
+// for checking the golf motion-capture swing by script (?mctest): jump to a time and set the camera, then read the pose
+if (/[?&]mctest\b/.test(location.search)) window.LAB3D_MC = {
+  at: function (ms) { setPlaying(false); state.t = ms; draw(); renderer.render(scene, camera); },
+  view: function (p, t) { camera.position.set(p[0], p[1], p[2]); controls.target.set(t[0], t[1], t[2]); controls.update(); renderer.render(scene, camera); },
+  data: function () { return mocapNow(); }, flip: function (on) { state.flip = !!on; draw(); },
+  measure: function () {                                      // grip gap, hands to grip, feet heights, head of the club to the floor
+    var A = avatar, B = A.B, lead = state.flip ? 'Right' : 'Left', trail = state.flip ? 'Left' : 'Right';
+    var gl = palmOf(A, lead), gt = palmOf(A, trail), h = clubHead.getWorldPosition(new THREE.Vector3());
+    return { gripGap: gl.distanceTo(gt), leadToClub: gl.distanceTo(club.position), headY: h.y, head: [h.x, h.y, h.z],
+      ankleL: wpos(B.LeftFoot).toArray(), clubFit: (mocapNow() || {}).clubFit, ankleR: wpos(B.RightFoot).toArray(), toeL: wpos(B.LeftToeBase).toArray(), toeR: wpos(B.RightToeBase).toArray(), ball: golfBall.position.toArray() };
+  } };
 var CHECK_API = {
   THREE: THREE, MOVES: MOVES, K: K, SIDES: SIDES, plateR: function () { return PLATE_R; }, scene: scene, barbell: barbell, wpos: wpos, stick: stick,
   avatar: function () { return avatar; },
