@@ -489,7 +489,56 @@ var sword = new THREE.Group(); sword.visible = false; scene.add(sword);
 var club = new THREE.Group(); club.visible = false; scene.add(club);
 var clubShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0055, 1, 10), std('#B8BCC4', 0.35)); clubShaft.castShadow = true; club.add(clubShaft);
 var clubGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.011, 0.26, 10), std('#222222', 0.8)); club.add(clubGrip);
-var clubHead = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.045, 0.025), std('#8E939B', 0.3)); clubHead.castShadow = true; club.add(clubHead);
+// the head: a real iron — a hosel up the shaft, a blade running from the heel out to a rounded toe, its sole flat on the floor when the
+// shaft leans at the 62° lie, its face lofted back 30°. The club's own frame: +Y down the shaft (grip to head), +Z the way the face looks.
+// Two heads, one the mirror of the other: which one shows depends on which side the toe must point (away from the golfer; set per swing).
+var clubHead = new THREE.Group(); club.add(clubHead);
+var HEAD_LIE = 62 * Math.PI / 180, HEAD_LOFT = 30 * Math.PI / 180, HEAD_PTS = {};
+function makeIronHead(s) {
+  var g = new THREE.Group(), chrome = std('#D9DCE0', 0.3, 0.55), dark = std('#8A8F96', 0.4, 0.5);   // (brushed steel: fully mirror-like read as black against the plain backdrop)
+  var hos = new THREE.Mesh(new THREE.CylinderGeometry(0.0068, 0.0078, 0.06, 14), chrome); hos.position.y = -0.024; hos.castShadow = true; g.add(hos);
+  // the blade outline in its own plane: t along the sole from the heel (0) to the toe (7.6 cm), u up from the sole
+  var sh = new THREE.Shape(), T = 0.076;
+  sh.moveTo(0, 0); sh.lineTo(T - 0.012, 0); sh.quadraticCurveTo(T, 0, T + 0.002, 0.016); sh.quadraticCurveTo(T + 0.002, 0.046, T - 0.016, 0.05);
+  sh.lineTo(0.012, 0.036); sh.quadraticCurveTo(0, 0.033, 0, 0.02); sh.lineTo(0, 0);
+  var geo = new THREE.ExtrudeGeometry(sh, { depth: 0.011, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.0015, bevelSegments: 2, curveSegments: 8 });
+  // a thicker sole bar along the bottom at the back (the cavity back)
+  var bar = new THREE.Shape(); bar.moveTo(0.004, 0.001); bar.lineTo(T - 0.004, 0.001); bar.lineTo(T - 0.006, 0.013); bar.lineTo(0.006, 0.011); bar.lineTo(0.004, 0.001);
+  var geo2 = new THREE.ExtrudeGeometry(bar, { depth: 0.012, bevelEnabled: false }); geo2.translate(0, 0, -0.012);
+  // place the blade plane: t points 118° from up the shaft, out toward the toe; u at right angles to it; then the loft
+  var t = v3(s * Math.sin(Math.PI - HEAD_LIE), Math.cos(HEAD_LIE), 0), u = v3(s * Math.cos(HEAD_LIE), -Math.sin(Math.PI - HEAD_LIE), 0);
+  if (u.y > 0) u.negate();
+  var w = new THREE.Vector3().crossVectors(t, u);           // extrude direction: made to point back (−Z), so the face is the shape's front at z = 0
+  var flip = w.z > 0;
+  var M = new THREE.Matrix4().makeBasis(t, u, flip ? w.clone().negate() : w);
+  var loft = new THREE.Matrix4().makeRotationAxis(t, (u.clone().applyAxisAngle(t, HEAD_LOFT).z < 0 ? 1 : -1) * HEAD_LOFT);
+  var heel = v3(0, 0.012, 0);                                 // the heel's bottom sits 1.2 cm past the end of the shaft
+  [geo, geo2].forEach(function (gg) {
+    gg.applyMatrix4(M); gg.applyMatrix4(loft); gg.translate(heel.x, heel.y, heel.z + 0.004);
+    if (flip) { var ix = gg.index; if (ix) { for (var q = 0; q < ix.count; q += 3) { var a = ix.getX(q + 1); ix.setX(q + 1, ix.getX(q + 2)); ix.setX(q + 2, a); } } else { var p = gg.attributes.position; for (var q2 = 0; q2 < p.count; q2 += 3) { var x = p.getX(q2 + 1), y = p.getY(q2 + 1), z = p.getZ(q2 + 1); p.setXYZ(q2 + 1, p.getX(q2 + 2), p.getY(q2 + 2), p.getZ(q2 + 2)); p.setXYZ(q2 + 2, x, y, z); } } }
+    gg.computeVertexNormals();
+  });
+  var bl = new THREE.Mesh(geo, chrome), bk = new THREE.Mesh(geo2, dark); bl.castShadow = bk.castShadow = true; g.add(bl); g.add(bk);
+  // named points of this head (club frame, before the club's own placing) for the checkers and the ball: sole, face, heel, toe
+  var P = function (tt, uu, zz) { return heel.clone().add(t.clone().multiplyScalar(tt)).add(u.clone().applyMatrix4(loft).multiplyScalar(uu)).add(v3(0, 0, 0.004 + zz)); };
+  g.userData.pts = { heelSole: P(0.004, 0, 0), midSole: P(T / 2, 0, 0), toeSole: P(T - 0.008, 0, 0), toeTop: P(T - 0.016, 0.05, 0), heelTop: P(0.012, 0.036, 0),
+    face: P(0.036, 0.018, 0.002), backSole: P(T / 2, 0, -0.012) };
+  g.userData.faceN = v3(0, 0, 1).applyMatrix4(loft).normalize();
+  g.userData.sole = [g.userData.pts.heelSole, g.userData.pts.midSole, g.userData.pts.toeSole, g.userData.pts.backSole, P(T - 0.002, 0.01, 0)];
+  return g;
+}
+var headR = makeIronHead(1), headL = makeIronHead(-1); clubHead.add(headR); clubHead.add(headL); headL.visible = false;
+function activeHead() { return headL.visible ? headL : headR; }
+function headPoint(name) { return clubHead.localToWorld(activeHead().userData.pts[name].clone()); }
+function headLowest() { var lo = 1e9; activeHead().userData.sole.forEach(function (p) { lo = Math.min(lo, clubHead.localToWorld(p.clone()).y); }); return lo; }
+function headFaceN() { return activeHead().userData.faceN.clone().transformDirection(clubHead.matrixWorld); }
+// the club's frame: the shaft along dir, the face (before loft) turned the way `face` points (made square to the shaft)
+function setClubFrame(dir, face) {
+  var y = dir.clone().normalize(), z = face ? face.clone().addScaledVector(y, -face.dot(y)) : null;
+  if (!z || z.lengthSq() < 1e-8) { club.quaternion.setFromUnitVectors(UPV, y); return; }
+  z.normalize(); var x = new THREE.Vector3().crossVectors(y, z);
+  club.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+}
 var golfBall = new THREE.Mesh(new THREE.SphereGeometry(0.0214, 16, 12), std('#FFFFFF', 0.5)); golfBall.castShadow = true; golfBall.visible = false; scene.add(golfBall);
 var barRod = mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.6, 12), M.steel, barbell); barRod.rotation.x = Math.PI / 2;
 [0.56, -0.56].forEach(function (z) {
@@ -1969,8 +2018,8 @@ function useModel(key, force) {
 (function startModels() {
   // the self-check needs every model in memory before it starts
   if (SPAR) { body.visible = false; loadAvatar('instructor', function () { loadAvatar('partner', function () { AVS.instructor.rig.visible = AVS.partner.rig.visible = true; window.LAB3D_SPAR(SPAR_API); }); }); return; }
-  if (/[?&]check\b/.test(location.search)) {
-    loadAvatar('instructor', function () { loadAvatar('golfer', function () { loadAvatar('partner', function () { useModel(cur && cur.model, true); import('./lab3d-check.js').then(function (m) { m.run(CHECK_API); }); }); }); });
+  if (/[?&](check|mctest)\b/.test(location.search)) {
+    loadAvatar('instructor', function () { loadAvatar('golfer', function () { loadAvatar('partner', function () { useModel(cur && cur.model, true); if (/[?&]check\b/.test(location.search)) import('./lab3d-check.js').then(function (m) { m.run(CHECK_API); }); }); }); });
   } else loadAvatar(cur && cur.model === 'golfer' ? 'golfer' : 'instructor');
 })();
 
@@ -2459,10 +2508,13 @@ function drawBody(time) {
   TIME_NOW = time;
   contBegin(time);
   var q = lessonJoints(time), r = q.r, J = r.J, V = r.V, n = q.n;
+  feetOffFloor(q, time);
   faceQ.setFromAxisAngle(UPV, r.theta);
   if (avatar) {
-    drawBar(r, J, V, poseOrHang(n, r.theta, q));
+    var poseInfo = poseOrHang(n, r.theta, q);
+    drawBar(r, J, V, poseInfo);
     drawPartner(time, q);
+    armsClear(avatar, time);   // (after the partner's grips are placed: a holding hand is left where the hold puts it)
     contEnd();
     drawStick(r); drawClub(r); drawKit(r, TIME_NOW);
     return r.seg;
@@ -2570,15 +2622,252 @@ function mcIK(up, mid, end, target, pole, la, lb) {          // two-bone chain: 
   var E = S.clone().addScaledVector(dv, la * ca).addScaledVector(pv, la * sa);
   aimBone(up, mid, E.clone().sub(S)); aimBone(mid, end, target.clone().sub(wpos(mid)));
 }
+// the shoe soles of a model: per foot, the points of the shoe within 12 mm of its lowest in the rest shape, split along the foot
+// (the foot bone to the toe bone, as bound) into a heel third and a toe third — 40 points each at most
+function soleOf(A) {
+  if (A.sole !== undefined) return A.sole;
+  var sm = null; A.rig.traverse(function (n) { if (n.isSkinnedMesh && !sm) sm = n; });
+  if (!sm) return (A.sole = null);
+  var g = sm.geometry, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, bones = sm.skeleton.bones, v = new THREE.Vector3();
+  var bindPos = function (nm) { var j = bones.findIndex(function (b) { return boneKey(b.name) === nm; }); return j < 0 ? null : new THREE.Vector3().setFromMatrixPosition(sm.skeleton.boneInverses[j].clone().invert()); };
+  var out = { sm: sm };
+  ['Left', 'Right'].forEach(function (X) {
+    var pts = [];
+    for (var i = 0; i < pos.count; i++) {
+      var best = 0, bw = -1; for (var k = 0; k < 4; k++) { var w = sw.getComponent(i, k); if (w > bw) { bw = w; best = si.getComponent(i, k); } }
+      var bn = boneKey(bones[best].name); if (bn !== X + 'Foot' && bn !== X + 'ToeBase' && bn !== X + 'Toe_End') continue;
+      v.fromBufferAttribute(pos, i).applyMatrix4(sm.bindMatrix); pts.push([i, v.x, v.y, v.z]);
+    }
+    var fa = bindPos(X + 'Foot'), tb = bindPos(X + 'ToeBase'); if (!pts.length || !fa || !tb) { out[X] = null; return; }
+    var ax = tb.clone().sub(fa); ax.y = 0; ax.normalize();
+    var y0 = Math.min.apply(null, pts.map(function (p) { return p[2]; }));
+    var sole = pts.filter(function (p) { return p[2] < y0 + 0.012; }).map(function (p) { return [p[0], p[1] * ax.x + p[3] * ax.z, -p[1] * ax.z + p[3] * ax.x]; });
+    sole.sort(function (a, b) { return a[1] - b[1]; });
+    var n = sole.length, pick = function (arr) { var st = Math.max(1, Math.floor(arr.length / 40)), o = []; for (var q = 0; q < arr.length; q += st) o.push(arr[q][0]); return o; };
+    // (and the two edges: the outer thirds across the foot, from its middle 60 % along)
+    var mid = sole.slice(Math.floor(n * 0.2), Math.ceil(n * 0.8)).sort(function (a, b) { return a[2] - b[2]; }), nm = mid.length;
+    out[X] = { e1: pick(mid.slice(0, Math.floor(nm / 3))), e2: pick(mid.slice(Math.ceil(2 * nm / 3))),
+      heel: pick(sole.slice(0, Math.floor(n / 3))), toe: pick(sole.slice(Math.ceil(2 * n / 3))), all: (function () { var st = Math.max(1, Math.floor(n / 90)), o = []; for (var q = 0; q < n; q += st) o.push(sole[q][0]); return o; })() };
+  });
+  return (A.sole = out);
+}
+function solePts(A, S, list) { A.rig.updateMatrixWorld(true); S.sm.skeleton.update(); var v = new THREE.Vector3(); return list.map(function (i) { return S.sm.getVertexPosition(i, v.clone()).applyMatrix4(S.sm.matrixWorld); }); }
+function soleLow(A, S, X) { var lo = Infinity; if (!S[X]) return 0; solePts(A, S, S[X].all).forEach(function (p) { lo = Math.min(lo, p.y); }); return lo; }   // (the whole sole: a rolled shoe's edge is its lowest point)
+function pitchOf(ank, toe) { return Math.atan2(ank.y - toe.y, Math.hypot(ank.x - toe.x, ank.z - toe.z)); }
+// heel-up angle of a shoe's sole now (lowest heel point against lowest toe point)
+function soleTilt(A, S, X) {
+  var h = solePts(A, S, S[X].heel), t = solePts(A, S, S[X].toe), lo = function (a) { return a.reduce(function (m, p) { return p.y < m.y ? p : m; }); };
+  var c = function (a) { var s = v3(0, 0, 0); a.forEach(function (p) { s.add(p); }); return s.multiplyScalar(1 / a.length); };
+  var hc = c(h), tc = c(t); return Math.atan2(lo(h).y - lo(t).y, Math.hypot(hc.x - tc.x, hc.z - tc.z));
+}
+// side-to-side angle of a shoe's sole now (lowest point of one edge against the other)
+function soleRoll(A, S, X) {
+  var a = solePts(A, S, S[X].e1), b = solePts(A, S, S[X].e2), lo = function (q) { return q.reduce(function (m, p) { return p.y < m.y ? p : m; }); };
+  var c = function (q) { var v = v3(0, 0, 0); q.forEach(function (p) { v.add(p); }); return v.multiplyScalar(1 / q.length); };
+  var ac = c(a), bc = c(b); return Math.atan2(lo(a).y - lo(b).y, Math.hypot(ac.x - bc.x, ac.z - bc.z));
+}
+// turn the foot about its own length until the sole is level side to side (a planted foot stands on its whole sole, not one edge)
+function soleFlatSide(A, S, X) {
+  if (!S[X] || !S[X].e1.length || !S[X].e2.length) return;
+  var F = A.B[X + 'Foot'], ax = wpos(A.B[X + 'ToeBase']).sub(wpos(F)); if (ax.lengthSq() < 1e-8) return; ax.normalize();
+  for (var it = 0; it < 4; it++) {
+    var r = soleRoll(A, S, X); if (Math.abs(r) < 0.003) return;
+    // (both ways are tried and the better kept — or none, if neither helps: a wrong pick here once flipped the foot 99° in a frame)
+    var q0 = wquat(F), best = [Math.abs(r), null];
+    [r, -r].forEach(function (a) { setWQ(F, new THREE.Quaternion().setFromAxisAngle(ax, a).multiply(q0.clone())); var e = Math.abs(soleRoll(A, S, X)); if (e < best[0] - 1e-4) best = [e, a]; });
+    setWQ(F, best[1] === null ? q0 : new THREE.Quaternion().setFromAxisAngle(ax, best[1]).multiply(q0.clone())); if (best[1] === null) return;
+  }
+}
+// turn the foot about its own ankle, across the foot, until its sole's heel-up angle is `want`
+function soleLevel(A, S, X, want) {
+  if (!S[X]) return;
+  var F = A.B[X + 'Foot'], dirF = wpos(A.B[X + 'ToeBase']).sub(wpos(F)); dirF.y = 0; if (dirF.lengthSq() < 1e-8) return;
+  var lat = new THREE.Vector3().crossVectors(dirF.normalize(), UPV).normalize();
+  for (var it = 0; it < 4; it++) {
+    var a = soleTilt(A, S, X), dl = want - a; if (Math.abs(dl) < 0.003) return;
+    var q0 = wquat(F), best = [Math.abs(dl), null];
+    [dl, -dl].forEach(function (x) { setWQ(F, new THREE.Quaternion().setFromAxisAngle(lat, x).multiply(q0.clone())); var e = Math.abs(want - soleTilt(A, S, X)); if (e < best[0] - 1e-4) best = [e, x]; });
+    setWQ(F, best[1] === null ? q0 : new THREE.Quaternion().setFromAxisAngle(lat, best[1]).multiply(q0.clone())); if (best[1] === null) return;
+  }
+}
+// the torso's surface for the arm check: up to 400 points moved by the hips/spine bones, with their outward directions (once per
+// model), placed as drawn now (skinned)
+function torsoSamples(A) {
+  if (A.torsoS !== undefined) return A.torsoS;
+  var sm = null; A.rig.traverse(function (n) { if (n.isSkinnedMesh && !sm) sm = n; });
+  if (!sm || !sm.geometry.attributes.normal) return (A.torsoS = null);
+  var g = sm.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, bones = sm.skeleton.bones, list = [];
+  for (var i = 0; i < g.attributes.position.count; i++) {
+    var best = 0, bw = -1; for (var k = 0; k < 4; k++) { var w = sw.getComponent(i, k); if (w > bw) { bw = w; best = si.getComponent(i, k); } }
+    if (/^(Hips|Spine|Spine1|Spine2)$/.test(boneKey(bones[best].name))) list.push([i, best]);
+  }
+  return (A.torsoS = { sm: sm, pts: list });   // (every torso point: the spots an arm presses into are only a few points wide)
+}
+function torsoNow(A, T) {
+  A.rig.updateMatrixWorld(true); T.sm.skeleton.update();
+  var sm = T.sm, sk = sm.skeleton, nrm = sm.geometry.attributes.normal, bi = sm.bindMatrixInverse, out = [], M = new THREE.Matrix4();
+  T.pts.forEach(function (x) {
+    var p = sm.getVertexPosition(x[0], new THREE.Vector3()).applyMatrix4(sm.matrixWorld);
+    M.multiplyMatrices(sk.bones[x[1]].matrixWorld, sk.boneInverses[x[1]]).premultiply(bi).multiply(sm.bindMatrix).premultiply(sm.matrixWorld);
+    out.push([p, new THREE.Vector3().fromBufferAttribute(nrm, x[0]).transformDirection(M)]);
+  });
+  out.grid = {}; out.forEach(function (t) { var k = Math.floor(t[0].x / 0.03) + ',' + Math.floor(t[0].y / 0.03) + ',' + Math.floor(t[0].z / 0.03); (out.grid[k] = out.grid[k] || []).push(t); });
+  return out;
+}
+// how deep an arm reaches into the torso, the way engine mo_pierce_arms measures it: every skin point of the upper arm, forearm and
+// hand (leaving out the 12 cm round the shoulder where arm and body meet) against the torso's real surface (metres; ≤ 0 = clear).
+// (A round tube for the arm read far deeper than the real skin; a sample of 160 points missed the few that press in.)
+function armDepth(A, X, T) {
+  var S = A.torsoS; if (!S) return -1;
+  if (!S.arm) S.arm = {};
+  if (!S.arm[X]) { var g = S.sm.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, bones = S.sm.skeleton.bones, l = [];
+    for (var i = 0; i < g.attributes.position.count; i++) { var best = 0, bw = -1; for (var k = 0; k < 4; k++) { var w = sw.getComponent(i, k); if (w > bw) { bw = w; best = si.getComponent(i, k); } }
+      var bn = boneKey(bones[best].name); if (bn === X + 'Arm' || bn === X + 'ForeArm' || bn.indexOf(X + 'Hand') === 0) l.push(i); }
+    S.arm[X] = l; }
+  A.rig.updateMatrixWorld(true); S.sm.skeleton.update();   // (the arm was just moved)
+  var sh = wpos(A.B[X + 'Arm']), deep = -1, s = new THREE.Vector3();
+  S.arm[X].forEach(function (i) {
+    S.sm.getVertexPosition(i, s).applyMatrix4(S.sm.matrixWorld); if (s.distanceTo(sh) < 0.12) return;
+    // (the 6 nearest torso points within 3 cm vote with their outward directions; the middle answer counts — as engine mo_pierce_arms)
+    var cx = Math.floor(s.x / 0.03), cy = Math.floor(s.y / 0.03), cz = Math.floor(s.z / 0.03), near = [];
+    for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) for (var dz = -1; dz <= 1; dz++) {
+      var c = T.grid[(cx + dx) + ',' + (cy + dy) + ',' + (cz + dz)]; if (c) c.forEach(function (t) { var dd = t[0].distanceToSquared(s); if (dd < 0.0009) near.push([dd, t]); }); }
+    if (near.length < 3) return;
+    near.sort(function (a, b) { return a[0] - b[0]; }); near = near.slice(0, 6);
+    var ds = near.map(function (x) { return -s.clone().sub(x[1][0]).dot(x[1][1]); }).sort(function (a, b) { return a - b; });
+    deep = Math.max(deep, ds[Math.floor(ds.length / 2)]);
+  });
+  return deep;
+}
+// the elbow as a hinge: the upper arm is rolled about its own length so that its elbow axis (vertical in the T-pose, where the elbow
+// bends the forearm forward) lies across the plane the arm actually bends in, then the forearm is aimed at the hand again. (Each
+// bone aimed by the smallest turn from the T-pose left the arm rolled anyhow, and all that roll showed as twist at the wrist —
+// 148° at the finish, the skin pinched there: engine mo_volume.)
+function elbowHinge(A, X) {
+  var U = A.B[X + 'Arm'], F = A.B[X + 'ForeArm'], H = A.B[X + 'Hand']; if (!U || !F || !H) return;
+  var s = wpos(U), e = wpos(F), w = wpos(H), u = e.clone().sub(s).normalize(), n = new THREE.Vector3().crossVectors(u, w.clone().sub(e));
+  if (n.length() < 0.004) return; n.normalize();
+  if (!A.hingeL) A.hingeL = {};
+  if (!A.hingeL[X]) { var sm = null; A.rig.traverse(function (o) { if (o.isSkinnedMesh && !sm) sm = o; });
+    var bones = sm.skeleton.bones, bind = function (nm) { var j = bones.findIndex(function (b) { return boneKey(b.name) === nm; }); var m = sm.skeleton.boneInverses[j].clone().invert(), q = new THREE.Quaternion(), p = new THREE.Vector3(); m.decompose(p, q, new THREE.Vector3()); return [p, q]; };
+    var ua = bind(X + 'Arm'), fa = bind(X + 'ForeArm'), ft = bind(X + 'Foot'), tb = bind(X + 'ToeBase');
+    // (the elbow bends the forearm toward the front — the way the toes point in the T-pose: its axis is upper-arm × front)
+    var front = tb[0].clone().sub(ft[0]); front.y = 0; front.normalize();
+    var hb = new THREE.Vector3().crossVectors(fa[0].clone().sub(ua[0]).normalize(), front).normalize();
+    A.hingeL[X] = hb.applyQuaternion(ua[1].clone().invert()); }
+  var hw = A.hingeL[X].clone().applyQuaternion(wquat(U)); hw.addScaledVector(u, -hw.dot(u)); if (hw.lengthSq() < 1e-8) return; hw.normalize();
+  var a = signedAngle(hw, n, u);   // (one way only: taking whichever turn was smaller sometimes flipped the elbow's axis 180°)
+  setWQ(U, new THREE.Quaternion().setFromAxisAngle(u, a).multiply(wquat(U))); U.updateMatrixWorld(true);
+  aimBone(F, H, w.clone().sub(wpos(F)));
+}
+// every lesson move: the arms stay out of the body (owner, 15 Dec: "fix them all" — engine mo_pierce_arms found arms, mostly the
+// instructor's padded sleeves, ~2.7 cm into the jacket in ~150 moves). As in the golf swing: each elbow may swing round its
+// shoulder-to-hand line (up to 36°) and the shoulder roll forward (up to 20°), the least that clears it; the hand stays exactly where
+// and how the lesson put it. Worked out once per 1/60 s of each move and kept (a quick check first; the search only when needed).
+// (the answers are worked out by the motion line in the test page — engine/motion_line.py — and saved to lab3d-armfix.json; the
+//  website only reads them: no searching in a visitor's browser)
+var MCTEST = /[?&]mctest\b/.test(location.search), ARMFIX = null;
+fetch('/lab/3d/lab3d-armfix.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { ARMFIX = j || {}; }).catch(function () { ARMFIX = {}; });
+function armsClear(A, time) {
+  if (!A || !cur || cur.mocap) return;
+  var key = (state.flip ? 'f' : 'r') + Math.round(time / 1000 * 60), fix;
+  if (!MCTEST) { var pre = ARMFIX && ARMFIX[cur.slug]; if (!pre || !pre[key]) return; fix = pre[key]; }
+  var TS = torsoSamples(A); if (!TS) return;
+  cur.armFix = cur.armFix || {}; if (MCTEST) fix = cur.armFix[key]; var found = {}, tsNow = null, B = A.B;
+  ['Left', 'Right'].forEach(function (X) {
+    var U = B[X + 'Arm'], F = B[X + 'ForeArm'], H = B[X + 'Hand'], SB = B[X + 'Shoulder']; if (!U || !F || !H) return;
+    var held = A.hold && A.hold[X === 'Right' ? 'N' : 'F'] && A.hold[X === 'Right' ? 'N' : 'F'].w > 0.5;
+    var sh = wpos(U), hp = wpos(H), qH = wquat(H), e0 = wpos(F), axis = hp.clone().sub(sh).normalize(), q0 = SB ? wquat(SB) : null;
+    // (quick test first: an arm whose bones are all 28 cm or more from the spine line cannot reach the jacket (sleeve 6.5 cm + jacket up to 20 cm) — skip the skin check)
+    var spine = [B.Hips, B.Spine, B.Spine1, B.Spine2, B.Neck].map(wpos), dSeg = function (p) { var m = 1e9; for (var k = 0; k + 1 < spine.length; k++) { var a = spine[k], ab = spine[k + 1].clone().sub(a), t = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / ab.lengthSq())); m = Math.min(m, p.distanceTo(a.clone().addScaledVector(ab, t))); } return m; };
+    var nearB = Math.min(dSeg(e0), dSeg(hp), dSeg(sh.clone().lerp(e0, 0.6)), dSeg(e0.clone().lerp(hp, 0.5)));
+    if (!fix && nearB > 0.28) { found[X] = [0, 0]; return; }
+    var up = wpos(B.Neck).sub(wpos(B.Spine2)).normalize(), Dd = A.D[X];
+    // (the hand may also come up to 3 cm out from the body — a straight arm hanging at her side cannot clear the jacket by swinging,
+    //  its elbow is on the shoulder-to-hand line — but never a hand holding the partner or a barbell)
+    var out = hp.clone(); (function () { var m = 1e9, best = null; for (var k = 0; k + 1 < spine.length; k++) { var a = spine[k], ab = spine[k + 1].clone().sub(a), t = Math.max(0, Math.min(1, hp.clone().sub(a).dot(ab) / ab.lengthSq())), q = a.clone().addScaledVector(ab, t); if (hp.distanceTo(q) < m) { m = hp.distanceTo(q); best = q; } } out.sub(best); out.y = 0; if (out.lengthSq() < 1e-8) out.set(0, 0, 0); else out.normalize(); })();
+    var apply = function (ea, sa, dd) {
+      if (SB) { setWQ(SB, new THREE.Quaternion().setFromAxisAngle(up, sa * DEG).multiply(q0.clone())); SB.updateMatrixWorld(true); }
+      var pole = sh.clone().add(e0.clone().sub(sh).applyAxisAngle(axis, ea * DEG)).add(wpos(U).sub(sh));
+      mcIK(U, F, H, hp.clone().addScaledVector(out, dd || 0), pole, Dd.upper, Dd.fore); setWQ(H, qH); H.updateMatrixWorld(true);
+    };
+    if (fix) { if (fix[X] && (fix[X][0] || fix[X][1] || fix[X][2])) apply(fix[X][0], fix[X][1], fix[X][2]); return; }
+    found[X] = [0, 0];
+    tsNow = tsNow || torsoNow(A, TS);
+    if (armDepth(A, X, tsNow) <= 0.006) return;
+    var best = null;
+    [0, 6, -6, 12, -12, 18, -18, 24, -24, 30, -30, 36, -36].some(function (ang) { apply(ang, 0); var dp = armDepth(A, X, tsNow); if (!best || dp < best[1] - 0.001) best = [ang, dp]; return dp <= 0.006; });
+    var bs = [0, best[1]];
+    if (best[1] > 0.006 && SB) [5, -5, 10, -10, 15, -15, 20, -20].some(function (sa) { apply(best[0], sa); var dp = armDepth(A, X, tsNow); if (dp < bs[1] - 0.001) bs = [sa, dp]; return dp <= 0.006; });
+    var bd = [0, bs[1]];
+    if (bs[1] > 0.006 && !held && !cur.bar) [0.01, 0.02, 0.03].some(function (dd) { apply(best[0], bs[0], dd); var dp = armDepth(A, X, tsNow); if (dp < bd[1] - 0.001) bd = [dd, dp]; return dp <= 0.006; });
+    if (held && !best[0] && !bs[0]) { apply(0, 0, 0); found[X] = [0, 0, 0]; return; }
+    apply(best[0], bs[0], bd[0]); found[X] = [best[0], bs[0], bd[0]];
+  });
+  if (!fix && MCTEST) cur.armFix[key] = found;
+}
+// feet never skate (owner, 15 Dec: "fix them all" — engine mo_contact found planted feet sliding in 99 moves): a foot near the floor
+// that travels lifts off it while it moves — more the faster it goes, clear of the floor (8.5 cm) at a walking pace, back down as it stops (the tai chi step, the
+// lunges, the sprawl were drawn gliding 40–67 cm along the floor) — and a flat foot that turns on the spot lifts its toes and turns
+// on its heel (the horse stance's foot swung its toes 8 cm round flat). Speed and turn are read from the lesson 40 ms either side.
+function feetOffFloor(q, time) {
+  if (!cur || cur.mocap || !(state.total > 0)) return;
+  var n = q.n, dt = 40, tot = state.total, wrap = function (t) { return ((t % tot) + tot) % tot; };
+  var na = lessonJoints(wrap(time - dt)).n, nb = lessonJoints(wrap(time + dt)).n;
+  // (both feet carried the same way at once, slowly, is the whole body drifting, not a step: lifting both would make her hop — left
+  //  alone. Fast, it is a hop or a jump — the sprawl shooting both legs back — and both lift.)
+  var vN = v3(nb.aN.x - na.aN.x, 0, nb.aN.z - na.aN.z), vF = v3(nb.aF.x - na.aF.x, 0, nb.aF.z - na.aF.z), sl = 2 * dt / 1000;
+  if (vN.length() > 0.004 && vF.length() > 0.004 && vN.distanceTo(vF) < 0.3 * Math.max(vN.length(), vF.length()) && Math.max(vN.length(), vF.length()) / sl < 0.12) return;
+  var toeUp = {}; Object.defineProperty(n, 'toeUp', { value: toeUp, enumerable: false });
+  ['N', 'F'].forEach(function (f) {
+    var a = n['a' + f], t = n['t' + f], kn = n['k' + f]; if (!a || !t || Math.min(a.y, t.y) > 0.05) return;
+    var A0 = na['a' + f], A1 = nb['a' + f], T0 = na['t' + f], T1 = nb['t' + f];
+    var sp = Math.hypot(A1.x - A0.x, A1.z - A0.z) / (2 * dt / 1000);
+    var y0 = Math.atan2(T0.z - A0.z, T0.x - A0.x), y1 = Math.atan2(T1.z - A1.z, T1.x - A1.x), dy = y1 - y0;
+    while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+    var turn = Math.abs(dy) / (2 * dt / 1000);
+    // (a stance opening turns the planted foot with its knee — the posing turns the toes out as the knee opens — so the knee's
+    //  turn about the hip counts too: the horse and Wing Chun stances swung their toes 8–9 cm round flat)
+    var hp0 = na['hip' + f], hp1 = nb['hip' + f], k0 = na['k' + f], k1 = nb['k' + f];
+    if (hp0 && k0) { var ky0 = Math.atan2(k0.z - hp0.z, k0.x - hp0.x), ky1 = Math.atan2(k1.z - hp1.z, k1.x - hp1.x), dk = ky1 - ky0;
+      while (dk > Math.PI) dk -= 2 * Math.PI; while (dk < -Math.PI) dk += 2 * Math.PI;
+      if (Math.hypot(k0.x - hp0.x, k0.z - hp0.z) > 0.05) turn = Math.max(turn, Math.abs(dk) / (2 * dt / 1000)); }
+    // (to 8.5 cm: below ~8 cm the posing still counts a foot as partly planted and pulls it back to the floor)
+    var lift = Math.max(0, 0.085 - Math.max(0, Math.min(a.y, t.y))) * smooth(0.02, 0.15, sp);
+    FEET_DBG[f] = { sp: sp, turn: turn, lift: lift, ay: a.y, ty: t.y };
+    if (lift > 0.002) { a.y += lift; t.y += lift; if (kn) kn.y += lift * 0.5; }
+    // (a planted foot turning on the spot: tried lifting its toes (heel pivot) 15 Dec — the turn turned out to be the posing re-deciding
+    //  the foot's direction each frame (a wobble), and the toes went up 10 cm; left for a fix in the posing itself)
+  });
+}
+// the angle from a to b round the axis (radians, + by the right-hand rule)
+function signedAngle(a, b, ax) { return Math.atan2(new THREE.Vector3().crossVectors(a, b).dot(ax), a.dot(b)); }
+// the hand's turn round the forearm in the rest pose (bind), the zero for the twist share — measured once per model and side
+function restTwist(A, X) {
+  var sm = null; A.rig.traverse(function (n) { if (n.isSkinnedMesh && !sm) sm = n; }); if (!sm) return 0;
+  var bones = sm.skeleton.bones, find = function (nm) { var j = bones.findIndex(function (b) { return boneKey(b.name) === nm; }); return j < 0 ? null : sm.skeleton.boneInverses[j].clone().invert(); };
+  var mF = find(X + 'ForeArm'), mH = find(X + 'Hand'); if (!mF || !mH) return 0;
+  var pF = new THREE.Vector3(), qF = new THREE.Quaternion(), pH = new THREE.Vector3(), qH = new THREE.Quaternion(), sc = new THREE.Vector3();
+  mF.decompose(pF, qF, sc); mH.decompose(pH, qH, sc);
+  var ax = pH.clone().sub(pF).normalize(), refOf = function (q) { var v = v3(1, 0, 0).applyQuaternion(q); return v.addScaledVector(ax, -v.dot(ax)).normalize(); };
+  return signedAngle(refOf(qF), refOf(qH), ax);
+}
 function drawMocap(time) {
-  var d = MOCAP[cur.mocap], A = avatar, B = A.B, R = A.rig, m = mocapPose(d, time), P = m.P;
+  // (before the address she holds the address pose: in the recording the golfer is still settling, and the clubhead drifted through
+  //  the ball that waits at the address face — engine mo_ball)
+  var d = MOCAP[cur.mocap]; time = Math.max(time, d.checks[0].t * 1000);
+  var A = avatar, B = A.B, R = A.rig, m = mocapPose(d, time), P = m.P;
   Object.keys(B).forEach(function (n) { B[n].quaternion.copy(A.rest[n]); });
   R.position.set(0, 0, 0); R.quaternion.identity(); R.updateMatrixWorld(true);
   var mid = function (a, b) { return a.clone().add(b).multiplyScalar(0.5); };
   // pelvis
   var hipsW = mid(P.hipL, P.hipR);
   setWQ(B.Hips, frameRot(wpos(B.RightUpLeg).sub(wpos(B.LeftUpLeg)), wpos(B.Spine).sub(wpos(B.Hips)), P.hipR.clone().sub(P.hipL), P.spine1.clone().sub(P.pelvis)).multiply(wquat(B.Hips)));
-  R.position.add(hipsW.clone().sub(mid(wpos(B.LeftUpLeg), wpos(B.RightUpLeg)))); R.updateMatrixWorld(true);
+  R.position.add(hipsW.clone().sub(mid(wpos(B.LeftUpLeg), wpos(B.RightUpLeg))));
+  // the downswing "squat": the body drops up to 3 cm round impact (feet stay planted; the knees bend a little more) — this model's
+  // arms are short for the recorded golfer's reach, and without it the hands could not get the clubhead down to the ball at impact
+  // (engine/motion mo_solve: arms over-stretched, head 2.6–4.3 cm up; that pushed the address head 3.5–11 cm off the ball)
+  R.position.y -= 0.03 * Math.exp(-Math.pow((time / 1000 - d.impact) / 0.12, 2)); R.updateMatrixWorld(true);
   // spine: bend along the recorded back, then twist to the recorded shoulder line (half in each upper segment)
   aimBone(B.Spine, B.Spine1, P.spine1.clone().sub(P.pelvis));
   aimBone(B.Spine1, B.Spine2, P.spine2.clone().sub(P.spine1));
@@ -2598,46 +2887,259 @@ function drawMocap(time) {
     // the ball of the foot stays where it was put down while it is on the floor; a heel lift keeps its recorded shape
     var toe = P['toe' + k], ank = P['ankle' + k].clone(), lock = mocapToeLock(d, time, k, m);
     if (lock) ank.add(v3(lock.x - toe.x, 0, lock.z - toe.z));
-    mcIK(B[X + 'UpLeg'], B[X + 'Leg'], B[X + 'Foot'], ank, P['knee' + k], Dd.thigh, Dd.shin);
-    aimBone(B[X + 'Foot'], B[X + 'ToeBase'], toe.clone().sub(P['ankle' + k]));
+    var kDir = perp(P['knee' + k].clone().sub(P['hip' + k]), P['ankle' + k].clone().sub(P['hip' + k])); if (kDir.lengthSq() < 1e-8) kDir = v3(1, 0, 0);
+    var kAim = wpos(B[X + 'UpLeg']).addScaledVector(kDir.normalize(), 0.4);
+    // the shoe itself, not the foot bone: its sole lies flat when the recorded foot is flat (this model's foot bone slopes more than
+    // the recorded ankle–toe line, so aiming the bone alone tipped the shoe back onto its heel); only the recorded heel lift is copied
+    // (the change from the address, where the feet are flat). A foot that is down has its lowest sole point on the floor; one in the
+    // air is kept above it. (engine/motion mo_sole_flat / mo_sole_float / mo_sole_floor check this on the drawn surface)
+    var S = soleOf(A);
+    // (the heel lift comes from how far the recorded ankle has risen since the address, over the foot's length — the ankle–toe angle
+    //  also changes when the foot rolls onto its outer edge, as the lead foot does at the finish, and read as a lift it stood the
+    //  lead foot on its toe; a whole foot raised off the floor raises the ankle without tipping it — so the lift is the smaller of the two)
+    if (!d.flatAnk || d.flatAnkS !== m.s) { var pa0 = mocapPose(d, d.checks[0].t * 1000).P; d.flatAnk = { L: pa0.ankleL.y, R: pa0.ankleR.y }; d.flatAnkS = m.s;
+      d.flatPitch = { L: pitchOf(pa0.ankleL, pa0.toeL), R: pitchOf(pa0.ankleR, pa0.toeR) }; }
+    var footLen = wpos(B[X + 'Foot']).distanceTo(wpos(B[X + 'ToeBase'])) || 0.15;
+    var lift = Math.max(0, Math.min(Math.asin(Math.max(0, Math.min(1, (P['ankle' + k].y - d.flatAnk[k]) / footLen))), pitchOf(P['ankle' + k], toe) - d.flatPitch[k]));
+    for (var it = 0; it < 5; it++) {
+      mcIK(B[X + 'UpLeg'], B[X + 'Leg'], B[X + 'Foot'], ank, kAim, Dd.thigh, Dd.shin);
+      aimBone(B[X + 'Foot'], B[X + 'ToeBase'], toe.clone().sub(P['ankle' + k]));
+      if (!S) break;
+      soleLevel(A, S, X, lift);
+      if (lock && lift < 20 * DEG) soleFlatSide(A, S, X);   // (only near flat: up on its toe the foot stands almost upright, and levelling it side to side twisted it — the left-handed trail ankle, mo_stretch)
+      var lo = soleLow(A, S, X), want = lock ? 0.0005 : Math.max(0.0005, lo);
+      // (a planted foot's ball — the toe bone — stays on its spot: the recorded toe's spot plus this model's own toe offset from
+      //  it, measured once at the address; turning the shoe level about the ankle would otherwise slide it — engine mo_contact)
+      var slide = v3(0, 0, 0);
+      if (lock && d.toeOff && d.toeOff[k]) { var tb = wpos(B[X + 'ToeBase']); slide.set(lock.x + d.toeOff[k].x - tb.x, 0, lock.z + d.toeOff[k].z - tb.z); }
+      if (Math.abs(lo - want) < 0.001 && slide.length() < 0.001) break;
+      ank.y += want - lo; ank.x += slide.x; ank.z += slide.z;
+    }
   });
   // arms: both hands on the club. The grip spot comes from the recorded hands, placed round the model's own shoulders
   var shM = mid(wpos(B.LeftArm), wpos(B.RightArm)), shR = mid(P.shL, P.shR), sa = (A.D.Left.upper + A.D.Left.fore) / (d.arm * m.s);
   var lead = state.flip ? 'Right' : 'Left', trail = state.flip ? 'Left' : 'Right', lk = state.flip ? 'R' : 'L', tk = state.flip ? 'L' : 'R';
   var gLead = shM.clone().add(mid(P.wrL, P.wrR).sub(shR).multiplyScalar(sa)), dir = m.club;
   var want = {}; want[lead] = gLead; want[trail] = gLead.clone().addScaledVector(dir, 0.085);
-  var elb = {}; elb[lead] = shM.clone().add(P['el' + lk].clone().sub(shR).multiplyScalar(sa)); elb[trail] = shM.clone().add(P['el' + tk].clone().sub(shR).multiplyScalar(sa));
-  function reach(X, at) {                                  // the palm, not the wrist, goes on the grip: correct by the miss
+  // (each elbow bends the way the recorded one bends: the recorded elbow's offset from its shoulder–wrist line, as a direction)
+  var elb = {}; [[lead, lk], [trail, tk]].forEach(function (h) {
+    var e = perp(P['el' + h[1]].clone().sub(P['sh' + h[1]]), P['wr' + h[1]].clone().sub(P['sh' + h[1]])); if (e.lengthSq() < 1e-8) e = v3(0, -1, 0);
+    elb[h[0]] = wpos(B[h[0] + 'Arm']).addScaledVector(e.normalize(), 0.4);
+  });
+  // a real golf grip: each hand turned so the shaft runs through the crease of its fingers (fingers across the shaft, wrapped
+  // round it). The back of the lead hand faces the target at address and the trail palm faces the target; the wrists bend to suit
+  // (that bend is the wrist hinge of the swing). The hand's middle sits 1.5 cm behind the shaft (the shaft is in the fingers, not inside the hand).
+  // (the hands' frame comes from the swing plane, which never lines up with the shaft: the back of the lead hand lies in the
+  //  plane across the shaft, the trail hand's back faces the other way; which way round is fixed once, from the address)
+  var plane = v3(d.plane[0], d.plane[1], state.flip ? -d.plane[2] : d.plane[2]);
+  function across(sd) { return new THREE.Vector3().crossVectors(plane, sd).normalize(); }
+  if (d.gripSgn === undefined || d.gripSgnFlip !== state.flip) {
+    var pa = mocapPose(d, d.checks[0].t * 1000), tgtDir = v3(0, 0, state.flip ? 1 : -1), q0 = across(pa.club);
+    d.gripSgn = q0.dot(tgtDir) > 0 ? 1 : -1; d.gripSgnFlip = state.flip; d.fingerSgn = {};
+    [[lead, lk, 1], [trail, tk, -1]].forEach(function (h) {
+      var b0 = q0.clone().multiplyScalar(d.gripSgn * h[2]), f0 = new THREE.Vector3().crossVectors(pa.club, b0);
+      d.fingerSgn[h[0]] = f0.dot(pa.P['wr' + h[1]].clone().sub(pa.P['el' + h[1]])) > 0 ? 1 : -1;
+    });
+  }
+  var backOf = {}, fingOf = {}, qNow = across(dir);
+  // each hand keeps the swing-plane grip; only if its wrist would bend past 92° is the hand turned round the shaft (the shaft stays
+  // in the fingers) just far enough to bring the wrist back to 92° — less where the forearm lines up with the shaft
+  function gripHand(X) {
+    var back = qNow.clone().multiplyScalar(d.gripSgn * (X === lead ? 1 : -1));
+    var f = new THREE.Vector3().crossVectors(dir, back).normalize().multiplyScalar(d.fingerSgn[X]);
+    var fa = wpos(B[X + 'Hand']).sub(wpos(B[X + 'ForeArm'])).normalize(), pa = perp(fa, dir), pl = pa.length();
+    if (pl > 0.18) {
+      pa.normalize();
+      var r0 = Math.atan2(new THREE.Vector3().crossVectors(pa, f).dot(dir), pa.dot(f)), rMax = Math.acos(Math.min(1, Math.cos(92 * DEG) / pl));
+      var turn = (Math.abs(r0) - rMax) * smooth(0.18, 0.35, pl);
+      if (turn > 0) { var q = new THREE.Quaternion().setFromAxisAngle(dir, -Math.sign(r0) * turn); f.applyQuaternion(q); back.applyQuaternion(q); }
+    }
+    setWQ(B[X + 'Hand'], frameRot(A.D[X].finger, UPV, f, back).multiply(A.RQ[X + 'Hand']));
+    backOf[X] = back; fingOf[X] = f;
+  }
+  function reach(X, at) {                                  // the hand's middle, not the wrist, goes on its spot: correct by the miss
     var Dd = A.D[X], tgt = at.clone();
-    for (var it = 0; it < 3; it++) {
-      mcIK(B[X + 'Arm'], B[X + 'ForeArm'], B[X + 'Hand'], tgt, elb[X], Dd.upper, Dd.fore);
-      var miss = at.clone().sub(palmOf(A, X)); if (miss.length() < 0.003) break; tgt.add(miss);
+    for (var it = 0; it < 10; it++) {
+      mcIK(B[X + 'Arm'], B[X + 'ForeArm'], B[X + 'Hand'], tgt, elb[X], Dd.upper, Dd.fore);   // (elbowHinge(A, X) tried 15 Dec: wrist twist unchanged — off)
+      gripHand(X);
+      // (the crease where the fingers meet the palm, 1.15 x wrist-to-knuckle along the fingers, rests on the grip: its bone line is
+      //  2.2 cm from the shaft's centre — about 1 cm of hand plus the grip's 1.25 cm radius — on the back-of-hand side)
+      // (3.0 cm, measured on the drawn surface: at 2.2 cm the palm's skin was 4–5 mm from the shaft's centre, inside the 12.5 mm grip — mo_glove)
+      var spot = at.clone().addScaledVector(backOf[X], 0.030).addScaledVector(fingOf[X], -0.855 * Dd.grip);
+      var miss = spot.sub(palmOf(A, X)); if (miss.length() < 0.0015) break; tgt.add(miss);
     }
   }
-  // both hands stay on the grip, 8.5 cm apart: if the trail hand cannot reach its spot, the grip moves toward it
-  for (var gi = 0; gi < 8; gi++) {
+  // the Rust solver's answer (engine/motion mo_solve), when the move file has one: grip spot, club direction, each hand's turn
+  // round the shaft and each elbow's bend, solved together per frame — followed exactly here
+  var SV = d.solved && d.solved[state.flip ? 'L' : 'R'];
+  if (SV && SV.rows && SV.rows.length) {
+    var rows = SV.rows, tt = time / 1000, ri = 0; while (ri < rows.length - 2 && rows[ri + 1][0] <= tt) ri++;
+    var ra = rows[ri], rb = rows[Math.min(rows.length - 1, ri + 1)], rw = rb[0] > ra[0] ? Math.max(0, Math.min(1, (tt - ra[0]) / (rb[0] - ra[0]))) : 0;
+    var col = function (k) { return v3(ra[k] * (1 - rw) + rb[k] * rw, ra[k + 1] * (1 - rw) + rb[k + 1] * rw, ra[k + 2] * (1 - rw) + rb[k + 2] * rw); };
+    gLead = col(1); dir = col(4).normalize(); qNow = null;
+    var bks = {}; bks[lead] = col(7).normalize(); bks[trail] = col(10).normalize();
+    elb[lead] = wpos(B[lead + 'Arm']).addScaledVector(col(13).normalize(), 0.4); elb[trail] = wpos(B[trail + 'Arm']).addScaledVector(col(16).normalize(), 0.4);
+    gripHand = function (X) {
+      var back = bks[X], f = new THREE.Vector3().crossVectors(dir, back).normalize().multiplyScalar(X === 'Left' ? 1 : -1);   // (left and right hands wrap opposite ways)
+      setWQ(B[X + 'Hand'], frameRot(A.D[X].finger, UPV, f, back).multiply(A.RQ[X + 'Hand'])); backOf[X] = back; fingOf[X] = f;
+    };
     reach(lead, gLead); reach(trail, gLead.clone().addScaledVector(dir, 0.085));
-    var tm = gLead.clone().addScaledVector(dir, 0.085).sub(palmOf(A, trail)), lm = gLead.clone().sub(palmOf(A, lead));
+    // arms outside the body: each elbow may swing round its shoulder-to-hand line (the hands stay on the grip) by the least angle
+    // that keeps the upper arm and forearm out of the torso's real surface (engine/motion mo_pierce_arms found the sleeve 3 cm into
+    // the chest at the takeaway and the trail forearm into the stomach in the follow-through)
+    // (worked out once per frame of the swing — 1/120 s — and kept: the search costs ~50 ms, the kept answer almost nothing)
+    SH0.Left = wpos(B.LeftArm).toArray(); SH0.Right = wpos(B.RightArm).toArray();   // (the shoulders before the arm check moves them — what the solver must plan from)
+    var TS = torsoSamples(A), akey = (state.flip ? 'f' : 'r') + Math.round(time / 1000 * 120); d.armFix = d.armFix || {};
+    if (TS) {
+      var tsNow = null, fix = d.armFix[akey], found = {};
+      [[lead, gLead], [trail, gLead.clone().addScaledVector(dir, 0.085)]].forEach(function (h) {
+        var X = h[0], sh = wpos(B[X + 'Arm']), e0 = elb[X].clone(), axis = wpos(B[X + 'Hand']).sub(sh).normalize();
+        var SB = B[X + 'Shoulder'], q0 = SB ? wquat(SB) : null, up = wpos(B.Neck).sub(wpos(B.Spine2)).normalize();
+        var apply = function (ea, sa) {
+          if (SB) { setWQ(SB, new THREE.Quaternion().setFromAxisAngle(up, sa * DEG).multiply(q0.clone())); SB.updateMatrixWorld(true); }
+          elb[X] = sh.clone().add(e0.clone().sub(sh).applyAxisAngle(axis, ea * DEG)).add(wpos(B[X + 'Arm']).sub(sh)); reach(X, h[1]);
+        };
+        if (fix) { if (fix[X][0] || fix[X][1]) apply(fix[X][0], fix[X][1]); return; }
+        tsNow = tsNow || torsoNow(A, TS);
+        found[X] = [0, 0];
+        if (armDepth(A, X, tsNow) <= 0.006) return;
+        var best = null;
+        [0, 6, -6, 12, -12, 18, -18, 24, -24, 30, -30, 36, -36].some(function (ang) {   // (at most 36°: owner allowed the upper arms 40° off the recording, 14 Dec; 40° + a 30° shoulder roll cleared nothing more and added a 48° forearm jump)
+          apply(ang, 0); var dp = armDepth(A, X, tsNow); if (!best || dp < best[1] - 0.001) best = [ang, dp]; return dp <= 0.006;
+        });
+        // still into the chest: the shoulder rolls forward too (protraction, as when the arms cross the chest — the arm's root moves,
+        // its direction hardly), up to 20°, the least that clears it
+        var bs = [0, best[1]];
+        if (best[1] > 0.006 && SB) [5, -5, 10, -10, 15, -15, 20, -20].some(function (sa) { apply(best[0], sa); var dp = armDepth(A, X, tsNow); if (dp < bs[1] - 0.001) bs = [sa, dp]; return dp <= 0.006; });
+        apply(best[0], bs[0]); found[X] = [best[0], bs[0]];
+      });
+      if (!fix) d.armFix[akey] = found;
+    }
+    d.fitMul = d.fitMul || {}; d.clubFit = SV.club_len / (d.club * m.s) * (d.fitMul[state.flip ? 'L' : 'R'] || 1);   // (the ball is put where this club's head really is at impact, below)
+  }
+  // both hands stay on the grip, 8.5 cm apart: if the trail hand cannot reach its spot, the grip moves toward it
+  for (var gi = 0; gi < (SV ? 0 : 8); gi++) {               // (with the solver's answer the hands already fit: nothing is moved)
+    reach(lead, gLead); reach(trail, gLead.clone().addScaledVector(dir, 0.085));
+    var tm = gLead.clone().addScaledVector(dir, 0.085).addScaledVector(backOf[trail], 0.02).sub(palmOf(A, trail)), lm = gLead.clone().addScaledVector(backOf[lead], 0.02).sub(palmOf(A, lead));
     if (tm.length() < 0.003 && lm.length() < 0.003) break;
     gLead.sub(tm.add(lm).multiplyScalar(0.85));               // (desired minus reached: move the grip back toward the hands)
   }
-  [lead, trail].forEach(function (X) { A.fist[X].forEach(function (p) { p[0].quaternion.copy(p[2]).multiply(p[1]); }); });
+  // the forearm shares the hand's twist: half of the hand's turn round the forearm (against the rest pose) is given to the forearm bone,
+  // the hand kept exactly where and how it is — all the twist at the wrist pinched the skin there ("candy-wrapper", engine mo_volume)
+  [lead, trail].forEach(function (X) {
+    var FA = B[X + 'ForeArm'], HB = B[X + 'Hand']; if (!FA || !HB) return;
+    var ax = wpos(HB).sub(wpos(FA)).normalize(), refOf = function (q) { var v = v3(1, 0, 0).applyQuaternion(q); return v.addScaledVector(ax, -v.dot(ax)).normalize(); };
+    var qF = wquat(FA), qH = wquat(HB), now = signedAngle(refOf(qF), refOf(qH), ax);
+    if (!A.twist0) A.twist0 = {};
+    if (A.twist0[X] === undefined) A.twist0[X] = restTwist(A, X);
+    var tw = now - A.twist0[X]; while (tw > Math.PI) tw -= 2 * Math.PI; while (tw < -Math.PI) tw += 2 * Math.PI;
+    TWIST_DBG[X] = [now, A.twist0[X], tw];
+    setWQ(FA, new THREE.Quaternion().setFromAxisAngle(ax, tw * 0.5).multiply(qF)); FA.updateMatrixWorld(true); setWQ(HB, qH); HB.updateMatrixWorld(true);   // (75 % moved the pinch to the elbow, 0.6x — mo_volume)
+  });
+  // fingers: each hand curls until its middle fingertip comes round the far side of the shaft, about 2.4 cm from its centre line (the fingertip's bone, 1 cm inside the skin)
+  // (tried in steps; the best curl is kept), so the fingers wrap the grip instead of lying along it or closing on air
+  [lead, trail].forEach(function (X) {
+    var best = null, tipB = B[X + 'HandMiddle4'] || B[X + 'HandMiddle3'], kn = B[X + 'Hand'];   // (fingertips must end on the other side of the shaft from the wrist)
+    var line = function (p) { var r = p.clone().sub(gLead); return r.addScaledVector(dir, -r.dot(dir)); };
+    for (var cu = 0.45; cu <= 1.2001; cu += 0.02) {   // (up to a little past the stored fist: a 2.5 cm grip needs a tight wrap)
+      A.fist[X].forEach(function (p) { p[0].quaternion.copy(p[2]).multiply(IDQ.clone().slerp(p[1], cu)); });
+      B[X + 'Hand'].updateMatrixWorld(true);
+      var rt = line(wpos(tipB)), rk = line(wpos(kn)), far = rt.dot(rk) < 0 ? 0 : 0.03, sc = Math.abs(rt.length() - 0.024) + far;   // (fingertip bone ~1 cm inside the skin, on the grip's far side)
+      if (!best || sc < best[1]) best = [cu, sc];
+    }
+    A.fist[X].forEach(function (p) { p[0].quaternion.copy(p[2]).multiply(IDQ.clone().slerp(p[1], best[0])); });
+    // then each finger, joint by joint from the knuckle out, closes round the grip like a real hand on a handle: each joint bends just
+    // far enough that the next joint lands on a circle 2.05 cm from the shaft's centre (finger ~0.8 cm to the palm-side skin + the
+    // grip's 1.25 cm radius), the bone between them never dipping inside it. (One curl for all joints, as in a fist, either cut
+    // through the grip — engine/motion mo_glove found glove points 0.5 mm from the shaft's centre — or left the fingers open.)
+    var RB = 0.022;   // (this model's fingers: ~9 mm from the bone to the palm-side skin + the grip's 12.5 mm; measured on the model)
+    ['Index', 'Middle', 'Ring', 'Pinky'].forEach(function (F) {
+      [1, 2, 3].forEach(function (n) {
+        var jb = B[X + 'Hand' + F + n], ch = B[X + 'Hand' + F + (n + 1)]; if (!jb || !ch) return;
+        var p = A.fist[X].find(function (e) { return e[0] === jb; }); if (!p) return;
+        var best = null, open = null;
+        for (var c = 0; c <= 1.3001; c += 0.02) {
+          p[0].quaternion.copy(p[2]).multiply(IDQ.clone().slerp(p[1], c)); jb.updateMatrixWorld(true);
+          // (and 1.2 cm further on along the same bone: landing on the circle while pointing into the grip leaves the next joint nowhere to go)
+          var a0 = wpos(jb), a1 = wpos(ch), rc = line(a1).length(), rm = line(a0.clone().add(a1).multiplyScalar(0.5)).length();
+          // (the last joint looks 2 cm on: this model's fingertip skin runs ~2 cm past its last bone, stiff with it)
+          var ra = line(a1.clone().addScaledVector(a1.clone().sub(a0).normalize(), n < 3 ? 0.012 : 0.02)).length(), lo = Math.min(rc, rm, ra);
+          if (lo >= RB - 0.001) { var sc = Math.abs(rc - RB); if (!best || sc < best[1] - 1e-4) best = [c, sc]; }
+          if (!open || lo > open[1]) open = [c, lo];
+        }
+        var cc = best ? best[0] : open[0]; p[0].quaternion.copy(p[2]).multiply(IDQ.clone().slerp(p[1], cc)); jb.updateMatrixWorld(true);
+      });
+    });
+  });
   R.updateMatrixWorld(true);
   // club and ball
   club.visible = golfBall.visible = true;
-  var L = d.club * m.s * (d.clubFit || 1), g = palmOf(A, lead);
-  if (g.y + dir.y * L < 0.004) {                            // the sole rests on the floor, never through it (as at address)
-    var need = (0.004 - g.y) / L; dir = dir.clone(); dir.y = need; var hz = Math.hypot(dir.x, dir.z) || 1, k2 = Math.sqrt(Math.max(0, 1 - need * need)) / hz; dir.x *= k2; dir.z *= k2;
+  var L = d.club * m.s * (d.clubFit || 1), g = gLead.clone();   // the shaft runs through the grip spot the hands were placed round
+  if (g.y + dir.y * (L + 0.0225) < 0.003) {                 // the sole rests on the floor, never through it (as at address; the head is 4.5 cm tall)
+    var need = (0.003 - g.y) / (L + 0.0225); dir = dir.clone(); dir.y = need; var hz = Math.hypot(dir.x, dir.z) || 1, k2 = Math.sqrt(Math.max(0, 1 - need * need)) / hz; dir.x *= k2; dir.z *= k2;
   }
-  club.position.copy(g); club.quaternion.setFromUnitVectors(UPV, dir);
-  clubShaft.scale.set(1, L, 1); clubShaft.position.set(0, L / 2, 0); clubGrip.position.set(0, 0.06, 0); clubHead.position.set(0.025, L, 0);
+  g.addScaledVector(dir, -0.03); L += 0.03;                  // (the end of the grip shows 3 cm above the lead hand)
+  clubShaft.scale.set(1, L, 1); clubShaft.position.set(0, L / 2, 0); clubGrip.position.set(0, 0.06, 0); clubHead.position.set(0, L, 0);
+  // the face looks the way the back of the lead hand looks, turned round the shaft by the swing's fixed `faceRoll` (the club sits in the
+  // hands at one turn: the one that makes the face square to the target at address); the head is tilted by the swing's fixed
+  // `lieFix` (so the sole lies level at address). Both are found once per swing and side, below.
+  LAST_BACK.copy(backOf[lead]); var faceTo = backOf[lead].clone().applyAxisAngle(dir, d.faceRoll || 0);
+  clubHead.rotation.set(0, 0, d.lieFix || 0);
+  // the club's length is fitted once per swing (`lenFix`, below: the sole reaches the floor at impact) — the shaft is never tilted to
+  // reach the floor, which would take it out of the hands; it is only lifted if the sole would go through the floor
+  L += d.lenFix || 0; clubShaft.scale.set(1, L, 1); clubShaft.position.set(0, L / 2, 0); clubHead.position.set(0, L, 0);
+  for (var fl = 0; fl < 8; fl++) {                          // where the sole really is (the blade runs out beside the shaft): lift the club if its lowest point is below the floor
+    club.position.copy(g); setClubFrame(dir, faceTo); club.updateMatrixWorld(true);
+    var low = headLowest(), aim = low < 0.001 ? 0.0015 : low;
+    if (Math.abs(aim - low) < 0.0005) break;
+    dir = dir.clone(); dir.y += (aim - low) / L; var hz2 = Math.hypot(dir.x, dir.z) || 1, k3 = Math.sqrt(Math.max(0, 1 - dir.y * dir.y)) / hz2; dir.x *= k3; dir.z *= k3;
+  }
+  // which head: the toe points away from the golfer at address (found once per swing and side, then kept for the whole swing)
+  if (d.toeSide === undefined || d.toeSideFlip !== state.flip) {
+    d.toeSideFlip = state.flip; d.toeSide = 1; headR.visible = true; headL.visible = false;
+    var saveT = time; drawMocap(d.checks[0].t * 1000);
+    var tw = headPoint('toeSole').sub(headPoint('heelSole')), aw = headPoint('heelSole').sub(wpos(B.Hips)); tw.y = 0; aw.y = 0;
+    d.toeSide = tw.dot(aw) >= 0 ? 1 : -1; headR.visible = d.toeSide > 0; headL.visible = d.toeSide < 0;
+    // at address: the turn round the shaft that squares the face to the target (seen from above), then the tilt that levels the sole
+    d.toeOff = null; d.faceRoll = 0; d.lieFix = 0; drawMocap(d.checks[0].t * 1000);
+    d.toeOff = {};
+    [['Left', 'L'], ['Right', 'R']].forEach(function (x) { var lk = mocapToeLock(d, d.checks[0].t * 1000, x[1], m), tb = wpos(B[x[0] + 'ToeBase']);
+      if (lk) d.toeOff[x[1]] = { x: tb.x - lk.x, z: tb.z - lk.z }; });
+    var tgt = v3(0, 0, state.flip ? 1 : -1), dA = club.quaternion.clone(), shaft = v3(0, 1, 0).applyQuaternion(dA), bestR = [0, 9];
+    for (var rr = -40; rr <= 40; rr += 0.5) {
+      var ro = rr * DEG; setClubFrame(shaft, LAST_BACK.clone().applyAxisAngle(shaft, ro)); club.updateMatrixWorld(true);
+      var nh = headFaceN(); nh.y = 0; var yaw = nh.normalize().angleTo(tgt); if (yaw < bestR[1]) bestR = [ro, yaw];
+    }
+    d.faceRoll = bestR[0]; drawMocap(d.checks[0].t * 1000);
+    for (var li = 0; li < 4; li++) {
+      var hs = headPoint('heelSole'), ts = headPoint('toeSole'), tilt = Math.atan2(hs.y - ts.y, Math.hypot(hs.x - ts.x, hs.z - ts.z));
+      if (Math.abs(tilt) < 0.002) break;
+      var was = d.lieFix; d.lieFix = was + tilt; drawMocap(d.checks[0].t * 1000);
+      var hs2 = headPoint('heelSole'), ts2 = headPoint('toeSole'); if (Math.abs(hs2.y - ts2.y) > Math.abs(hs.y - ts.y)) { d.lieFix = was - tilt; drawMocap(d.checks[0].t * 1000); }
+    }
+    d.ballAt = null;                                          // (the ball is placed again with this face and sole)
+    return drawMocap(saveT);
+  }
+  headR.visible = d.toeSide > 0; headL.visible = d.toeSide < 0;
   var bz = state.flip ? -d.ball[2] : d.ball[2], ball = v3(d.ball[0] * m.s, 0.0214, bz * m.s), ti = time / 1000 - d.impact;
   if (!d.ballAt || d.ballFlip !== state.flip || d.ballS !== m.s) {   // the ball sits where this model's clubhead meets the floor at impact
     d.ballFlip = state.flip; d.ballS = m.s; d.ballAt = null;
-    var save = time; d.clubFit = 1; drawMocapHeadAt(d, d.impact * 1000);
+    var save = time; if (!SV) d.clubFit = 1; drawMocapHeadAt(d, d.impact * 1000);
     var gImp = club.position.clone(), lenNow = MOCAP_HEAD.distanceTo(gImp), dy = MOCAP_HEAD.y - gImp.y;   // fit the length: head on the floor at impact
-    if (dy < -0.05) d.clubFit = Math.max(0.85, Math.min(1.2, (lenNow + (MOCAP_HEAD.y - 0.004) / (-dy / lenNow)) / lenNow));
-    drawMocapHeadAt(d, d.impact * 1000); d.ballAt = MOCAP_HEAD.clone(); d.ballAt.y = 0.0214; return drawMocap(save);
+    if (dy < -0.05) {
+      var ratio = (lenNow + (MOCAP_HEAD.y - 0.004) / (-dy / lenNow)) / lenNow;
+      if (!SV) d.clubFit = Math.max(0.85, Math.min(1.2, ratio));
+    }
+    // the club's length: the sole just touches the floor at impact (changing the length moves only the head: the hands stay on the grip)
+    d.lenFix = 0;
+    for (var lf = 0; lf < 3; lf++) { drawMocapHeadAt(d, d.impact * 1000); var dy = -v3(0, 1, 0).applyQuaternion(club.quaternion).y; if (dy < 0.2) break; d.lenFix += (MOCAP_LOW - 0.0015) / dy; }
+    // the ball: resting on the floor (centre at its radius) and touching the lofted face at the face's middle — the face as it waits
+    // at ADDRESS (the golfer sets up to the ball; seated on the impact face it overlapped the address head by 8–15 mm — mo_ball)
+    drawMocapHeadAt(d, d.checks[0].t * 1000);
+    var R0 = 0.0214, f = MOCAP_HEAD.clone(), n = MOCAP_FACE.clone().normalize(), nh = n.clone(); nh.y = 0;
+    d.ballAt = f.clone();
+    if (nh.lengthSq() > 1e-6) { nh.normalize(); var den = nh.dot(n); if (den > 0.2) d.ballAt.addScaledVector(nh, Math.max(0, (R0 - (R0 - f.y) * n.y) / den)); }
+    d.ballAt.y = R0; return drawMocap(save);
   }
   ball.copy(d.ballAt);
   if (ti > 0) { ball.addScaledVector(v3(0.15, 0.55, state.flip ? 1 : -1).normalize(), ti * 30); ball.y += ti * 4; }
@@ -2651,9 +3153,14 @@ var MOCAP_HEAD = new THREE.Vector3();
 function mocapToeLock(d, time, k, m) {
   var key = 'lock' + k + (state.flip ? 'f' : ''), cache = d[key];
   if (!cache) {                                              // per frame: the locked spot (x, z) or null while the foot is in the air
-    cache = d[key] = []; var j = d.joints.indexOf((state.flip ? (k === 'L' ? 'toeR' : 'toeL') : 'toe' + k)) * 3, spot = null;
+    var kk = state.flip ? (k === 'L' ? 'R' : 'L') : k;
+    cache = d[key] = []; var j = d.joints.indexOf('toe' + kk) * 3, ja = d.joints.indexOf('ankle' + kk) * 3, spot = null;
+    // (the toe marker sits on top of the shoe, ~8.4 cm behind and above the toe tip: when the foot tips up onto its toe it rises
+    //  though the tip stays down — so contact is judged by the tip: the marker's height less that rise, from the foot's tilt since address)
+    var pitchAt = function (r) { return Math.atan2(r[ja + 1] - r[j + 1], Math.hypot(r[ja] - r[j], r[ja + 2] - r[j + 2])); };
+    var i0 = Math.max(0, Math.min(d.frames.length - 1, Math.round(d.checks[0].t * d.fps))), p0 = pitchAt(d.frames[i0]);
     d.frames.forEach(function (r) {
-      var on = r[j + 1] < 0.03 + (d.toe0 || 0);
+      var on = r[j + 1] - 0.084 * Math.sin(Math.max(0, pitchAt(r) - p0)) < 0.03 + (d.toe0 || 0);
       if (on && !spot) spot = { x: r[j], z: state.flip ? -r[j + 2] : r[j + 2] };
       if (!on) spot = null;
       cache.push(spot);
@@ -2664,8 +3171,9 @@ function mocapToeLock(d, time, k, m) {
 }
 function drawMocapHeadAt(d, t) {                             // clubhead position at time t (used once to place the ball)
   var keep = d.ballAt; d.ballAt = v3(0, 0, 0); drawMocap(t);
-  MOCAP_HEAD.copy(clubHead.getWorldPosition(new THREE.Vector3())); d.ballAt = keep;
+  MOCAP_HEAD.copy(headPoint('face')); MOCAP_FACE.copy(headFaceN()); MOCAP_LOW = headLowest(); d.ballAt = keep;
 }
+var MOCAP_FACE = new THREE.Vector3(), LAST_BACK = new THREE.Vector3(), MOCAP_LOW = 0, SH0 = {}, TWIST_DBG = {}, MC_WANT = null, FEET_DBG = {};
 // the club's direction from the lesson (ca: its angle; leaning forward to the ball as it points down; turned with the body)
 function clubDir(r) {
   var a = (r.pose.ca || 0) * Math.PI / 180, GS = GOLFREF && GOLFREF.side, fwd = GS ? Math.max(0, (GS.hN.y < 0 ? 0 : 1)) : 1;
@@ -2683,9 +3191,13 @@ function drawClub(r) {
   var dir = clubDir(r);
   // never into the floor: the head rests on it
   if (g.y + dir.y * L < 0.03) { var need = (0.03 - g.y) / L; dir.y = need; var hz = Math.hypot(dir.x, dir.z) || 1, k2 = Math.sqrt(Math.max(0, 1 - need * need)) / hz; dir.x *= k2; dir.z *= k2; }
-  club.position.copy(g); club.quaternion.setFromUnitVectors(UPV, dir);
+  // (the face looks along the target line, −Z here, turned with the body; the toe out away from the golfer)
+  var fz = v3(0, 0, -1); if (r.gTurn) fz.applyAxisAngle(UPV, -r.gTurn);
+  club.position.copy(g); setClubFrame(dir, fz);
   clubShaft.scale.set(1, L, 1); clubShaft.position.set(0, L / 2, 0); clubGrip.position.set(0, 0.06, 0);
-  clubHead.position.set(0.025, L, 0);
+  clubHead.position.set(0, L, 0); club.updateMatrixWorld(true);
+  var tw = headPoint('toeSole').sub(headPoint('heelSole')), aw = headPoint('heelSole').sub(wpos(B.Hips)); tw.y = 0; aw.y = 0;
+  if (tw.dot(aw) < 0) { headR.visible = !headR.visible; headL.visible = !headR.visible; }
   var addr = cur && GOLFREF, bx = 0.62, bz = 0;
   if (addr) { var GSd = GOLFREF.side, GFd = GOLFREF.front; bx = (GSd.hip.x + 97 - GSd.hip.x) * K * 0.72; bz = 0.02; }
   golfBall.position.set(bx, 0.0214, bz);
@@ -3323,14 +3835,117 @@ var SPAR_API = { THREE: THREE, scene: scene, camera: camera, controls: controls,
 
 // used by lab3d-check.js (opened with ?check) — poses every move and measures floor contact and joint limits
 // for checking the golf motion-capture swing by script (?mctest): jump to a time and set the camera, then read the pose
+// (for ?mctest) the club head's named points and face direction, in the world, as drawn now
+function headInfo() {
+  club.updateMatrixWorld(true); var o = { n: headFaceN().toArray(), low: headLowest(), side: headL.visible ? -1 : 1 };
+  ['face', 'heelSole', 'midSole', 'toeSole', 'toeTop', 'heelTop', 'backSole'].forEach(function (k) { o[k] = headPoint(k).toArray(); });
+  return o;
+}
+function b64(buf) { var u = new Uint8Array(buf), s = '', CH = 0x8000; for (var i = 0; i < u.length; i += CH) s += String.fromCharCode.apply(null, u.subarray(i, i + CH)); return btoa(s); }
+// the body's surface, once per model: which part of the body each point belongs to (the bone that moves it most) and what it shows
+// (its texture colour: skin, white cloth — shirt, skirt, glove, shoes —, dark — hair, belt —, pink nails), the triangles, and the rest shape
+var SURF_REG = ['head', 'torso', 'armL', 'armR', 'handL', 'handR', 'thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR', 'other'];
+var SURF_MAT = ['skin', 'white', 'dark', 'pink', 'colour'];
+function surfPrep(A) {
+  if (A.surf) return A.surf;
+  var sm = null; A.rig.traverse(function (n) { if (n.isSkinnedMesh && !sm) sm = n; });
+  var g = sm.geometry, nv = g.attributes.position.count, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, uv = g.attributes.uv;
+  var map = sm.material.map, img = map && map.image, px = null, W = 0, H = 0;
+  if (img) { W = img.width; H = img.height; var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0); px = cx.getImageData(0, 0, W, H).data; }
+  var reg = new Uint8Array(nv), mat = new Uint8Array(nv), bone = new Uint8Array(nv), bnames = sm.skeleton.bones.map(function (b) { return boneKey(b.name); });
+  function regionOf(n) {
+    var s = /^Left/.test(n) ? 'L' : /^Right/.test(n) ? 'R' : '', r = n.replace(/^(Left|Right)/, '');
+    if (/^(Head|HeadTop|Neck)/.test(r)) return 'head';
+    if (/^(Hips|Spine)/.test(r)) return 'torso';
+    if (/^(Shoulder|Arm|ForeArm)/.test(r)) return 'arm' + s;
+    if (/^Hand/.test(r)) return 'hand' + s;
+    if (/^UpLeg/.test(r)) return 'thigh' + s;
+    if (/^Leg/.test(r)) return 'shin' + s;
+    if (/^(Foot|Toe)/.test(r)) return 'foot' + s;
+    return 'other';
+  }
+  function colourOf(r, gg, b) {
+    var lum = (r + gg + b) / 3, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+    if (lum < 70) return 2;
+    if (mn > 165 && mx - mn < 40) return 1;
+    if (r > 170 && r - gg > 60 && b > gg) return 3;
+    if (r > gg && gg > b && r - b > 35) return 0;
+    return 4;
+  }
+  for (var i = 0; i < nv; i++) {
+    var best = 0, bw = -1; for (var k = 0; k < 4; k++) { var w = sw.getComponent(i, k); if (w > bw) { bw = w; best = si.getComponent(i, k); } }
+    bone[i] = best; var ri = SURF_REG.indexOf(regionOf(bnames[best])); reg[i] = ri < 0 ? SURF_REG.length - 1 : ri;
+    if (px) { var u = uv.getX(i), vv = uv.getY(i); u -= Math.floor(u); vv -= Math.floor(vv);
+      var x = Math.min(W - 1, Math.floor(u * W)), y = Math.min(H - 1, Math.floor((map.flipY ? 1 - vv : vv) * H)), o = (y * W + x) * 4; mat[i] = colourOf(px[o], px[o + 1], px[o + 2]); }
+    else mat[i] = 4;
+  }
+  var idx = g.index ? new Uint32Array(g.index.array) : (function () { var a = new Uint32Array(nv); for (var j = 0; j < nv; j++) a[j] = j; return a; })();
+  var rest = new Float32Array(nv * 3), v = new THREE.Vector3();
+  for (var j2 = 0; j2 < nv; j2++) { v.fromBufferAttribute(g.attributes.position, j2).applyMatrix4(sm.bindMatrix); rest[j2 * 3] = v.x; rest[j2 * 3 + 1] = v.y; rest[j2 * 3 + 2] = v.z; }
+  A.surf = { sm: sm, info: { nv: nv, unit: 0.0005, regions: SURF_REG, mats: SURF_MAT, bones: bnames, reg: b64(reg.buffer), mat: b64(mat.buffer), bone: b64(bone.buffer),
+    tris: b64(idx.buffer), rest: b64(rest.buffer), model: avKey } };
+  return A.surf;
+}
 if (/[?&]mctest\b/.test(location.search)) window.LAB3D_MC = {
   at: function (ms) { setPlaying(false); state.t = ms; draw(); renderer.render(scene, camera); },
   view: function (p, t) { camera.position.set(p[0], p[1], p[2]); controls.target.set(t[0], t[1], t[2]); controls.update(); renderer.render(scene, camera); },
   data: function () { return mocapNow(); }, flip: function (on) { state.flip = !!on; draw(); },
+  // every frame of the rendered model: bone positions, both hands' middles, the club's grip end and head (for the Rust checkers)
+  // every move: list, select, wait until its model (and data) are in, then dump every frame of the rendered model
+  moves: function () { return MOVES.map(function (m) { return { slug: m.slug, cat: m.cat, lib: m.lib, name: KT.name(m.s), mocap: !!m.mocap, model: m.model || 'instructor' }; }); },
+  // (ready only once the move asked for is the one loaded: before, a move could be dumped while the previous one was still on
+  //  screen — 13 moves were saved under another move's name)
+  select: function (slug) { var i = MOVES.findIndex(function (m) { return m.slug === slug; }); if (i < 0) return false; MC_WANT = slug; setMove(i); setPlaying(false); return true; },
+  ready: function () { return !!(cur && (!MC_WANT || cur.slug === MC_WANT) && clip && avatar && avKey === (cur.model || 'instructor') && (!cur.mocap || mocapNow()) && AVS.partner); },
+  dump: function (fps) {
+    if (!avatar || !cur) return null;
+    fps = fps || 60;
+    var d = mocapNow(), lead = state.flip ? 'Right' : 'Left', trail = state.flip ? 'Left' : 'Right', out = [];
+    var dur = d ? d.frames.length / d.fps : state.total / 1000;
+    var names = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'HeadTop_End'].concat(['Left', 'Right'].reduce(function (a, X) {
+      return a.concat(['Shoulder', 'Arm', 'ForeArm', 'Hand', 'HandMiddle1', 'HandMiddle3', 'HandMiddle4', 'HandIndex1', 'HandPinky1', 'HandThumb3', 'UpLeg', 'Leg', 'Foot', 'ToeBase', 'Toe_End'].map(function (n) { return X + n; })); }, []));
+    // checkpoints: the recording's own, or the lesson clip's steps
+    var checks = d ? d.checks : [], acc = 0;
+    if (!d) clip.frames.forEach(function (f, k) { checks.push({ id: 'step ' + (k + 1) + (f.c ? ' ' + (f.c.en || '') : ''), t: +(acc / 1000).toFixed(3) }); acc += f.d; });
+    var times = []; for (var t0 = 0; t0 <= dur + 1e-9; t0 += 1 / fps) times.push(t0);
+    if (d) times.push(d.impact);                                // (plus the exact moment of impact)
+    times.sort(function (x, y) { return x - y; });
+    var bones = function (A) { var b = {}; names.forEach(function (n) { if (A.B[n]) b[n] = wpos(A.B[n]).toArray(); }); return b; };
+    for (var ti = 0; ti < times.length; ti++) {
+      var t = times[ti]; setPlaying(false); state.t = Math.min(t * 1000, state.total - 0.5); draw();
+      var fr = { t: +t.toFixed(4), b: bones(avatar), lead: palmOf(avatar, lead).toArray(), trail: palmOf(avatar, trail).toArray() };
+      if (club.visible) { fr.grip = club.position.toArray(); fr.head = clubHead.getWorldPosition(new THREE.Vector3()).toArray(); fr.hd = headInfo(); }
+      if (golfBall.visible || club.visible) fr.ballp = golfBall.position.toArray().concat([golfBall.visible ? 1 : 0]);
+      if (d && SH0.Left) fr.sh0 = { Left: SH0.Left, Right: SH0.Right };
+      if (AVS.partner && AVS.partner !== avatar && AVS.partner.rig.visible) fr.p = bones(AVS.partner);
+      out.push(fr);
+    }
+    return { move: cur.slug, lib: cur.lib, cat: cur.cat, flip: state.flip, fps: fps, mocap: !!d, impact: d ? d.impact : null, checks: checks,
+             ball: d && d.ballAt ? d.ballAt.toArray() : null, club: club.visible, frames: out };
+  },
+  // the body's surface (every point of the skinned mesh, as drawn): set up once per model, then one frame at a time (for the Rust surface checkers)
+  surfInfo: function () { return surfPrep(avatar).info; },
+  surfAt: function (ms) {
+    setPlaying(false); state.t = Math.min(ms, state.total - 0.5); draw();
+    var S = surfPrep(avatar), sm = S.sm; avatar.rig.updateMatrixWorld(true); sm.skeleton.update();
+    var n = S.info.nv, q = new Int16Array(n * 3), v = new THREE.Vector3();
+    for (var i = 0; i < n; i++) { sm.getVertexPosition(i, v); v.applyMatrix4(sm.matrixWorld); q[i * 3] = Math.max(-32767, Math.min(32767, Math.round(v.x * 2000))); q[i * 3 + 1] = Math.max(-32767, Math.min(32767, Math.round(v.y * 2000))); q[i * 3 + 2] = Math.max(-32767, Math.min(32767, Math.round(v.z * 2000))); }
+    var lead = state.flip ? 'Right' : 'Left', B = avatar.B, bones = {};
+    Object.keys(B).forEach(function (k) { bones[k] = wpos(B[k]).toArray(); });
+    var fr = { t: +(ms / 1000).toFixed(4), pos: b64(q.buffer), b: bones };
+    if (club.visible) { fr.grip = club.position.toArray(); fr.head = clubHead.getWorldPosition(new THREE.Vector3()).toArray(); fr.hd = headInfo(); }
+    if (golfBall.visible || club.visible) fr.ballp = golfBall.position.toArray().concat([golfBall.visible ? 1 : 0]);
+    return fr;
+  },
+  twist: function () { return TWIST_DBG; }, feet: function () { var o = FEET_DBG; FEET_DBG = {}; return o; },
+  // the arm adjustments worked out while drawing this move (only those that move something), for lab3d-armfix.json
+  armFix: function () { var o = {}, f = (cur && cur.armFix) || {}; Object.keys(f).forEach(function (k) { var e = f[k], keep = {}; ['Left', 'Right'].forEach(function (X) { if (e[X] && (e[X][0] || e[X][1] || e[X][2])) keep[X] = e[X]; }); if (Object.keys(keep).length) o[k] = keep; }); return o; },
+  armCheck: function () { var TS = torsoSamples(avatar); if (!TS) return 'no torso samples'; var T = torsoNow(avatar, TS); return { Left: armDepth(avatar, 'Left', T), Right: armDepth(avatar, 'Right', T), n: TS.pts.length }; },
+  probe: function () { var o = []; if (avatar) avatar.rig.traverse(function (n) { if (n.isMesh) { var g = n.geometry, mt = [].concat(n.material); o.push({ name: n.name, skinned: !!n.isSkinnedMesh, nv: g.attributes.position.count, ni: g.index ? g.index.count : 0, uv: !!g.attributes.uv, mats: mt.map(function (x) { return x.name + '|' + (x.map ? x.map.image && (x.map.image.width + 'x' + x.map.image.height) : 'nomap'); }), groups: g.groups.length }); } }); return o; },
   measure: function () {                                      // grip gap, hands to grip, feet heights, head of the club to the floor
     var A = avatar, B = A.B, lead = state.flip ? 'Right' : 'Left', trail = state.flip ? 'Left' : 'Right';
     var gl = palmOf(A, lead), gt = palmOf(A, trail), h = clubHead.getWorldPosition(new THREE.Vector3());
-    return { gripGap: gl.distanceTo(gt), leadToClub: gl.distanceTo(club.position), headY: h.y, head: [h.x, h.y, h.z],
+    return { gripGap: gl.distanceTo(gt), palms: [gl.toArray(), gt.toArray()], leadToClub: gl.distanceTo(club.position), headY: h.y, head: [h.x, h.y, h.z],
       ankleL: wpos(B.LeftFoot).toArray(), clubFit: (mocapNow() || {}).clubFit, ankleR: wpos(B.RightFoot).toArray(), toeL: wpos(B.LeftToeBase).toArray(), toeR: wpos(B.RightToeBase).toArray(), ball: golfBall.position.toArray() };
   } };
 var CHECK_API = {

@@ -2508,6 +2508,7 @@ function drawBody(time) {
   TIME_NOW = time;
   contBegin(time);
   var q = lessonJoints(time), r = q.r, J = r.J, V = r.V, n = q.n;
+  feetOffFloor(q, time);
   faceQ.setFromAxisAngle(UPV, r.theta);
   if (avatar) {
     var poseInfo = poseOrHang(n, r.theta, q);
@@ -2767,12 +2768,33 @@ function elbowHinge(A, X) {
 //  website only reads them: no searching in a visitor's browser)
 var MCTEST = /[?&]mctest\b/.test(location.search), ARMFIX = null;
 fetch('/lab/3d/lab3d-armfix.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { ARMFIX = j || {}; }).catch(function () { ARMFIX = {}; });
+// (an adjustment worked out frame by frame switched on and off between neighbouring frames: the arm flipped 45–70° in one frame and
+//  spun 3000–4000°/s in 25 moves of the 16 Dec audit. Each adjustment now rises and fades over 0.1 s either side — a tent — and a frame
+//  keeps the strongest tent over it, so it never gets less than it needs)
+var ARM_SMOOTH = {}, ARM_W = 6;
+function armEnvelope(raw) {
+  var out = {}, by = {};
+  Object.keys(raw || {}).forEach(function (k) { var pfx = k[0], i = +k.slice(1); (by[pfx] = by[pfx] || []).push([i, raw[k]]); });
+  Object.keys(by).forEach(function (pfx) {
+    by[pfx].forEach(function (e) {
+      for (var d = -ARM_W; d <= ARM_W; d++) {
+        var w = 1 - Math.abs(d) / (ARM_W + 1), key = pfx + (e[0] + d), o = out[key] = out[key] || {};
+        ['Left', 'Right'].forEach(function (X) {
+          var v = e[1][X]; if (!v) return; var t = o[X] = o[X] || [0, 0, 0];
+          for (var c = 0; c < 3; c++) { var x = (v[c] || 0) * w; if (Math.abs(x) > Math.abs(t[c])) t[c] = x; }
+        });
+      }
+    });
+  });
+  return out;
+}
 function armsClear(A, time) {
   if (!A || !cur || cur.mocap) return;
   var key = (state.flip ? 'f' : 'r') + Math.round(time / 1000 * 60), fix;
-  if (!MCTEST) { var pre = ARMFIX && ARMFIX[cur.slug]; if (!pre || !pre[key]) return; fix = pre[key]; }
+  if (!MCTEST) { var pre = ARMFIX && ARMFIX[cur.slug]; if (!pre) return; if (!ARM_SMOOTH[cur.slug]) ARM_SMOOTH[cur.slug] = armEnvelope(pre); fix = ARM_SMOOTH[cur.slug][key]; if (!fix) return; }
+  else if (cur.armUse) { fix = cur.armUse[key] || {}; }
   var TS = torsoSamples(A); if (!TS) return;
-  cur.armFix = cur.armFix || {}; if (MCTEST) fix = cur.armFix[key]; var found = {}, tsNow = null, B = A.B;
+  cur.armFix = cur.armFix || {}; if (MCTEST && !cur.armUse) fix = cur.armFix[key]; var found = {}, tsNow = null, B = A.B;
   ['Left', 'Right'].forEach(function (X) {
     var U = B[X + 'Arm'], F = B[X + 'ForeArm'], H = B[X + 'Hand'], SB = B[X + 'Shoulder']; if (!U || !F || !H) return;
     var held = A.hold && A.hold[X === 'Right' ? 'N' : 'F'] && A.hold[X === 'Right' ? 'N' : 'F'].w > 0.5;
@@ -2804,6 +2826,42 @@ function armsClear(A, time) {
     apply(best[0], bs[0], bd[0]); found[X] = [best[0], bs[0], bd[0]];
   });
   if (!fix && MCTEST) cur.armFix[key] = found;
+}
+// feet never skate (owner, 15 Dec: "fix them all" — engine mo_contact found planted feet sliding in 99 moves): a foot near the floor
+// that travels lifts off it while it moves — more the faster it goes, clear of the floor (8.5 cm) at a walking pace, back down as it stops (the tai chi step, the
+// lunges, the sprawl were drawn gliding 40–67 cm along the floor) — and a flat foot that turns on the spot lifts its toes and turns
+// on its heel (the horse stance's foot swung its toes 8 cm round flat). Speed and turn are read from the lesson 40 ms either side.
+function feetOffFloor(q, time) {
+  if (!cur || cur.mocap || !(state.total > 0)) return;
+  var n = q.n, dt = 40, tot = state.total, wrap = function (t) { return ((t % tot) + tot) % tot; };
+  var na = lessonJoints(wrap(time - dt)).n, nb = lessonJoints(wrap(time + dt)).n;
+  // (both feet carried the same way at once, slowly, is the whole body drifting, not a step: lifting both would make her hop — left
+  //  alone. Fast, it is a hop or a jump — the sprawl shooting both legs back — and both lift.)
+  var vN = v3(nb.aN.x - na.aN.x, 0, nb.aN.z - na.aN.z), vF = v3(nb.aF.x - na.aF.x, 0, nb.aF.z - na.aF.z), sl = 2 * dt / 1000;
+  // (a fade, not a switch: switched on and off between frames it made the feet — and with them the hips — jump 5–18 cm in one frame
+  //  in 30 moves of the 16 Dec audit)
+  var vmax = Math.max(vN.length(), vF.length()), drift = vmax > 1e-6 ? (1 - smooth(0.2, 0.4, vN.distanceTo(vF) / vmax)) * (1 - smooth(0.10, 0.14, vmax / sl)) * smooth(0.002, 0.006, Math.min(vN.length(), vF.length())) : 0;
+  var toeUp = {}; Object.defineProperty(n, 'toeUp', { value: toeUp, enumerable: false });
+  ['N', 'F'].forEach(function (f) {
+    var a = n['a' + f], t = n['t' + f], kn = n['k' + f]; if (!a || !t || Math.min(a.y, t.y) >= 0.085) return;
+    var A0 = na['a' + f], A1 = nb['a' + f], T0 = na['t' + f], T1 = nb['t' + f];
+    var sp = Math.hypot(A1.x - A0.x, A1.z - A0.z) / (2 * dt / 1000);
+    var y0 = Math.atan2(T0.z - A0.z, T0.x - A0.x), y1 = Math.atan2(T1.z - A1.z, T1.x - A1.x), dy = y1 - y0;
+    while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+    var turn = Math.abs(dy) / (2 * dt / 1000);
+    // (a stance opening turns the planted foot with its knee — the posing turns the toes out as the knee opens — so the knee's
+    //  turn about the hip counts too: the horse and Wing Chun stances swung their toes 8–9 cm round flat)
+    var hp0 = na['hip' + f], hp1 = nb['hip' + f], k0 = na['k' + f], k1 = nb['k' + f];
+    if (hp0 && k0) { var ky0 = Math.atan2(k0.z - hp0.z, k0.x - hp0.x), ky1 = Math.atan2(k1.z - hp1.z, k1.x - hp1.x), dk = ky1 - ky0;
+      while (dk > Math.PI) dk -= 2 * Math.PI; while (dk < -Math.PI) dk += 2 * Math.PI;
+      if (Math.hypot(k0.x - hp0.x, k0.z - hp0.z) > 0.05) turn = Math.max(turn, Math.abs(dk) / (2 * dt / 1000)); }
+    // (to 8.5 cm: below ~8 cm the posing still counts a foot as partly planted and pulls it back to the floor)
+    var lift = Math.max(0, 0.085 - Math.max(0, Math.min(a.y, t.y))) * smooth(0.02, 0.15, sp) * (1 - drift);
+    FEET_DBG[f] = { sp: sp, turn: turn, lift: lift, ay: a.y, ty: t.y };
+    if (lift > 0.002) { a.y += lift; t.y += lift; if (kn) kn.y += lift * 0.5; }
+    // (a planted foot turning on the spot: tried lifting its toes (heel pivot) 15 Dec — the turn turned out to be the posing re-deciding
+    //  the foot's direction each frame (a wobble), and the toes went up 10 cm; left for a fix in the posing itself)
+  });
 }
 // the angle from a to b round the axis (radians, + by the right-hand rule)
 function signedAngle(a, b, ax) { return Math.atan2(new THREE.Vector3().crossVectors(a, b).dot(ax), a.dot(b)); }
@@ -3138,7 +3196,7 @@ function drawMocapHeadAt(d, t) {                             // clubhead positio
   var keep = d.ballAt; d.ballAt = v3(0, 0, 0); drawMocap(t);
   MOCAP_HEAD.copy(headPoint('face')); MOCAP_FACE.copy(headFaceN()); MOCAP_LOW = headLowest(); d.ballAt = keep;
 }
-var MOCAP_FACE = new THREE.Vector3(), LAST_BACK = new THREE.Vector3(), MOCAP_LOW = 0, SH0 = {}, TWIST_DBG = {};
+var MOCAP_FACE = new THREE.Vector3(), LAST_BACK = new THREE.Vector3(), MOCAP_LOW = 0, SH0 = {}, TWIST_DBG = {}, MC_WANT = null, FEET_DBG = {};
 // the club's direction from the lesson (ca: its angle; leaning forward to the ball as it points down; turned with the body)
 function clubDir(r) {
   var a = (r.pose.ca || 0) * Math.PI / 180, GS = GOLFREF && GOLFREF.side, fwd = GS ? Math.max(0, (GS.hN.y < 0 ? 0 : 1)) : 1;
@@ -3858,8 +3916,10 @@ if (/[?&]mctest\b/.test(location.search)) window.LAB3D_MC = {
   // every frame of the rendered model: bone positions, both hands' middles, the club's grip end and head (for the Rust checkers)
   // every move: list, select, wait until its model (and data) are in, then dump every frame of the rendered model
   moves: function () { return MOVES.map(function (m) { return { slug: m.slug, cat: m.cat, lib: m.lib, name: KT.name(m.s), mocap: !!m.mocap, model: m.model || 'instructor' }; }); },
-  select: function (slug) { var i = MOVES.findIndex(function (m) { return m.slug === slug; }); if (i < 0) return false; setMove(i); setPlaying(false); return true; },
-  ready: function () { return !!(cur && avatar && avKey === (cur.model || 'instructor') && (!cur.mocap || mocapNow()) && AVS.partner); },
+  // (ready only once the move asked for is the one loaded: before, a move could be dumped while the previous one was still on
+  //  screen — 13 moves were saved under another move's name)
+  select: function (slug) { var i = MOVES.findIndex(function (m) { return m.slug === slug; }); if (i < 0) return false; MC_WANT = slug; setMove(i); setPlaying(false); return true; },
+  ready: function () { return !!(cur && (!MC_WANT || cur.slug === MC_WANT) && clip && avatar && avKey === (cur.model || 'instructor') && (!cur.mocap || mocapNow()) && AVS.partner); },
   dump: function (fps) {
     if (!avatar || !cur) return null;
     fps = fps || 60;
@@ -3900,8 +3960,9 @@ if (/[?&]mctest\b/.test(location.search)) window.LAB3D_MC = {
     if (golfBall.visible || club.visible) fr.ballp = golfBall.position.toArray().concat([golfBall.visible ? 1 : 0]);
     return fr;
   },
-  twist: function () { return TWIST_DBG; },
+  twist: function () { return TWIST_DBG; }, feet: function () { var o = FEET_DBG; FEET_DBG = {}; return o; },
   // the arm adjustments worked out while drawing this move (only those that move something), for lab3d-armfix.json
+  armSmooth: function () { if (!cur || !cur.armFix) return false; var any = Object.keys(cur.armFix).some(function (k) { var e = cur.armFix[k]; return ['Left', 'Right'].some(function (X) { return e[X] && (e[X][0] || e[X][1] || e[X][2]); }); }); cur.armUse = any ? armEnvelope(cur.armFix) : null; return any; },
   armFix: function () { var o = {}, f = (cur && cur.armFix) || {}; Object.keys(f).forEach(function (k) { var e = f[k], keep = {}; ['Left', 'Right'].forEach(function (X) { if (e[X] && (e[X][0] || e[X][1] || e[X][2])) keep[X] = e[X]; }); if (Object.keys(keep).length) o[k] = keep; }); return o; },
   armCheck: function () { var TS = torsoSamples(avatar); if (!TS) return 'no torso samples'; var T = torsoNow(avatar, TS); return { Left: armDepth(avatar, 'Left', T), Right: armDepth(avatar, 'Right', T), n: TS.pts.length }; },
   probe: function () { var o = []; if (avatar) avatar.rig.traverse(function (n) { if (n.isMesh) { var g = n.geometry, mt = [].concat(n.material); o.push({ name: n.name, skinned: !!n.isSkinnedMesh, nv: g.attributes.position.count, ni: g.index ? g.index.count : 0, uv: !!g.attributes.uv, mats: mt.map(function (x) { return x.name + '|' + (x.map ? x.map.image && (x.map.image.width + 'x' + x.map.image.height) : 'nomap'); }), groups: g.groups.length }); } }); return o; },
