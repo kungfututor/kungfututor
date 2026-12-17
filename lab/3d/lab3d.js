@@ -2788,7 +2788,10 @@ function armEnvelope(raw) {
   });
   return out;
 }
-var NOARMS = /[?&]noarms\b/.test(location.search), NOFEET = /[?&]nofeet\b/.test(location.search);   // (test page only: switch a fix off to see what it does)
+var NOARMS = /[?&]noarms\b/.test(location.search), FEET_FORCE = /[?&]nofeet\b/.test(location.search) ? false : null, FEET_OFF = {};
+// (moves where lifting the feet made the drawing worse — hips or feet jumping — are listed in lab3d-nofeet.json by the motion line's
+//  test of every move with and without the lift; FEET_FORCE true/false overrides the list on the test page)
+fetch('/lab/3d/lab3d-nofeet.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { FEET_OFF = j || {}; }).catch(function () {});   // (test page only: switch a fix off to see what it does)
 function armsClear(A, time) {
   if (!A || !cur || cur.mocap || NOARMS) return;
   var key = (state.flip ? 'f' : 'r') + Math.round(time / 1000 * 60), fix;
@@ -2837,7 +2840,7 @@ function armsClear(A, time) {
 // lunges, the sprawl were drawn gliding 40–67 cm along the floor) — and a flat foot that turns on the spot lifts its toes and turns
 // on its heel (the horse stance's foot swung its toes 8 cm round flat). Speed and turn are read from the lesson 40 ms either side.
 function feetOffFloor(q, time) {
-  if (!cur || cur.mocap || !(state.total > 0) || NOFEET) return;
+  if (!cur || cur.mocap || !(state.total > 0) || FEET_FORCE === false || (FEET_FORCE === null && FEET_OFF[cur.slug])) return;
   var n = q.n, dt = 40, tot = state.total, wrap = function (t) { return ((t % tot) + tot) % tot; };
   var na = lessonJoints(wrap(time - dt)).n, nb = lessonJoints(wrap(time + dt)).n;
   var WIDE = [[80, 0.75], [120, 0.5]].map(function (o) { return [lessonJoints(wrap(time - o[0])).n, lessonJoints(wrap(time + o[0])).n, o[1], o[0]]; });
@@ -3925,6 +3928,7 @@ if (/[?&]mctest\b/.test(location.search)) window.LAB3D_MC = {
   at: function (ms) { setPlaying(false); state.t = ms; draw(); renderer.render(scene, camera); },
   view: function (p, t) { camera.position.set(p[0], p[1], p[2]); controls.target.set(t[0], t[1], t[2]); controls.update(); renderer.render(scene, camera); },
   data: function () { return mocapNow(); }, flip: function (on) { state.flip = !!on; draw(); },
+  feetLift: function (on) { FEET_FORCE = on === null || on === undefined ? null : !!on; },   // true / false force the lift on / off, null = follow lab3d-nofeet.json
   // every frame of the rendered model: bone positions, both hands' middles, the club's grip end and head (for the Rust checkers)
   // every move: list, select, wait until its model (and data) are in, then dump every frame of the rendered model
   moves: function () { return MOVES.map(function (m) { return { slug: m.slug, cat: m.cat, lib: m.lib, name: KT.name(m.s), mocap: !!m.mocap, model: m.model || 'instructor' }; }); },
