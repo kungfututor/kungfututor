@@ -87,7 +87,10 @@
     function leg(base, u, l, tg, ft, kb) {
       if (tg) { var r = ik(base, T(tg), LT, DIM.shin, kb || 1); u = r[0]; l = r[1]; }
       var k = P(base, LT, u), a = P(k, DIM.shin, l);
-      return { k: k, a: a, t: P(a, DIM.foot, typeof ft === 'number' ? ft : l + 90) };
+      // the ankle only bends so far: toes down about 60 deg, toes up about 40 deg from the shin's right angle (clip.ankleClamp = false turns this off)
+      var fa = typeof ft === 'number' ? ft : l + 90;
+      if (!o || o.ankleClamp !== false) { var dl = fa - (l + 90); dl -= 360 * Math.round(dl / 360); fa = l + 90 + (dl < -60 ? -60 : dl > 40 ? 40 : dl); }
+      return { k: k, a: a, t: P(a, DIM.foot, fa) };
     }
     var aN = arm(shN, p.su, p.sl, p.hN, p.laN, p.luN), aF = arm(shF, p.fu, p.fl, p.hF, p.laF, p.luF);
     var lN = leg(hipN, p.tu, p.tl, p.fN, p.ftN, p.kbN), lF = leg(hipF, p.bu, p.bl, p.fF, p.ftF, p.kbF);
@@ -263,24 +266,64 @@
   function ball(c, r, pal) {
     return S.circle(c, r, pal.ball, pal.line, 1.2) + S.circle({ x: c.x - r * 0.32, y: c.y - r * 0.34 }, r * 0.28, '#fff', 'none', 0, ' opacity="0.95"');
   }
+  /* The hand: a palm, a thumb and four fingers of three bones each (knuckle, middle, tip), curled by a named shape.
+   * Pose key hsN / hsF picks the shape (names below; default 'relaxed'); wN / wF bends the wrist. Curl always runs the way
+   * a human finger folds (towards the palm side = the front of the figure), also when the figure is turned round. */
+  var HAND = {
+    open:    { fan: 9, c: [0, 0, 0],      th: [40, 0] },
+    relaxed: { fan: 5, c: [16, 26, 16],   th: [26, 12] },
+    fist:    { fan: 0, c: [88, 100, 62],  th: [72, 38], mass: 1 },
+    grip:    { fan: 0, c: [64, 74, 50],   th: [58, 28], mass: 1 },
+    blade:   { fan: 0, c: [0, 0, 0],      th: [8, 0] },
+    point:   { fan: 0, c: [88, 100, 62],  th: [72, 38], mass: 1, idx: [0, 0, 0] },
+    claw:    { fan: 12, c: [40, 42, 32],  th: [32, 22] }
+  };
+  var FING = [{ l: 0.95, o: -1.5 }, { l: 1, o: -0.5 }, { l: 0.95, o: 0.5 }, { l: 0.78, o: 1.5 }];
+  function handParts(wr, d, shape, sc, ks, pal, balls) {
+    var H = HAND[shape] || HAND.relaxed, L = sc * 1.65, SEG = [3.4 * L, 2.5 * L, 2 * L], fwd = 8 * L, pe = { x: wr.x + d.x * fwd, y: wr.y + d.y * fwd };
+    // the palm side: whichever side of the hand points lower (an arm held out has its palm down), the front when the hand hangs or points up
+    var np = rotv(d, 90 * ks), nm = rotv(d, -90 * ks); if (nm.y > np.y + 0.15) ks = -ks;
+    var fines = [], jts = [];
+    function chain(base, ang0, curls, len, k) {
+      var pts = [base], a = ang0, cur = base;
+      for (var i = 0; i < 3; i++) {
+        a += curls[i] * ks; var v = rotv(d, a);
+        cur = { x: cur.x + v.x * SEG[i] * len, y: cur.y + v.y * SEG[i] * len }; pts.push(cur);
+      }
+      fines.push(pts); if (k !== 'thumb') jts.push(pts.slice(0, 3)); else jts.push(pts.slice(0, 2));
+    }
+    var n = rotv(d, 90 * ks), spread = H.fan > 0 ? 1.5 * L : 0.4 * L;
+    FING.forEach(function (F, i) {
+      var base = { x: pe.x + n.x * F.o * spread, y: pe.y + n.y * F.o * spread };
+      chain(base, F.o * H.fan * ks, (i === 1 && H.idx) ? H.idx : H.c, F.l, 'f');
+    });
+    var tb = { x: wr.x + d.x * 2.6 * L + n.x * 1.4 * L, y: wr.y + d.y * 2.6 * L + n.y * 1.4 * L };
+    var tp = [tb], ta = H.th[0], tv = rotv(d, ta * ks), tm = { x: tb.x + tv.x * 3 * L, y: tb.y + tv.y * 3 * L }; tp.push(tm);
+    var tv2 = rotv(d, (ta + H.th[1]) * ks); tp.push({ x: tm.x + tv2.x * 2.4 * L, y: tm.y + tv2.y * 2.4 * L }); fines.push(tp); jts.push(tp.slice(0, 2));
+    var pw = 6.6 * sc, fw = 2.3 * sc, o = '', fl = '', b = '';
+    o += S.line(wr, pe, pal.line, pw + 2.2); if (H.mass) o += S.circle({ x: pe.x + d.x * 0.6 * L, y: pe.y + d.y * 0.6 * L }, 4.4 * sc + 1.1, pal.line);
+    fines.forEach(function (pts) { o += S.poly(pts, pal.line, fw + 1.8); });
+    fl += S.line(wr, pe, pal.fill, pw); if (H.mass) fl += S.circle({ x: pe.x + d.x * 0.6 * L, y: pe.y + d.y * 0.6 * L }, 4.4 * sc, pal.fill);
+    fines.forEach(function (pts) { fl += S.poly(pts, pal.fill, fw); });
+    if (balls) jts.forEach(function (arr) { arr.forEach(function (c, i) { b += S.circle(c, (i === 0 ? 1.15 : 0.95) * sc, pal.ball, pal.line, 0.7); }); });
+    return { line: o, fill: fl, balls: b };
+  }
   // one limb side: the tubes first (outline, then fill), then its balls
   function side(J, pose, sd, pal, sc, balls) {
     var e = J['e' + sd], h = J['h' + sd], k = J['k' + sd], an = J['a' + sd], t = J['t' + sd], sh = J['sh' + sd], hp = J['hip' + sd];
-    var tw = 3.7 * sc, ol = tw + 2.2, R = 6.4 * sc;
+    var tw = 3.7 * sc, ol = tw + 2.2, R = 6.4 * sc, ks = (typeof pose.face === 'number' && pose.face < 0) ? -1 : 1;
     var wr = { x: e.x + (h.x - e.x) * 0.8, y: e.y + (h.y - e.y) * 0.8 };
-    var d = unit(e, h), bend = pose['w' + sd] || 0; if (bend) d = unit({ x: 0, y: 0 }, rotv(d, bend));
-    var bs = { x: wr.x + d.x * 3 * sc, y: wr.y + d.y * 3 * sc }, pr = 6.6 * sc;
-    var p1 = rotv(d, 24), p2 = rotv(d, -24);
-    var f1 = { x: bs.x + p1.x * pr, y: bs.y + p1.y * pr }, f2 = { x: bs.x + p2.x * pr, y: bs.y + p2.y * pr };
-    var fw = tw * 1.7;
+    var d = unit(e, h), bend = (pose['w' + sd] || 0) * ks; if (bend) d = unit({ x: 0, y: 0 }, rotv(d, bend));
+    var hand = handParts(wr, d, pose['hs' + sd], sc, ks, pal, balls);
+    var fw = tw * 1.7, uf = unit(an, t), heel = { x: an.x - uf.x * 2.6 * sc, y: an.y - uf.y * 2.6 * sc }, toe = { x: t.x + uf.x * 1.8 * sc, y: t.y + uf.y * 1.8 * sc };
     var out = '', fill = '';
-    out += S.poly([hp, k, an], pal.line, ol) + S.line(an, t, pal.line, fw + 2.4);
-    out += S.poly([sh, e, wr, bs], pal.line, ol) + S.line(bs, f1, pal.line, tw * 0.8 + 2.4) + S.line(bs, f2, pal.line, tw * 0.8 + 2.4);
-    fill += S.poly([hp, k, an], pal.fill, tw) + S.line(an, t, pal.fill, fw);
-    fill += S.poly([sh, e, wr, bs], pal.fill, tw) + S.line(bs, f1, pal.fill, tw * 0.8) + S.line(bs, f2, pal.fill, tw * 0.8);
-    var b = '';
-    if (balls) [[sh, R], [e, R * 0.92], [wr, R * 0.7], [hp, R], [k, R * 0.92], [an, R * 0.8]].forEach(function (q) { b += ball(q[0], q[1], pal); });
-    return { tubes: out + fill, balls: b };
+    out += S.poly([hp, k, an], pal.line, ol) + S.line(heel, toe, pal.line, fw + 2.4);
+    out += S.poly([sh, e, wr], pal.line, ol) + hand.line;
+    fill += S.poly([hp, k, an], pal.fill, tw) + S.line(heel, toe, pal.fill, fw);
+    fill += S.poly([sh, e, wr], pal.fill, tw) + hand.fill;
+    var bl = '';
+    if (balls) [[sh, R], [e, R * 0.92], [wr, R * 0.7], [hp, R], [k, R * 0.92], [an, R * 0.8]].forEach(function (q) { bl += ball(q[0], q[1], pal); });
+    return { tubes: out + fill, balls: bl + hand.balls };
   }
   function mannequin(J, pose, sc, palN, palF, balls, headSvgOff) {
     var tw = 3.7 * sc, R = 6.4 * sc, g = '';
@@ -348,7 +391,7 @@
     });
     this.total = this.frames.reduce(function (a, b) { return a + b.d; }, 0);
     this.clip = clip;
-    this.opt = { groundY: clip.groundY || 214, scale: clip.scale || 0.8, cx: clip.cx || base.x };
+    this.opt = { groundY: clip.groundY || 214, scale: clip.scale || 0.8, cx: clip.cx || base.x, ankleClamp: clip.ankleClamp };
     this.advance = clip.advance || 0;
     this.elapsed = this.reduced ? (clip.still || 0) * this.total : 0;
     this.drawAt(this.elapsed);

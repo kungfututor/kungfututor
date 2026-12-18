@@ -9,7 +9,7 @@
   function cap(zh, en) { return { zh: zh, en: en }; }
 
   /* ---------- pose parts (side view, facing +x) ---------- */
-  var FIST_N = { su: -48, sl: 62 }, FIST_F = { fu: -50, fl: 60 };          // fists chambered at the sides of the waist: elbows drawn back, fists beside the body
+  var FIST_N = { su: -48, sl: 62, hsN: 'fist' }, FIST_F = { fu: -50, fl: 60, hsF: 'fist' };          // fists chambered at the sides of the waist: elbows drawn back, fists beside the body
   // hands on the hips, elbows out to the sides (seen from the side both parts of the arm look shorter: luN / laN)
   var HIPS = { su: -4, sl: 4, luN: 0.75, laN: 0.78, fu: -6, fl: 2, luF: 0.75, laF: 0.78 };
   var BOW = { t: 0, h: 0, fN: { x: 42, y: 58 }, fF: { x: -66, y: 58 }, ftN: 90, ftF: 90 };
@@ -19,8 +19,8 @@
   function handStrike(kind) {
     var ready = m(BOW, FIST_N, FIST_F, { t: 0 });
     var out = kind === 'palm'
-      ? m(BOW, FIST_N, { fu: 88, fl: 84, t: 6 })
-      : m(BOW, FIST_N, { fu: 90, fl: 90, t: 6 });
+      ? m(BOW, FIST_N, { fu: 88, fl: 84, t: 6, wF: 70, hsF: 'open' })   // wrist set back (坐腕): hand bent back about 70 deg, fingers up
+      : m(BOW, FIST_N, { fu: 90, fl: 90, t: 6, hsF: 'fist' });
     var c = kind === 'palm'
       ? [cap('弓步站穩，雙拳抱於腰間', 'Bow stance set, fists at the waist'),
          cap('拳變掌，由腰間向前推出，力達掌根', 'Open the hand and drive it forward from the waist — power to the heel of the palm'),
@@ -40,8 +40,8 @@
     var stand = m(STAND_KICK, FIST_N, FIST_F);
     var F;
     if (kind === 'snap') {
-      var ch = m(stand, { tu: 45 + 35 * h, tl: -10, ftN: 80 });
-      var ex = m(stand, { tu: 50 + 25 * h, tl: 50 + 40 * h, ftN: 50 + 40 * h });
+      var ch = m(stand, { tu: 45 + 35 * h, tl: -10, ftN: 65 });                    // foot relaxed, a little pointed, in the knee lift
+      var ex = m(stand, { tu: 50 + 25 * h, tl: 55 + 25 * h, ftN: 90 + 25 * h });    // knee straight but never past straight (shin = thigh + 5); toes fully pointed (shin + 35)
       F = [
         { d: 500, p: stand, c: cap('並步站立，雙拳抱腰', 'Stand with feet together, fists at the waist') },
         { d: 180, p: ch, c: cap('提膝，大腿抬平', 'Lift the knee until the thigh is level') },
@@ -51,7 +51,7 @@
       ];
     } else if (kind === 'heel') {
       var ch2 = m(stand, { t: -4, tu: 70 + 35 * h, tl: -25, ftN: 90 });          // knee high, toes pulled back towards the shin
-      var ex2 = m(stand, { t: -8, tu: 60 + 28 * h, tl: 60 + 28 * h, ftN: 150 + 28 * h });
+      var ex2 = m(stand, { t: -8, tu: 60 + 28 * h, tl: 60 + 28 * h, ftN: 170 + 28 * h });   // toes pulled back past the right angle (+20) so the heel leads
       F = [
         { d: 500, p: stand, c: cap('並步站立，雙拳抱腰', 'Stand with feet together, fists at the waist') },
         { d: 200, p: ch2, c: cap('屈膝高提，腳尖勾起', 'Lift the knee high and pull the toes back') },
@@ -61,7 +61,7 @@
       ];
     } else if (kind === 'side') {
       var ch3 = m(stand, { t: -14, h: 10, tu: 70 + 30 * h, tl: -40, ftN: 50 });
-      var ex3 = m(stand, { t: -38, h: 28, tu: 60 + 32 * h, tl: 60 + 32 * h, ftN: 150 + 32 * h });
+      var ex3 = m(stand, { t: -38, h: 28, tu: 60 + 32 * h, tl: 60 + 32 * h, ftN: 165 + 32 * h });   // foot a little past the right angle (+15): the heel leads
       F = [
         { d: 500, p: stand, c: cap('側身站立，目視前方', 'Stand side-on, eyes on the target') },
         { d: 220, p: ch3, c: cap('屈膝提起，腳掌向內扣', 'Chamber: lift the knee, foot turned in') },
@@ -71,7 +71,7 @@
       ];
     } else {  // front stretch kick — straight-leg swing
       stand = m(STAND_KICK, HIPS);
-      var up = m(stand, { h: -4, tu: 95 + 52 * h, tl: 95 + 52 * h, ftN: 185 + 52 * h });
+      var up = m(stand, { h: -4, tu: 95 + 52 * h, tl: 95 + 52 * h, ftN: 210 + 52 * h });   // toes pulled back as far as the ankle goes (+25 → engine limit 40)
       F = [
         { d: 520, p: stand, c: cap('並步站立，雙手叉腰或側平舉', 'Feet together, hands on hips or arms out to the sides') },
         { d: 280, p: m(stand, { tu: 30, tl: 30, ftN: 120 }), e: 'in' },
@@ -93,7 +93,6 @@
         var extended = s.hand ? Math.abs(J.hF.y - J.sh.y) < 8 && J.hF.x - J.sh.x > 50 : J.aN.y < J.hip.y + 20 && J.aN.x - J.hip.x > 35;
         if (s.hand) {
           fr += S.line({ x: J.sh.x + 10, y: J.sh.y }, { x: 410, y: J.sh.y }, '#C9C7C0', 1.5, ' stroke-dasharray="4 5"');
-          if (s.kind === 'palm' && extended) fr += S.line(J.hF, { x: J.hF.x + 1, y: J.hF.y - 13 }, C.ink, 5.5);
         }
         if (s.kind === 'stretch' && J.tN.y < J.head.y + 30) fr += S.circle(J.head, 16, 'none', C.red, 1.5, ' stroke-dasharray="3 3"');
         fr += S.circle(p, extended ? 7 : 4.5, extended ? C.red : '#E3B4AF', '#fff', 1.5);

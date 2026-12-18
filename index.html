@@ -369,17 +369,18 @@
 (function () {
   'use strict';
   // hero: bow-stance alternating straight punch (gong bu chong quan)
-  var STANCE = { x: 190, t: 6, h: -4, tu: 38, tl: -2, bu: -30, bl: -30 };
+  // bow stance: front thigh near level with the knee over the ankle, back leg straight, torso upright, both feet flat
+  var STANCE = { x: 190, t: 0, h: 0, tu: 70, tl: 8, bu: -48, bl: -48, ftN: 90, ftF: 78 };
   var CHAMBER_N = { su: -28, sl: 78 }, CHAMBER_F = { fu: -28, fl: 78 };
   function m() { var o = {}; for (var i = 0; i < arguments.length; i++) for (var k in arguments[i]) o[k] = arguments[i][k]; return o; }
   var punch = {
-    scale: 0.85, base: STANCE, ticks: false, labelAt: [340, 60],
+    scale: 1.0, base: STANCE, ticks: false, labelAt: [340, 60],
     frames: [
       { d: 380, p: m(CHAMBER_N, CHAMBER_F) },
-      { d: 160, p: m({ su: 88, sl: 90, t: 10 }, CHAMBER_F), e: 'out' },
-      { d: 300, p: m({ su: 88, sl: 90, t: 10 }, CHAMBER_F) },
-      { d: 160, p: m(CHAMBER_N, { fu: 88, fl: 90, t: 10 }), e: 'out' },
-      { d: 300, p: m(CHAMBER_N, { fu: 88, fl: 90, t: 10 }) }
+      { d: 160, p: m({ su: 88, sl: 90, t: 3 }, CHAMBER_F), e: 'out' },
+      { d: 300, p: m({ su: 88, sl: 90, t: 3 }, CHAMBER_F) },
+      { d: 160, p: m(CHAMBER_N, { fu: 88, fl: 90, t: 3 }), e: 'out' },
+      { d: 300, p: m(CHAMBER_N, { fu: 88, fl: 90, t: 3 }) }
     ],
     props: function (J, c) {
       var S = c.S;

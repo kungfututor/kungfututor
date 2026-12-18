@@ -14,8 +14,9 @@
    * Every frame carries the same keys so nothing "sticks" between frames:
    * legs always use foot targets; the extra keys (o*, g, hit, say, dist) drive the props painter. */
   var X0 = 135;
-  var STAND = { x: X0, t: 0, h: 0, fN: { x: 6, y: 87 }, fF: { x: -6, y: 87 }, ftN: 90, ftF: 90, su: 8, sl: 14, fu: -8, fl: -2 };
-  var FENCE = { x: X0, t: 4, h: 0, fN: { x: 24, y: 84 }, fF: { x: -30, y: 84 }, ftN: 90, ftF: 75, su: 48, sl: 128, fu: 30, fl: 145 };
+  var STAND = { x: X0, t: 0, h: 0, fN: { x: 6, y: 87 }, fF: { x: -6, y: 87 }, ftN: 90, ftF: 90, su: 8, sl: 14, fu: -8, fl: -2, hsN: 'relaxed', hsF: 'relaxed', wN: 0, wF: 0 };
+  var FENCE = { x: X0, t: 4, h: 0, fN: { x: 24, y: 84 }, fF: { x: -30, y: 84 }, ftN: 90, ftF: 75, su: 48, sl: 128, fu: 30, fl: 145, hsN: 'open', hsF: 'open', wN: 0, wF: 0 };
+  var FW = { wN: 30, wF: 30 };   // the fence: open palms face forward, so the hands are bent back about 30 deg (caption: "palms forward")
   // the other person (grey) — numeric keys only, so they interpolate cleanly
   var OPP = { ox: 270, ot: 0, oh: 0, oa1: 10, oa2: 15, ob1: -8, ob2: -2, ol: 4, g: 0, hit: 0, say: 0, dist: 0 };
   function P() { return m.apply(null, [OPP].concat([].slice.call(arguments))); }
@@ -25,31 +26,31 @@
     fence: { hitJ: null, trail: null, frames: [
       { d: 900, p: P(STAND, { ox: 305, ol: 14 }), c: cap('對方走近，語氣或動作讓你不安', 'Someone approaches and their words or body language feel wrong') },
       { d: 450, p: P(STAND, { ox: 268, ol: 4 }) },
-      { d: 420, p: P(FENCE, { x: X0 - 8, ox: 268 }), e: 'out', c: cap('後腳退半步斜站，雙手張開舉到胸前', 'Step one foot back, turn slightly side-on, raise open hands to chest height') },
-      { d: 1100, p: P(FENCE, { x: X0 - 8, ox: 268, say: 1 }), c: cap('手掌向前、聲音堅定：「退後！」', 'Palms forward, firm loud voice: "Stay back!"') },
-      { d: 500, p: P(FENCE, { x: X0 - 8, ox: 268, say: 1 }) }
+      { d: 420, p: P(FENCE, FW, { x: X0 - 8, ox: 268 }), e: 'out', c: cap('後腳退半步斜站，雙手張開舉到胸前', 'Step one foot back, turn slightly side-on, raise open hands to chest height') },
+      { d: 1100, p: P(FENCE, FW, { x: X0 - 8, ox: 268, say: 1 }), c: cap('手掌向前、聲音堅定：「退後！」', 'Palms forward, firm loud voice: "Stay back!"') },
+      { d: 500, p: P(FENCE, FW, { x: X0 - 8, ox: 268, say: 1 }) }
     ] },
 
     distance: { hitJ: null, trail: null, frames: [
-      { d: 700, p: P(FENCE, { ox: 262, dist: 1 }), c: cap('戒備姿勢，留意對方雙手', 'In the fence, watch their hands') },
-      { d: 420, p: P(FENCE, { ox: 238, ol: 14, dist: 1 }), c: cap('對方上前一步……', 'They step in…') },
-      { d: 460, p: P(FENCE, { x: X0 - 24, ox: 238, dist: 1 }), e: 'out', c: cap('你就後退一步，保持一臂以上的距離', '…you step back, keeping more than an arm\'s length between you') },
-      { d: 900, p: P(FENCE, { x: X0 - 24, ox: 238, dist: 1, say: 1 }), c: cap('同時找出口、大聲求助，準備離開', 'Look for the exit, shout for help, get ready to leave') },
-      { d: 400, p: P(FENCE, { x: X0 - 24, ox: 238, dist: 1, say: 1 }) }
+      { d: 700, p: P(FENCE, FW, { ox: 262, dist: 1 }), c: cap('戒備姿勢，留意對方雙手', 'In the fence, watch their hands') },
+      { d: 420, p: P(FENCE, FW, { ox: 238, ol: 14, dist: 1 }), c: cap('對方上前一步……', 'They step in…') },
+      { d: 460, p: P(FENCE, FW, { x: X0 - 24, ox: 238, dist: 1 }), e: 'out', c: cap('你就後退一步，保持一臂以上的距離', '…you step back, keeping more than an arm\'s length between you') },
+      { d: 900, p: P(FENCE, FW, { x: X0 - 24, ox: 238, dist: 1, say: 1 }), c: cap('同時找出口、大聲求助，準備離開', 'Look for the exit, shout for help, get ready to leave') },
+      { d: 400, p: P(FENCE, FW, { x: X0 - 24, ox: 238, dist: 1, say: 1 }) }
     ] },
 
     palm: { hitJ: 'hF', trail: 'hF', frames: [
-      { d: 700, p: P(FENCE, { ox: 228, oa1: 55, oa2: 70 }), c: cap('對方逼近、伸手——你在戒備姿勢中', 'They close in and reach for you — you are in the fence') },
-      { d: 170, p: P(FENCE, { ox: 228, oa1: 62, oa2: 78 }), e: 'in' },
-      { d: 380, p: P(FENCE, { t: 12, fu: 92, fl: 112, ftF: 60, ox: 228, oa1: 62, oa2: 78, ot: -14, oh: -22, hit: 1 }), e: 'out', c: cap('後手掌根由下往上推向下巴，後腳蹬地、轉腰', 'Drive the heel of the rear palm up into the chin, pushing off the back foot and turning the hips') },
-      { d: 380, p: P(FENCE, { ox: 236, ot: -8, oh: -10 }), c: cap('立刻收回戒備', 'Snap straight back to the fence') },
-      { d: 800, p: P(FENCE, { x: X0 - 30, ox: 236, ot: -4 }), c: cap('拉開距離，離開現場、求助', 'Open the distance, leave, get help') }
+      { d: 700, p: P(FENCE, FW, { ox: 228, oa1: 55, oa2: 70 }), c: cap('對方逼近、伸手——你在戒備姿勢中', 'They close in and reach for you — you are in the fence') },
+      { d: 170, p: P(FENCE, FW, { ox: 228, oa1: 62, oa2: 78 }), e: 'in' },
+      { d: 380, p: P(FENCE, FW, { t: 12, fu: 92, fl: 112, hsF: 'open', wF: 60, ftF: 60, ox: 228, oa1: 62, oa2: 78, ot: -14, oh: -22, hit: 1 }), e: 'out', c: cap('後手掌根由下往上推向下巴，後腳蹬地、轉腰', 'Drive the heel of the rear palm up into the chin, pushing off the back foot and turning the hips') },
+      { d: 380, p: P(FENCE, FW, { ox: 236, ot: -8, oh: -10 }), c: cap('立刻收回戒備', 'Snap straight back to the fence') },
+      { d: 800, p: P(FENCE, FW, { x: X0 - 30, ox: 236, ot: -4 }), c: cap('拉開距離，離開現場、求助', 'Open the distance, leave, get help') }
     ] },
 
     hammer: { hitJ: 'hN', trail: 'hN', frames: [
       { d: 650, p: P(FENCE, { ox: 236, oa1: 70, oa2: 82 }), c: cap('對方伸手抓過來', 'They reach out to grab you') },
-      { d: 300, p: P(FENCE, { su: 110, sl: 243, t: 0, ox: 236, oa1: 72, oa2: 84 }), c: cap('前手握拳，舉到肩上', 'Make a fist with the lead hand and raise it above the shoulder') },   // fist by the ear, elbow forward — a short wind-up
-      { d: 300, p: P(FENCE, { su: 72, sl: 62, t: 10, ox: 236, oa1: 50, oa2: 40, ot: 6, hit: 1 }), e: 'out', c: cap('用拳底（小指那側）往下砸向伸來的手臂或臉', 'Bring the bottom of the fist (little-finger side) down onto the reaching arm or face') },
+      { d: 300, p: P(FENCE, { su: 110, sl: 243, hsN: 'fist', t: 0, ox: 236, oa1: 72, oa2: 84 }), c: cap('前手握拳，舉到肩上', 'Make a fist with the lead hand and raise it above the shoulder') },   // fist by the ear, elbow forward — a short wind-up
+      { d: 300, p: P(FENCE, { su: 72, sl: 62, hsN: 'fist', t: 10, ox: 236, oa1: 50, oa2: 40, ot: 6, hit: 1 }), e: 'out', c: cap('用拳底（小指那側）往下砸向伸來的手臂或臉', 'Bring the bottom of the fist (little-finger side) down onto the reaching arm or face') },
       { d: 380, p: P(FENCE, { ox: 240, oa1: 20, oa2: 25 }), c: cap('收回戒備', 'Back to the fence') },
       { d: 800, p: P(FENCE, { x: X0 - 30, ox: 240 }), c: cap('後退、離開', 'Step back and leave') }
     ] },
@@ -57,18 +58,18 @@
     elbow: { hitJ: 'eN', trail: 'eN', grab: 'sh', frames: [
       { d: 750, p: P(FENCE, { su: 20, sl: 120, ox: 192, oa1: 70, oa2: 85, g: 1 }), c: cap('對方太近，抓住你的衣領', 'They are too close and grab your collar') },
       { d: 260, p: P(FENCE, { su: 5, sl: 160, t: 0, ox: 192, oa1: 70, oa2: 85, g: 1 }), c: cap('手肘向後收，準備轉腰', 'Draw the elbow back and load the hips') },   // elbow back by the ribs, hand staying up by the chest
-      { d: 260, p: P(FENCE, { su: 96, sl: -70, t: 18, ftF: 60, ox: 192, oa1: 70, oa2: 85, g: 1, ot: -7, oh: -18, hit: 1 }), e: 'out', c: cap('轉腰，手肘水平向前打向下巴', 'Turn the hips and swing the elbow forward, level, into the jaw') },
+      { d: 260, p: P(FENCE, { su: 96, sl: 240, hsN: 'fist', t: 18, ftF: 60, ox: 192, oa1: 70, oa2: 85, g: 1, ot: -7, oh: -18, hit: 1 }), e: 'out', c: cap('轉腰，手肘水平向前打向下巴', 'Turn the hips and swing the elbow forward, level, into the jaw') },
       { d: 380, p: P(FENCE, { su: 88, sl: 92, fu: 82, fl: 95, t: 10, ox: 238, ot: -6, g: 0 }), c: cap('雙掌推開對方', 'Shove them away with both palms') },
       { d: 800, p: P(FENCE, { x: X0 - 30, ox: 240 }), c: cap('後退、離開', 'Step back and leave') }
     ] },
 
     kick: { hitJ: 'aF', trail: 'aF', frames: [
-      { d: 700, p: P(FENCE, { ox: 245, oa1: 40, oa2: 55 }), c: cap('戒備姿勢，對方一步步逼近', 'In the fence; they keep closing in') },
-      { d: 260, p: P(FENCE, { fF: { x: 24, y: 42 }, ftF: 120, t: -4, ox: 245, oa1: 40, oa2: 55 }), c: cap('後腿提膝', 'Lift the back knee') },
-      { d: 220, p: P(FENCE, { fF: { x: 68, y: 66 }, ftF: 165, t: -10, ox: 245, oa1: 30, oa2: 40, ot: 8, hit: 1 }), e: 'out', c: cap('腳跟踹向對方膝蓋或小腿脛骨', 'Thrust the heel into their knee or shin') },
-      { d: 260, p: P(FENCE, { fF: { x: 24, y: 42 }, ftF: 120, t: -4, ox: 250, ot: 4 }), c: cap('收腿，保持平衡', 'Pull the leg back, stay balanced') },
-      { d: 380, p: P(FENCE, { ox: 250 }) },                                          // the foot comes down in the stance first…
-      { d: 800, p: P(FENCE, { x: X0 - 30, ox: 250 }), c: cap('落地後退、離開', 'Plant the foot, step back, leave') }   // …then both feet step back
+      { d: 700, p: P(FENCE, FW, { ox: 245, oa1: 40, oa2: 55 }), c: cap('戒備姿勢，對方一步步逼近', 'In the fence; they keep closing in') },
+      { d: 260, p: P(FENCE, FW, { fF: { x: 24, y: 42 }, ftF: 120, t: -4, ox: 245, oa1: 40, oa2: 55 }), c: cap('後腿提膝', 'Lift the back knee') },
+      { d: 220, p: P(FENCE, FW, { fF: { x: 68, y: 66 }, ftF: 165, t: -10, ox: 245, oa1: 30, oa2: 40, ot: 8, hit: 1 }), e: 'out', c: cap('腳跟踹向對方膝蓋或小腿脛骨', 'Thrust the heel into their knee or shin') },
+      { d: 260, p: P(FENCE, FW, { fF: { x: 24, y: 42 }, ftF: 120, t: -4, ox: 250, ot: 4 }), c: cap('收腿，保持平衡', 'Pull the leg back, stay balanced') },
+      { d: 380, p: P(FENCE, FW, { ox: 250 }) },                                          // the foot comes down in the stance first…
+      { d: 800, p: P(FENCE, FW, { x: X0 - 30, ox: 250 }), c: cap('落地後退、離開', 'Plant the foot, step back, leave') }   // …then both feet step back
     ] },
 
     wrist: { hitJ: null, trail: 'hN', grab: 'hN', frames: [
