@@ -1,3 +1,46 @@
+/* Skiing and snowboard (Olympic) — 7 lessons: alpine ready stance, the carved turn, cross-country classic (diagonal stride), cross-country skating
+ * (one-skate / V2), ski jumping (in-run, take-off, flight, landing), snowboard stance, snowboard heelside / toeside turns.
+ * Side view of the owner's mannequin. Skis, poles and boots are drawn by the props painter at real size (0.0095 m per unit, an adult is about 180
+ * units): alpine ski about 190 cm, classic ski about 190 cm, skating ski about 180 cm, jumping ski about 238 cm, snowboard about 155 cm.
+ * The snow slope is a line; the figure's boots sit on the bindings of the skis in every frame; the pole tips stay where they were planted in the snow
+ * while the body moves past them. Nothing here is a photo.
+ *
+ * Geometry helpers (shared snow kit): slope frame K0(angle, x) with W(K, along, height) = slope to picture; footAt() puts the ball of the foot on the
+ * ski and works out the ankle; pose() builds the absolute pose (hip x,y, hand and ankle targets) from slope co-ordinates; poles: free angle `pa`, or
+ * planted at a snow co-ordinate `ts` with the hand at `hx` from the hip (the hand height follows from the pole length).
+ * Extra pose keys (all have defaults in `base`): bkN/bkF ball of the foot, saN/saF ski angle, kfN/kfF ski length factor (1 normal, signed), tpN/tpF pole
+ * tips, poN/poF pole drawn, cmx/cmy camera shift (ski jump), prg/ld turn map keys, hw/sw/lT front-view keys of the sideways rider (snowboard stance).
+ *
+ * Sources opened for the rules and the technique (own wording, no text copied):
+ *  - FIS, "Specifications for Competition Equipment: Cross-Country, Ski Jumping, Nordic Combined", edition 2026/2027 (assets.fis-ski.com): racing ski
+ *    at least body height minus 10 cm; poles at most 83% of body height in classic and 100% in free technique (height with boots on), no telescopic
+ *    poles; jumping skis at most 145% of body length (140% youth), 95-105 mm wide under the foot, front binding at most 57% of the ski length from
+ *    the tip.
+ *  - FIS, International Competition Rules Cross-Country (October 2023), art. 310.2: classic = diagonal stride, double poling, herringbone, turning; in
+ *    the diagonal stride arms and legs alternate diagonally with only one or no pole in the snow at any time; skating is not allowed in classic; free
+ *    technique = all techniques.
+ *  - FIS, International Competition Rules Book III Ski Jumping (edition October 2026), art. 430-433: result = distance points + style points; K point =
+ *    60 points; five judges, highest and lowest dropped, three added (maximum 60); flight (stable, symmetrical, legs stretched), landing (telemark,
+ *    feet about a foot-length apart, skis parallel, knees bent, arms forward / up), out-run. The hill gradients in this PDF could not be read, so the
+ *    in-run angle (33 degrees), the take-off table and the landing hill are drawn as a sketch (ASSUMPTION), as are the ski angles in flight.
+ *  - FIS, "Specifications for Alpine Competition Equipment" 2026/2027: GS ski at least 188 cm (women) / 193 cm (men) and radius at least 30 m at
+ *    Olympic / World Championship / World Cup level. The alpine pole is not specified there: drawn at about 70% of body height (ASSUMPTION).
+ *  - FIS, "Specifications for Competition Equipment Snowboard, Freestyle, Freeski and Ski Cross" 2026/2027: board at least 14 cm wide (gliding length
+ *    up to 135 cm) or 16 cm (longer), bindings fixed diagonally on the long axis, boots not overlapping.
+ *  - Alpine Canada LTAD, "Race to Win: technique and tactics" (ltad.alpinecanada.org): ankles flexed, shin pressure, knees to the tips, hips over the
+ *    feet, skis hip-to-shoulder apart, hips square to the skis, quiet upper body, outside-ski pressure all through the turn, weight transfer in the
+ *    change of turn, pole-plant timing.
+ *  - Cross Country Canada / Coaching Association of Canada, Long-Term Athlete Development "Step 8: Technique Development - Classic" (diagonal stride:
+ *    push phases, shoulder-hip-toe line, pole slightly short of vertical on the push-leg side) and "Step 4: Technique development - skating"
+ *    (one-skate: a double pole with every push, poles in when the legs are closest, shallow crunch, elbows lowest at the plant, narrow V).
+ *  - USA Nordic, "Ski Jumping 101" (in-run, take-off, flight, landing; V-style; telemark).
+ *  - Burton, "Learn to Snowboard" and "Snowboard Stance Angles" (comfortable foot first, knees bent, look over the front shoulder, arms slightly out;
+ *    heelside / toeside turns; the +8 / -8 duck stance as an example).
+ * ASSUMPTIONS (not in a source I opened): wrist angles are neutral (wN = wF = 0) everywhere; hands: grip on poles, open on the jump and snowboard;
+ * the foot is flat on the ski (foot angle = 90 - ski angle) except where the heel is raised for the classic kick (the heel-up angle of 52 degrees at the end of the
+ * kick is my own estimate); the board / ski angles in the jump; the tilt of the board in the snowboard turn
+ * (drawn larger than a gentle turn); the board length (155 cm) and the stance width on the board.
+ */
 (function (w) {
   'use strict';
   /* ===================== shared snow-sport kit (same code in the three winter pages) ===================== */
@@ -21,10 +64,11 @@
 
   /* ---- a foot on a ski (or board): sk = { x: ball of the foot along the slope, z: lift above the snow, p: pitch (tip down +), fr: heel raised (deg) }.
    * The toe of the boot sits on the binding and the ankle follows; eq.st = height of binding + sole above the ski. ---- */
-  function footAt(K, sk, eq) {
-    var a = sk.Bw ? sk.a : K.th + (sk.p || 0), u = V(cs(a), sn(a)), n = V(sn(a), -cs(a)), B = sk.Bw || W(K, sk.x, sk.z || 0), st = eq.st + 3.2;
-    var toe = V(B.x + n.x * st + u.x * 2, B.y + n.y * st + u.y * 2), fa = 90 - a - (sk.fr || 0);
-    return { B: B, a: a, ank: V(toe.x - 10 * sn(fa), toe.y - 10 * cs(fa)), ft: fa };
+  function footAt(K, sk, eq, sg) {
+    var a = sk.Bw ? sk.a : K.th + (sk.p || 0), fsv = sk.fs == null ? 1 : sk.fs, n = V(sn(a), -cs(a)), B = sk.Bw || W(K, sk.x, sk.z || 0), st = eq.st + 3.2, fr = sk.fr || 0;
+    sg = sg || 1; var dsg = Math.abs(fsv) < 0.03 ? (fsv < 0 ? -0.03 : 0.03) : fsv;
+    var dir = V(dsg * sg * cs(a + fr), sn(a + fr)), toe = V(B.x + n.x * st + 2 * cs(a) * dsg * sg, B.y + n.y * st + 2 * sn(a));
+    return { B: B, a: a, ank: V(toe.x - 10 * dir.x, toe.y - 10 * dir.y), ft: Math.atan2(dir.x, dir.y) / D2R };
   }
 
   /* ---- a whole pose. o: hip [x, height] (slope coords) or hipW (world point); t torso lean; h head; fN / fF ski specs (above);
@@ -33,7 +77,7 @@
    *      Everything is written into figure space (ground line at y = 214). ---- */
   function pose(K, o, eq) {
     var hip = o.hipW || W(K, o.hip[0], o.hip[1]), tw = o.t || 0, shp = V(hip.x + 58 * sn(tw), hip.y - 58 * cs(tw));
-    var fN = footAt(K, o.fN, eq), fF = footAt(K, o.fF, eq);
+    var sg = (o.face != null && o.face < 0) ? -1 : 1, fN = footAt(K, o.fN, eq, sg), fF = footAt(K, o.fF, eq, sg);
     function hand(sp) { if (sp.sh) return V(shp.x + sp.sh[0], shp.y - sp.sh[1]); if (sp.r) return V(hip.x + sp.r[0], hip.y - sp.r[1]); if (sp.s) return W(K, sp.s[0], sp.s[1]); return sp.w; }
     function pole(Ha, pc) {
       if (!pc) return { H: Ha, tip: Ha, on: 0 };
@@ -49,18 +93,26 @@
       bkN: fN.B, bkF: fF.B, saN: fN.a, saF: fF.a, kfN: o.fN.fs == null ? 1 : o.fN.fs, kfF: o.fF.fs == null ? 1 : o.fF.fs,
       tpN: PN.tip, tpF: PF.tip, poN: PN.on, poF: PF.on, s: o.s || 0
     };
+    if (o.face != null && o.face !== 1) {            // turned round (kick turn): the engine mirrors the body about the hip; mirror the gear the same way
+      p.face = o.face;
+      ['bkN', 'bkF', 'tpN', 'tpF'].forEach(function (kk) { p[kk] = V(hip.x + (p[kk].x - hip.x) * o.face, p[kk].y); });
+    }
     if (o.ex) for (var k in o.ex) p[k] = o.ex[k];
     return p;
   }
-  var BASE0 = { hw: 0, sw: 0, lT: 1, bkN: V(0, 0), bkF: V(0, 0), tpN: V(0, 0), tpF: V(0, 0), saN: 0, saF: 0, kfN: 1, kfF: 1, poN: 0, poF: 0, hsN: 'grip', hsF: 'grip', wN: 0, wF: 0, kbN: 1, kbF: 1 };
+  var BASE0 = { face: 1, hw: 0, sw: 0, lT: 1, bkN: V(0, 0), bkF: V(0, 0), tpN: V(0, 0), tpF: V(0, 0), saN: 0, saF: 0, kfN: 1, kfF: 1, poN: 0, poF: 0, hsN: 'grip', hsF: 'grip', wN: 0, wF: 0, kbN: 1, kbF: 1 };
 
   /* ---- drawing helpers (props() works in the scaled picture: pt() maps figure space to it) ---- */
   function ptf(c) { var sc = c.scale, gy = c.gy; return function (q) { return V(CX + (q.x - CX) * sc, gy + (q.y - gy) * sc); }; }
   function snowSvg(K, c, s, opt) {
-    opt = opt || {}; var pt = ptf(c), out = '', off = (((s || 0) % 26) + 26) % 26, xb;
+    opt = opt || {}; var pt = ptf(c), out = '', off = (((s || 0) % 26) + 26) % 26, xb, xa;
     var x0 = opt.x0 == null ? -900 : opt.x0, x1 = opt.x1 == null ? 900 : opt.x1;
+    function ok(x) { return pt(W(K, x, 0)).y <= 224; }          // keep the snow line above the caption strip
+    for (xa = x0; xa < x1 && !ok(xa); xa += 10) { }
+    for (; x1 > xa && !ok(x1); x1 -= 10) { }
+    x0 = xa;
     out += S.line(pt(W(K, x0, 0)), pt(W(K, x1, 0)), INK, 2.5, ' stroke-linecap="butt"');
-    if (!opt.noTicks) for (xb = x0 - off; xb < x1; xb += 26) out += S.line(pt(W(K, xb, -5)), pt(W(K, xb - 6, -12)), '#B9BCC4', 1.5);
+    if (!opt.noTicks) for (xb = x0 - off; xb < x1; xb += 26) if (ok(xb) && pt(W(K, xb - 6, -12)).y <= 232) out += S.line(pt(W(K, xb, -5)), pt(W(K, xb - 6, -12)), '#B9BCC4', 1.5);
     return out;
   }
   function skiSvg(B, a, eq, col, pt, fs, o) {
@@ -243,8 +295,8 @@
   }
   function skateArm(ph, ADV, dy) {        // both hands together; two plants per cycle
     var P = 2 * ph, c = 0.92, d = 0.55, n = Math.floor(P - c), plantP = c + n, uu = fr1(P - c), pl = uu < d ? 1 : 0, k = (uu - d) / (1 - d);
-    var hxP = mix(62, -22, uu / d), hxF = mix(-22, 62, ss(k)), hh = mix(92, 146, ss(k)) + dy, pa = mix(-52, -24, ss(k)) - 20 * Math.sin(Math.PI * Math.max(0, k));
-    return { spec: pl ? { sh: [40, -8] } : { w: V(205 + hxF, G - hh) }, pole: { pa: pa, pl: pl, ts: ADV / 2 * plantP + 6, hx: hxP } };
+    var hxP = mix(62, 18, uu / d), hxF = mix(18, 62, ss(k)), hh = mix(92, 146, ss(k)) + dy, pa = mix(-52, -24, ss(k)) - 20 * Math.sin(Math.PI * Math.max(0, k));
+    return { spec: pl ? { sh: [40, -8] } : { sh: [mix(30, 42, ss(k)), mix(-16, 10, ss(k))] }, pole: { pa: pa, pl: pl, ts: ADV / 2 * plantP + 6, hx: hxP } };
   }
   function skateStride() {
     var K = K0(0, 205), eq = XCS, N = 32, ADV = 500;
@@ -310,7 +362,7 @@
       var ar = 20 * ss((x - 10) / 120) * (1 - 0.65 * ss((x - 200) / 260)) * (1 - ss((x - (XL - 60)) / 60)), a = P.al - ar;   // nose-up angle of the skis against the path: assumption
       function seq(inr, take, fly, land, out) { var v = mix(inr, take, tk); v = mix(v, fly, fl); v = mix(v, land, ld); return out === undefined ? v : mix(v, out, ou); }
       var hipU = seq(-22, 4, 74, -2, 0), hipN = seq(55, 82, 23, 68, 82);
-      var tw = seq(90 + a, 90 + a - 38, 90 + a - 10, 22, 6), B = V(190, 150), hip = skiFrame(B, a, hipU, hipN);
+      var tw = seq(90 + a - 14, 90 + a - 38, 90 + a - 10, 22, 6), B = V(190, 150), hip = skiFrame(B, a, hipU, hipN);
       var back = V(hip.x - 2 * cs(tw - 90), hip.y - 2 * sn(tw - 90)), shp = V(hip.x + 58 * sn(tw), hip.y - 58 * cs(tw));
       var hy = mix(-18, 12, ou), handN = V(mix(back.x, shp.x + 36, ld), mix(back.y, shp.y - hy, ld)), handF = V(mix(back.x, shp.x + 30, ld), mix(back.y + 2, shp.y - hy - 6, ld));
       var spec = { hipW: hip, t: tw, h: seq(-14, -20, -26, -10, 0), fN: { Bw: skiFrame(B, a, 14 * ld, 0), a: a, fr: 0 }, fF: { Bw: skiFrame(B, a, -14 * ld, 0), a: a, fr: 26 * ld * (1 - ou) },
@@ -323,9 +375,9 @@
     fr[fr.length - 1].d = 10;
     function world(J, c) {
       var p = c.pose, pt = ptf(c), s = '', x, pts = [], q;
-      for (x = -900; x <= 1100; x += 25) pts.push(pt(V(x + p.cmx, HILL.at(x) + p.cmy)));
+      for (x = -900; x <= 1100; x += 25) { q = pt(V(x + p.cmx, HILL.at(x) + p.cmy)); if (q.y <= 224) pts.push(q); }
       s += S.poly(pts, INK, 2.5);
-      for (x = -900; x <= 1100; x += 25) { q = pt(V(x + p.cmx, HILL.at(x) + p.cmy)); s += S.line(q, V(q.x - 5, q.y + 9), '#B9BCC4', 1.5); }
+      for (x = -900; x <= 1100; x += 25) { q = pt(V(x + p.cmx, HILL.at(x) + p.cmy)); if (q.y <= 222) s += S.line(q, V(q.x - 5, q.y + 9), '#B9BCC4', 1.5); }
       return s;
     }
     return { K: K, eq: eq, frames: fr, scale: 0.85, world: world, hud: function (p) { return vJumpHud(p); }, base: { cmx: 0, cmy: 0, gp: 0 }, gear: { poles: false } };
@@ -349,21 +401,21 @@
   function boardStance() {
     var K = K0(6, 205), eq = BRD, F = [];
     function key(d, o, c) { var p = sbRider(K, o); p.bkN = W(K, 0, 0); p.bkF = p.bkN; p.kfN = 1; p.kfF = 1; F.push({ d: d, p: p, e: 'io', c: c }); }
-    key(900, { hv: 87, t: 2, hn: [18, 8], hf: [-18, 8] }, cap('站在雪板上，身體側對前進方向、雙腳與肩同寬左右；舒服的那隻腳在前', 'Stand on the board sideways to the direction of travel, feet about shoulder width apart, your comfortable foot in front'));
-    key(800, { hv: 78, t: 4, hn: [24, -4], hf: [-24, -4] }, cap('膝蓋輕輕彎曲', 'Bend the knees gently'));
+    key(900, { hv: 87, t: 2, hn: [16, -38], hf: [-16, -38] }, cap('站在雪板上，身體側對前進方向、雙腳與肩同寬左右；舒服的那隻腳在前', 'Stand on the board sideways to the direction of travel, feet about shoulder width apart, your comfortable foot in front'));
+    key(800, { hv: 78, t: 4, hn: [24, -28], hf: [-24, -28] }, cap('膝蓋輕輕彎曲', 'Bend the knees gently'));
     key(800, { hv: 74, t: 6, hn: [30, -12], hf: [-30, -12] }, cap('雙手稍微張開、放鬆，不要垂在身側', 'Hold the arms slightly out and relaxed, not hanging stiffly'));
     key(900, { hv: 74, t: 6, h: -4, hn: [30, -12], hf: [-30, -12] }, cap('頭轉向前肩的方向，看著前進的方向', 'Look forward over your front shoulder, where you are going'));
-    key(800, { hv: 87, t: 2, hn: [18, 8], hf: [-18, 8] }, null);
+    key(800, { hv: 87, t: 2, hn: [16, -38], hf: [-16, -38] }, null);
     F.forEach(function (fr, k) { fr.p.s = k * 12; });
     return { K: K, eq: eq, frames: F, advance: 12 * F.length, gear: { skiOpt: { twin: true }, colN: C.red, colF: C.red, poles: false }, hud: function (p) { return stanceHud(p); } };
   }
   /* overhead plan of the board with the two feet, binding angles measured from "square to the board" (Burton's duck stance example: +8 / -8; shown as an example) */
   function stanceHud() {
-    var ox = 330, oy = 6, s = S.rect(ox - 4, oy - 2, 96, 96, 'rgba(255,255,255,0.88)', '#B9BCC4', 1), cxp = ox + 44, cyp = oy + 48;
+    var ox = 316, oy = 6, s = S.rect(ox - 4, oy - 2, 96, 96, 'rgba(255,255,255,0.88)', '#B9BCC4', 1), cxp = ox + 44, cyp = oy + 48;
     s += S.line(V(cxp - 8, oy + 8), V(cxp - 8, oy + 86), C.red, 9);
     function boot(dx, dy, ang) { var a = ang * D2R, ux = Math.cos(a), uy = Math.sin(a); return S.line(V(cxp - 8 + dx - 13 * ux, dy - 13 * uy + cyp), V(cxp - 8 + dx + 13 * ux, dy + 13 * uy + cyp), INK, 5); }
     s += boot(0, -20, 8) + boot(0, 20, -8);
-    s += S.line(V(cxp + 18, oy + 80), V(cxp + 18, oy + 14), GR, 1.5) + S.text(cxp + 18, oy + 92, pick('前進方向 ↑', 'DIRECTION OF TRAVEL ↑'), { size: 7, anchor: 'middle', weight: 600 });
+    s += S.line(V(cxp + 18, oy + 80), V(cxp + 18, oy + 14), GR, 1.5) + S.text(cxp + 18, oy + 92, pick('前進 ↑', 'TRAVEL ↑'), { size: 7, anchor: 'middle', weight: 600 });
     return s;
   }
   /* ---- 7. snowboard turn: seen head-on. The board is the short bar under the feet; the rider is in profile, chest to the right ---- */
@@ -377,8 +429,8 @@
       var zlift = 13 * sn(Math.abs(beta)) + 0.2;
       var hv = mix(84, 66, ab), t = side * 15, hx = side * 9;
       var spec = { hipW: V(205 + hx, G - hv - zlift), t: t, h: -t * 0.5, fN: { x: 4, z: zlift, p: beta }, fF: { x: 2, z: zlift, p: beta }, kbN: 1, kbF: 1,
-        hN: { sh: [mix(14, 22, ab), 4] }, hF: { sh: [mix(-4, 6, ab), 6] }, pN: null, pF: null, wN: 0, wF: 0, hsN: 'open', hsF: 'open',
-        ex: { prg: k, ld: side } };
+        hN: { sh: [mix(16, 24, ab), -12] }, hF: { sh: [mix(2, 8, ab), -14] }, pN: null, pF: null, wN: 0, wF: 0, hsN: 'open', hsF: 'open',
+        ex: { prg: k, ld: side, tb: beta } };
       return spec;
     }
     var caps = { 0: cap('從側面看（面向前進方向）：板子平放，雙膝微彎', 'Seen head-on: the board flat, knees slightly bent'),
@@ -389,19 +441,91 @@
       32: cap('前刃彎道中段：重心留在前刃上', 'Mid toeside turn: the weight stays on the toe edge'),
       38: cap('回到平放，準備下一個彎', 'Back to flat, ready for the next turn') };
     var F = frames(K, eq, N, 130, f, caps, 0);
-    return { K: K, eq: eq, frames: F, scale: 1.0, gear: { skiOpt: { noCurl: true, noBind: true, wd: 4.4 }, colN: C.red, colF: C.red, poles: false }, hud: function (p) { return turnMap(p, pick('路線（俯視）', 'TRACK FROM ABOVE')); } };
+    return { K: K, eq: eq, frames: F, scale: 1.0, gear: { skiOpt: { noCurl: true, noBind: true, wd: 4.4 }, colN: C.red, colF: C.red, poles: false }, hud: function (p) { return turnMap(p, pick('路線（俯視）', 'TRACK FROM ABOVE')) + tiltHud(p); }, base: { tb: 0 } };
+  }
+
+  /* the board seen from the end, three times bigger, with the edge that bites */
+  function tiltHud(p) {
+    var ox = 10, oy = 100, cx = ox + 46, cy = oy + 34, a = (p.tb || 0) * D2R, ux = Math.cos(a), uy = Math.sin(a), hw = 31;
+    var s = S.rect(ox - 2, oy - 2, 96, 74, 'rgba(255,255,255,0.88)', '#B9BCC4', 1);
+    s += S.line(V(ox + 4, cy + 34), V(ox + 88, cy + 34), INK, 1.5);
+    s += S.line(V(cx - hw * ux, cy + 4 - hw * uy), V(cx + hw * ux, cy + 4 + hw * uy), C.red, 6);
+    s += S.text(ox + 6, oy + 12, pick('後刃', 'HEEL'), { size: 7.5, weight: 700 }) + S.text(ox + 88, oy + 12, pick('前刃', 'TOE'), { size: 7.5, anchor: 'end', weight: 700 });
+    s += S.text(cx, oy + 68, pick('板子（放大）', 'BOARD, ENLARGED'), { size: 7, anchor: 'middle', weight: 600 });
+    return s;
   }
   function makeClip(s) {
     var spec = SPECS[s.id](); var K = spec.K, eq = spec.eq;
-    var base = m(BASE0, { x: 200, y: 120, ck: 0, prg: 0, ld: 0, ou: 0 }, spec.base || {});
+    var base = m(BASE0, { x: 200, y: 120, ck: 0, prg: 0, ld: 0, ou: 0, tb: 0, cmx: 0, cmy: 0, gp: 0 }, spec.base || {});
     return { scale: spec.scale || 0.92, cx: CX, base: base, ground: false, advance: spec.advance || 0, labelAt: [100, 22], still: 0.2, frames: spec.frames,
       props: function (J, c) {
         var back = (spec.world ? spec.world(J, c) : snowSvg(K, c, c.pose.s, spec.snow)) + gearSvg(J, c, eq, spec.gear) + (spec.back ? spec.back(J, c) : ''), hud = spec.hud ? spec.hud(c.pose, c) : '';
         return { back: back, front: spec.front ? spec.front(J, c) : '', hud: hud };
       } };
   }
-  function stubList(ids) { return ids.map(function (id, i) { var t = { zh: 'TODO ' + id, en: 'TODO ' + id }; return { id: id, n: i + 1, zh: 'TODO ' + id, py: id, en: 'TODO ' + id, type: t, muscles: t, equip: t, dose: t, tags: { zh: ['a', 'b'], en: ['a', 'b'] }, note: t, how: t, mistakes: t, practice: t, use: t, bars: [['a', 'A', 50], ['b', 'B', 50], ['c', 'C', 50], ['d', 'D', 50]] }; }); }
+  /* one lesson entry: ti = [zh, en] pairs (type, muscles, equip, dose, note, how, mistakes, practice, use), tags = [[zh1, en1], [zh2, en2]], bars = [[zh, en, value] x4] */
+  function E(id, n, zh, en, ty, mu, eq, dose, tags, note, how, mis, pra, use, bars) {
+    function o(a) { return { zh: a[0], en: a[1] }; }
+    return { id: id, n: n, zh: zh, py: en, en: en, type: o(ty), muscles: o(mu), equip: o(eq), dose: o(dose), tags: { zh: [tags[0][0], tags[1][0]], en: [tags[0][1], tags[1][1]] }, note: o(note),
+      how: o(how), mistakes: o(mis), practice: o(pra), use: o(use), bars: bars };
+  }
+  var LIST = [
+    E('stance', 1, '高山預備姿勢', 'Alpine Ready Stance', ['基礎', 'Basics'], ['股四頭肌、臀、核心、小腿', 'Quads, glutes, core, calves'], ['高山雪板、雪靴、雪杖、頭盔', 'Alpine skis, boots, poles, helmet'], ['在緩坡上滑 10 秒鐘維持姿勢，重複幾次', 'Hold the stance for 10 s on an easy slope, a few times'],
+      [['脛骨壓靴舌', 'Shins on the boots'], ['髖在腳上方', 'Hips over the feet']], ['踝彎曲 · 髖在腳上 · 雙手在前', 'ANKLES FLEXED · HIPS OVER FEET · HANDS FORWARD'],
+      ['雙板平行站好，間距大約是髖到肩的寬度。踝關節向前彎，讓小腿前面壓在雪靴的前緣（「脛骨壓力」），膝蓋朝著雪板頭的方向推。髖部放在腳的正上方，不要坐在腳跟上，兩側髖保持和雪板垂直（左右高度一致）。上半身保持安靜，雙手放在身體前面，抬頭看前方。', 'Stand with the skis parallel, about hip-to-shoulder width apart. Flex the ankles so the front of your shins presses on the front of the boots ("shin pressure") and drive the knees towards the ski tips. Keep the hips right over the feet — not sitting back on the heels — and level, square to the skis. Keep the upper body quiet, hands in front, head up looking ahead.'],
+      ['坐在腳跟上（重心太後）；腿站得直直的、沒有彎曲；手垂在身後；一直低頭看雪板；雙板分得太開或太窄。', 'Sitting back on the heels; legs straight and stiff; hands dropped behind you; staring down at the skis; skis too wide or too close together.'],
+      ['在平地先站著前後搖晃，找到小腿壓在靴舌的感覺；再在很緩的坡上直滑，維持姿勢數到 10。請朋友從側面看你的髖是不是在腳上方。', 'On flat ground rock gently until you feel your shins on the boot fronts; then glide straight down a very gentle slope holding the stance and counting to 10. Ask a friend to check from the side that your hips are over your feet.'],
+      ['這個姿勢是所有轉彎的基礎：身體在腳的上方，才能用腳去控制雪板，並隨時調整重心。', 'This position is the base of every turn: with the body over the feet you can steer the skis and adjust your balance at any moment.'],
+      [['平衡', 'Balance', 90], ['控制', 'Control', 85], ['力量', 'Power', 70], ['穩定', 'Stability', 88]]),
+
+    E('turn', 2, '高山弧形轉彎', 'The Carved Turn', ['技術', 'Technique'], ['股四頭肌、臀、核心、小腿', 'Quads, glutes, core, calves'], ['高山雪板、雪靴、雪杖、頭盔', 'Alpine skis, boots, poles, helmet'], ['在緩坡上做 5–10 個彎，每個彎都檢查外側板', '5 to 10 turns on an easy slope, checking the outside ski each time'],
+      [['外側板施壓', 'Pressure on the outside ski'], ['上半身安靜', 'Quiet upper body']], ['外側板施壓 · 換邊往前移', 'OUTSIDE SKI · FORWARD IN THE CHANGE · QUIET BODY'],
+      ['弧形轉彎（carve）是讓雪板用邊刃沿著弧線滑，而不是橫著刮出去。進彎時彎曲外側腳踝、把雪板翻起邊刃，並把壓力放在外側板上，一路維持到彎尾。彎與彎之間（換邊）身體放鬆伸高，髖部向前移動，把重心從一隻板換到另一隻板，再進入下一個彎。上半身與下半身分開：下半身做動作，上半身保持安靜。雪杖輕點雪面可以幫助你抓節奏。側面看不到雪板的側傾，請看右上角的小圖：它顯示轉彎的路線。', 'In a carved turn the skis run along their edges in an arc instead of skidding sideways. Going into the turn, flex the outside ankle, tip the skis onto their edges and put the pressure on the outside ski, keeping it there to the end of the turn. In the change between turns rise, move the hips forward and pass the weight from one ski to the other before the next turn. Keep the upper body quiet while the lower body does the work, and a light pole touch helps the rhythm. The tilt of the skis cannot be seen from the side, so the small map at the top right shows the track of the turn.'],
+      ['在彎裡坐到腳跟上；把壓力放在內側板；上半身跟著雪板甩動；換邊時往後縮；雪杖大動作揮舞。', 'Sitting back in the turn; putting the weight on the inside ski; letting the upper body swing with the skis; pulling back in the change of turn; waving the poles around.'],
+      ['在緩坡上先做長一點的彎，只專心一件事：每個彎裡「外側板有沒有壓力」。再加上雪杖輕點，最後把彎縮短。', 'On an easy slope make long turns and think about one thing only: is there pressure on the outside ski in every turn? Then add the light pole touch and finally make the turns shorter.'],
+      ['外側板施壓加上換邊時的重心前移，是所有高山滑雪（含競賽）的核心動作。', 'Pressure on the outside ski with the weight moving forward through the change of turn is the core of all alpine skiing, racing included.'],
+      [['控制', 'Control', 88], ['平衡', 'Balance', 85], ['節奏', 'Rhythm', 80], ['力量', 'Power', 75]]),
+
+    E('classic', 3, '傳統式對角步', 'Classic Diagonal Stride', ['技術', 'Technique'], ['腿、臀、核心、背、手臂', 'Legs, glutes, core, back, arms'], ['越野雪板（傳統式）、雪杖、越野靴', 'Classic skis, poles, cross-country boots'], ['平坦雪道上滑 2–5 分鐘，專心於節奏', '2 to 5 min on a flat trail thinking about rhythm'],
+      [['一次一隻腳蹬', 'One foot kicks at a time'], ['手腳對角', 'Arms and legs opposite']], ['單腳滑行 · 對角蹬 · 手腳對角', 'ONE-SKI GLIDE · DIAGONAL KICK · ARM AND LEG OPPOSITE'],
+      ['對角步是傳統式越野滑雪最基本的步法：手臂與腿對角交替，任何時候雪面上最多只有一支雪杖（FIS 規則第 310.2 條）。一隻腳在雪道上滑行，重心放在腳掌中間，另一隻腳向後蹬：蹬腿從髖、膝、踝依序伸直，蹬到最後，肩、髖和蹬地腳的腳尖連成一條直線。同一側的雪杖點在滑行腳旁邊（略短於垂直），手推過髖旁後離雪，手臂放鬆向前擺；蹬完的腳離開雪面、往前擺過滑行腳，落下後變成新的滑行腳。傳統式的雪杖長度最多是身高的 83%。', 'The diagonal stride is the basic step of classic cross-country skiing: the arms and legs alternate diagonally and only one pole, or none, is in the snow at any time (FIS rule 310.2). One ski glides with your weight over the middle of the foot while the other foot kicks back: the leg extends hip, knee, ankle in turn and at the end of the push the shoulder, hip and toe of the kicking foot are in one straight line. The pole on the kicking side is planted level with the gliding foot (a little short of upright), pushed back past the hip and lifted, and the arm swings forward relaxed. The kicked foot leaves the snow, swings forward past the glide ski and lands as the new glide foot. Classic poles may be at most 83% of body height.'],
+      ['想用力「拉」雪杖而不是推；蹬腿太早或沒有完全伸直；身體往後坐；兩隻板都在滑、沒有重心轉移；手臂僵硬地往前舉。', 'Pulling on the poles instead of pushing; kicking too early or not extending the leg; sitting back; having no weight transfer so both skis just slide; swinging stiff arms forward.'],
+      ['先不用雪杖，在平地練習「單腳滑行」：把重心完全移到一隻腳上，滑一小段；再加上蹬腿，最後加上雪杖，一次只加一樣。', 'Without poles first, practise gliding on one ski on the flat with your weight fully over it; then add the kick, and last the poles — one thing at a time.'],
+      ['順暢的對角步用腿的力量推進，雪杖只是輔助；它是傳統式比賽的主要步法。', 'A smooth diagonal stride moves you with the power of the legs while the poles only help; it is the main step in classic racing.'],
+      [['效率', 'Efficiency', 85], ['協調', 'Coordination', 88], ['力量', 'Power', 78], ['節奏', 'Rhythm', 85]]),
+
+    E('skate', 4, '滑冰式單滑一次', 'One-Skate Skating (V2)', ['技術', 'Technique'], ['腿、臀、核心、背、手臂', 'Legs, glutes, core, back, arms'], ['越野雪板（滑冰式）、雪杖、越野靴', 'Skating skis, poles, cross-country boots'], ['平坦緩坡上滑 2–5 分鐘', '2 to 5 min on a flat or gentle trail'],
+      [['一次蹬一次杖', 'One double pole per push'], ['雪板成窄 V 字', 'Skis in a narrow V']], ['蹬一次、推一次 · 雙杖同時 · 淺收腹', 'ONE PUSH · ONE DOUBLE POLE · SHALLOW CRUNCH'],
+      ['滑冰式像溜冰一樣用雪板的邊刃向外蹬（FIS：自由式可以使用所有越野技術）。「單滑一次」（又叫 V2）是對稱的：每蹬一次腿就用一次雙杖，所以一個週期有兩次雙杖，雪板在雪上留下窄窄的 V 字。起始時重心穩穩放在滑行板上，腳踝與膝蓋彎曲、髖和膝蓋在腳的上方。雙手先向前高舉，兩腿靠近時兩支雪杖同時點雪（先「兩點」），上半身淺淺地向下收，同時用雙杖推撐，另一隻腳向外蹬，重心完全移到新的滑行板。力量的大部分來自腿，雪杖在推撐時手肘最低、不要張開也不要夾緊。', 'Skating uses the edges of the skis to push out like an ice skater (FIS: free technique allows every cross-country technique). One-skate, also called V2, is symmetrical: every leg push comes with one double pole, so a full cycle has two double poles and the skis leave a narrow V in the snow. Start balanced on the glide ski with the ankle and knee bent and the hips and knee over the foot. Swing both hands up in front; when the legs are close together both poles go in at once ("two points"), the upper body crunches down shallowly with the double-pole thrust while the other foot pushes out, and the weight moves fully to the new glide ski. Most of the force comes from the legs, and at the plant the elbows are lowest, neither winged out nor clamped in. The V seen from above is a sketch.'],
+      ['腰部折成兩段（過度收腹）；雪杖點得太晚；重心沒有完全轉到滑行板上；膝蓋往內倒、沒有對準腳；雪杖和蹬腿不同步。', 'Jackknifing at the waist (too deep a crunch); planting the poles too late; not moving the weight fully to the glide ski; letting the knees fall inwards; poles and push out of time.'],
+      ['先不用雪杖，在平地練習把重心完全移到一隻板上滑行，再蹬向另一邊；然後加上雙杖，記住「蹬一次、推一次」。', 'Without poles first, practise shifting your weight fully onto one ski and gliding, then push to the other side; then add the double pole and remember "one push, one pole".'],
+      ['單滑一次是平坦與緩上坡上常用的節奏，速度很快，是自由式比賽的主要技術之一。', 'One-skate is a common rhythm on flat and gentle uphill trails and is quick, so it is one of the main techniques of free-technique racing.'],
+      [['效率', 'Efficiency', 85], ['協調', 'Coordination', 85], ['力量', 'Power', 82], ['平衡', 'Balance', 85]]),
+
+    E('jump', 5, '跳台滑雪四階段', 'Ski Jump: Four Phases', ['技術', 'Technique'], ['腿、臀、核心、背', 'Legs, glutes, core, back'], ['跳台雪板（長而寬）、頭盔、跳台', 'Jumping skis (long and wide), helmet, jumping hill'], ['只在合格教練與跳台上練習，由小跳台開始', 'Only with a qualified coach on a hill, starting on a small one'],
+      [['四個階段', 'Four phases'], ['屈膝式落地', 'Telemark landing']], ['低蹲助滑 · 快速起跳 · 屈膝式落地', 'LOW IN-RUN · QUICK TAKE-OFF · TELEMARK LANDING'],
+      ['一次跳躍有四個階段。<b>助滑：</b>保持平衡與放鬆的低蹲，上半身大致與雪坡平行，膝蓋向前，手臂向後伸，重心放在腳掌中間。<b>起跳：</b>在跳台邊緣身體快速地向上又向前伸展，時機很重要：太晚雪板會翹起，太早雪板會朝下。<b>飛行：</b>身體盡量與雪板平行，向前傾，雙腿伸直，兩隻板頭張開成 V 字以增加升力。<b>落地：</b>用屈膝式（telemark）落地：一腳在前、一腳在後（前後相距約一個腳掌長），膝蓋彎曲吸收衝擊，頭與上身挺起，手臂向前向上，雙板平行；滑出時保持平衡。裁判看的是飛行時穩定、對稱、腿伸直，以及落地的穩定（FIS 規則第 430–433 條）。畫面中的坡度、長度與雪板的角度都是示意。', 'A jump has four phases. <b>In-run:</b> stay balanced and relaxed in a low crouch with the upper body roughly parallel to the slope, knees forward, arms back and the weight over the middle of the foot. <b>Take-off:</b> at the edge of the table the body extends quickly up and forward, and the timing matters — too late and the ski tips point up, too early and they point down. <b>Flight:</b> keep the body as parallel to the skis as you can, leaning forward with the legs stretched and the ski tips spread in a V for lift. <b>Landing:</b> land in the telemark — one foot ahead of the other (about a foot-length apart) with the knees bent to absorb the impact, the head and upper body up, the arms forward and up and the skis parallel — then stay balanced in the out-run. Judges look for a stable, symmetrical flight with the legs stretched and a stable landing (FIS rules, art. 430-433). The slope angles, the lengths and the ski angles in the picture are only sketches.'],
+      ['起跳太晚或太早；飛行時身體彎曲或兩板不對稱；腿沒有伸直；落地時兩腳並在一起、站得太直、手撐地。', 'Taking off too late or too early; bending the body or flying with the skis uneven; not stretching the legs; landing with the feet together, too upright, or with a hand on the snow.'],
+      ['不要自己嘗試。請在有教練的跳台訓練營中，從小跳台、陸上練習（模擬助滑姿勢與起跳動作）開始。', 'Do not try this alone. Start at a coached ski-jumping club with dry-land practice of the in-run position and the take-off on a small hill.'],
+      ['理解四個階段與評分重點，也有助於看懂比賽：成績等於距離分加姿勢分。', 'Knowing the four phases and what the judges look for also helps you follow a competition: the result is distance points plus style points.'],
+      [['時機', 'Timing', 92], ['平衡', 'Balance', 90], ['勇氣', 'Courage', 80], ['穩定', 'Stability', 85]]),
+
+    E('sbstance', 6, '單板站姿', 'Snowboard Stance', ['基礎', 'Basics'], ['腿、臀、核心', 'Legs, glutes, core'], ['單板、固定器、單板靴、頭盔', 'Snowboard, bindings, boots, helmet'], ['在緩坡上滑 10 秒鐘維持姿勢', 'Hold the stance for 10 s on an easy slope'],
+      [['側向站', 'Sideways to the travel'], ['雙手稍微張開', 'Arms slightly out']], ['側身 · 膝微彎 · 雙手張開 · 看前方', 'SIDEWAYS · KNEES BENT · ARMS OUT · LOOK FORWARD'],
+      ['單板雙腳都固定在板上，身體側對前進方向。站在板上時，選舒服的那隻腳放在前面；膝蓋輕輕彎曲，雙手稍微張開、放鬆，頭轉向前肩的方向，看著要去的地方。固定器的角度（以「垂直於板」為 0 度）因人而異；Burton 舉的一個例子是「鴨式站姿」，前後腳各約 8 度、方向相反。右上角的小圖是這個例子的示意，不是規定。FIS 規則要求固定器斜著裝在板的長軸上，雙腳的靴子不可重疊。', 'Both feet are fixed to the board and the body faces sideways to the direction of travel. Put your comfortable foot in front, bend the knees gently, hold the arms slightly out and relaxed, and look forward over the front shoulder to where you are going. Binding angles (0 degrees = square to the board) vary from rider to rider; Burton gives a "duck stance" of about 8 degrees on each foot in opposite directions as an example. The small picture at the top right shows that example only; it is not a rule. FIS rules require the bindings to be fixed diagonally on the long axis of the board with the boots not overlapping.'],
+      ['膝蓋站得直直的；雙手貼在身體兩側或抱胸；一直低頭看板子；重心放在後腳跟。', 'Standing with straight, stiff knees; hanging the arms by the sides or crossing them; looking down at the board; leaning back.'],
+      ['先在平地穿上板子站穩，感覺兩腳平均受力；再在很緩的坡上直滑，維持姿勢。', 'First stand on the flat with the board on and feel the weight spread evenly on both feet; then glide straight down a very gentle slope holding the stance.'],
+      ['穩定的站姿讓你能在板上保持平衡，是學會轉彎的起點。', 'A stable stance keeps you balanced on the board and is the starting point for learning to turn.'],
+      [['平衡', 'Balance', 88], ['穩定', 'Stability', 85], ['控制', 'Control', 75], ['放鬆', 'Relaxation', 85]]),
+
+    E('sbturn', 7, '單板後刃與前刃', 'Heel and Toe Turns', ['技術', 'Technique'], ['腿、臀、核心', 'Legs, glutes, core'], ['單板、固定器、單板靴、頭盔', 'Snowboard, bindings, boots, helmet'], ['在緩坡上輪流做後刃與前刃轉彎', 'Alternate heelside and toeside turns on an easy slope'],
+      [['重心壓後刃', 'Weight on heels'], ['重心壓前刃', 'Weight on toes']], ['後刃壓腳跟 · 前刃壓腳尖', 'HEELSIDE: HEELS · TOESIDE: TOES'],
+      ['單板轉彎靠板子的邊刃咬住雪面。<b>後刃轉彎：</b>膝蓋彎曲，把重心放到腳跟上，腰部輕輕轉動、看向後刃那一側，板子隨著後刃咬雪而轉彎。<b>前刃轉彎：</b>膝蓋彎曲，把重心放到腳尖上，看向前刃那一側。轉換時板子先回到平放，再換到另一邊。這一課的畫面是從前進方向看過來（人是側面、板子是一條短線），這樣才看得到板子的側傾；為了看清楚，傾斜角度畫得比緩坡轉彎大，是示意；右上角的小圖是從上方看的轉彎路線。', 'A snowboard turns by biting into the snow with an edge. <b>Heelside turn:</b> bend the knees, move the weight onto your heels, twist gently at the waist looking towards the heelside edge, and the board turns as that edge engages. <b>Toeside turn:</b> bend the knees, move the weight onto your toes and look towards the toeside edge. Between the two the board comes flat before it goes onto the other edge. The picture in this lesson is seen head-on (the rider in profile, the board a short bar) so the tilt of the board can be seen; the tilt is drawn larger than a gentle turn needs, as a sketch, and the small map at the top right shows the track of the turns from above.'],
+      ['膝蓋沒有彎、身體僵直；後刃轉彎時身體往前傾；前刃轉彎時重心留在腳跟；只轉頭沒有轉腰；換邊時沒有先放平板子。', 'Straight stiff knees; leaning forward in a heelside turn; leaving the weight on the heels in a toeside turn; turning only the head; not letting the board come flat between edges.'],
+      ['先在緩坡做「後刃橫滑」（板子橫著坡面，往下慢慢滑），再做「前刃橫滑」，最後把兩邊接起來。', 'On an easy slope first slide down with the board across the slope on the heel edge, then on the toe edge, and finally join the two together.'],
+      ['後刃與前刃的轉換，是單板滑行時控制速度與方向的基本方法。', 'Changing between the heel edge and the toe edge is the basic way to control speed and direction on a snowboard.'],
+      [['控制', 'Control', 85], ['平衡', 'Balance', 85], ['節奏', 'Rhythm', 78], ['力量', 'Power', 70]])
+  ];
   var SPECS = { stance: alpineStance, turn: alpineTurn, classic: classicStride, skate: skateStride, jump: jumpClip, sbstance: boardStance, sbturn: boardTurn };
-  var LIST = stubList(['stance', 'turn', 'classic', 'skate', 'jump', 'sbstance', 'sbturn']);
   w.SKIING = { LIST: LIST, makeClip: makeClip };
 })(window);

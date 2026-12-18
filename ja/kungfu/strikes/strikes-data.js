@@ -19,8 +19,8 @@
   function handStrike(kind) {
     var ready = m(BOW, FIST_N, FIST_F, { t: 0 });
     var out = kind === 'palm'
-      ? m(BOW, FIST_N, { fu: 88, fl: 84, t: 6, wF: 70, hsF: 'open' })   // wrist set back (坐腕): hand bent back about 70 deg, fingers up
-      : m(BOW, FIST_N, { fu: 90, fl: 90, t: 6, hsF: 'fist' });
+      ? m(BOW, FIST_N, { fu: 88, fl: 84, t: 6, sw: -5, wF: 70, hsF: 'open' })   // wrist set back (坐腕): hand bent back about 70 deg, fingers up
+      : m(BOW, FIST_N, { fu: 90, fl: 90, t: 6, sw: -5, hsF: 'fist' });
     var c = kind === 'palm'
       ? [cap('弓步站穩，雙拳抱於腰間', 'Bow stance set, fists at the waist'),
          cap('拳變掌，由腰間向前推出，力達掌根', 'Open the hand and drive it forward from the waist — power to the heel of the palm'),
@@ -95,7 +95,7 @@
           fr += S.line({ x: J.sh.x + 10, y: J.sh.y }, { x: 410, y: J.sh.y }, '#C9C7C0', 1.5, ' stroke-dasharray="4 5"');
         }
         if (s.kind === 'stretch' && J.tN.y < J.head.y + 30) fr += S.circle(J.head, 16, 'none', C.red, 1.5, ' stroke-dasharray="3 3"');
-        fr += S.circle(p, extended ? 7 : 4.5, extended ? C.red : '#E3B4AF', '#fff', 1.5);
+        fr += S.circle(p, extended ? 8 : 5.5, 'none', extended ? C.red : '#E3B4AF', 2);   // a ring round the striking point, so the fist inside stays visible
         if (extended && s.kind !== 'stretch') hud += S.text(18, 30, (KT.pick('力點：', 'STRIKING POINT: ')) + KT.t(s.point), { size: 12, fill: C.red, family: "'JetBrains Mono','Noto Sans TC',monospace" });
         return { front: fr, hud: hud };
       }

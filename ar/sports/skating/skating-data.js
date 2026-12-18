@@ -58,7 +58,7 @@
      The foot line (ankle -> toe, 10 units) is the sole; the sole pad is 3.2 units below it, the holder 4.8 more, so a skate standing flat has
      its ankle 8 units above the ice. Blade lengths are drawn sizes (assumption): figure 22, hockey 20, speed 34 units. */
   var ANKH = 8;
-  var KIND = { fig: { s0: -5, s1: 17 }, hockey: { s0: -5, s1: 15.5 }, speed: { s0: -9, s1: 25 } };
+  var KIND = { fig: { s0: -5, s1: 17 }, hockey: { s0: -5, s1: 15.5 }, curl: { s0: -6, s1: 16 }, speed: { s0: -9, s1: 25 } };
   /* ankle placement so that the lowest point of the blade touches the ice at x = cx (fa = foot angle, 90 flat; toes down < 90) */
   function iceFoot(cx, fa, kind) {
     var K = KIND[kind], cs = Math.cos(fa * D2R), sn = Math.sin(fa * D2R), v0 = cs * K.s0 + sn * ANKH, v1 = cs * K.s1 + sn * ANKH;
@@ -112,7 +112,7 @@
   function hold(fr, d) { var last = fr[fr.length - 1]; fr.push({ d: d || 60, p: m(last.p) }); return fr; }
 
   /* ---------- drawing a skate ---------- */
-  var BOOT = { fig: ['#F7F7F4', '#3A3F4E'], hockey: ['#2A2E38', '#12141A'], speed: ['#E9ECF1', '#3A3F4E'] };
+  var BOOT = { curl: ['#E8EAEE', '#3A3F4E'], fig: ['#F7F7F4', '#3A3F4E'], hockey: ['#2A2E38', '#12141A'], speed: ['#E9ECF1', '#3A3F4E'] };
   function skateSvg(p, sd, kind, sc, gy, far) {
     var hwv = p.hw || 0, base = { x: p.x + (sd === 'N' ? hwv : -hwv), y: p.y }, LT = 44 * (typeof p.lT === 'number' ? p.lT : 1), tg = p['f' + sd];
     if (!tg) return '';
@@ -136,11 +136,14 @@
       if (lo.y > gy - 2.2 * sc) out += S.circle(lo, 1.5 * sc, C.red, 'none', 0);                       // the edge that is on the ice
       return out;
     }
-    var top = kind === 'speed' ? 12 : 19;
+    var top = (kind === 'speed' || kind === 'curl') ? 12 : 19;
     var boot = [Q(-6, 3.8), Q(17.5, 3.8), Q(17.8, -1.8), Q(11, -5), A(8, 6.2), A(top, 5.4), A(top, -5.2), A(6, -6), Q(-6.2, -1), Q(-6, 3.8)];
     out += S.poly(boot, bc[1], 1.6, bc[0]);
     if (kind !== 'speed') out += S.poly([A(top - 2, 5.4), A(top - 2, -5.2)], bc[1], 0.8);
-    if (kind === 'fig') {
+    if (kind === 'curl') {                                                        // the far foot is the sliding shoe (a light slider sole), the near foot the gripper (dark rubber sole)
+      var sl = sd === 'F' && !(p.gf > 0.5);
+      out += S.poly([Q(-6.2, 3.8), Q(16.6, 3.8), Q(16.6, ANKH), Q(-6.2, ANKH), Q(-6.2, 3.8)], sl ? '#7FA7C4' : '#12141A', 1, sl ? '#CFE3F1' : '#2A2E38');
+    } else if (kind === 'fig') {
       out += S.line(Q(0, 3.9), Q(0, 7.2), col, 1.4 * sc + 0.3) + S.line(Q(12, 3.9), Q(12, 7.2), col, 1.4 * sc + 0.3);
       out += S.poly([Q(-5, 7.2), Q(13, 7.2), Q(15.6, 6.6), Q(17, 5.2)], steel, 1.7 * sc) + S.line(Q(15, 6.4), Q(17, 8), steel, 1.3 * sc);
     } else if (kind === 'hockey') {

@@ -54,7 +54,7 @@
      The foot line (ankle -> toe, 10 units) is the sole; the sole pad is 3.2 units below it, the holder 4.8 more, so a skate standing flat has
      its ankle 8 units above the ice. Blade lengths are drawn sizes (assumption): figure 22, hockey 20, speed 34 units. */
   var ANKH = 8;
-  var KIND = { fig: { s0: -5, s1: 17 }, hockey: { s0: -5, s1: 15.5 }, speed: { s0: -9, s1: 25 } };
+  var KIND = { fig: { s0: -5, s1: 17 }, hockey: { s0: -5, s1: 15.5 }, curl: { s0: -6, s1: 16 }, speed: { s0: -9, s1: 25 } };
   /* ankle placement so that the lowest point of the blade touches the ice at x = cx (fa = foot angle, 90 flat; toes down < 90) */
   function iceFoot(cx, fa, kind) {
     var K = KIND[kind], cs = Math.cos(fa * D2R), sn = Math.sin(fa * D2R), v0 = cs * K.s0 + sn * ANKH, v1 = cs * K.s1 + sn * ANKH;
@@ -108,7 +108,7 @@
   function hold(fr, d) { var last = fr[fr.length - 1]; fr.push({ d: d || 60, p: m(last.p) }); return fr; }
 
   /* ---------- drawing a skate ---------- */
-  var BOOT = { fig: ['#F7F7F4', '#3A3F4E'], hockey: ['#2A2E38', '#12141A'], speed: ['#E9ECF1', '#3A3F4E'] };
+  var BOOT = { curl: ['#E8EAEE', '#3A3F4E'], fig: ['#F7F7F4', '#3A3F4E'], hockey: ['#2A2E38', '#12141A'], speed: ['#E9ECF1', '#3A3F4E'] };
   function skateSvg(p, sd, kind, sc, gy, far) {
     var hwv = p.hw || 0, base = { x: p.x + (sd === 'N' ? hwv : -hwv), y: p.y }, LT = 44 * (typeof p.lT === 'number' ? p.lT : 1), tg = p['f' + sd];
     if (!tg) return '';
@@ -132,11 +132,14 @@
       if (lo.y > gy - 2.2 * sc) out += S.circle(lo, 1.5 * sc, C.red, 'none', 0);                       // the edge that is on the ice
       return out;
     }
-    var top = kind === 'speed' ? 12 : 19;
+    var top = (kind === 'speed' || kind === 'curl') ? 12 : 19;
     var boot = [Q(-6, 3.8), Q(17.5, 3.8), Q(17.8, -1.8), Q(11, -5), A(8, 6.2), A(top, 5.4), A(top, -5.2), A(6, -6), Q(-6.2, -1), Q(-6, 3.8)];
     out += S.poly(boot, bc[1], 1.6, bc[0]);
     if (kind !== 'speed') out += S.poly([A(top - 2, 5.4), A(top - 2, -5.2)], bc[1], 0.8);
-    if (kind === 'fig') {
+    if (kind === 'curl') {                                                        // the far foot is the sliding shoe (a light slider sole), the near foot the gripper (dark rubber sole)
+      var sl = sd === 'F' && !(p.gf > 0.5);
+      out += S.poly([Q(-6.2, 3.8), Q(16.6, 3.8), Q(16.6, ANKH), Q(-6.2, ANKH), Q(-6.2, 3.8)], sl ? '#7FA7C4' : '#12141A', 1, sl ? '#CFE3F1' : '#2A2E38');
+    } else if (kind === 'fig') {
       out += S.line(Q(0, 3.9), Q(0, 7.2), col, 1.4 * sc + 0.3) + S.line(Q(12, 3.9), Q(12, 7.2), col, 1.4 * sc + 0.3);
       out += S.poly([Q(-5, 7.2), Q(13, 7.2), Q(15.6, 6.6), Q(17, 5.2)], steel, 1.7 * sc) + S.line(Q(15, 6.4), Q(17, 8), steel, 1.3 * sc);
     } else if (kind === 'hockey') {
@@ -165,32 +168,69 @@
   var SHAFT = 142, BLH = 6, BLL = 26;
   /* spec = { Hx, Hh, gl, one, ap }: where the heel of the blade is (x, height above the ice), how far apart the hands are, one = top hand only,
      ap = preferred shaft angle. The hands are found so that both reach (the arm reaches 58 units at most; 52 is used) and the shaft ends at the heel. */
+  function armBad(S0, pt) {                                           // an arm pose outside the human range (shoulder below -95, elbow bent more than 140) or a hand too close
+    var r = ik({ x: S0.x, y: GY - S0.h }, { x: pt[0], y: GY - pt[1] }, 30, 28, -1), ua = wrapA(r[0]), fl = wrapA(r[1] - r[0]);
+    return (ua + S0.t < -96) || Math.abs(fl) > 142 || (fl < -10 && ua >= -25 && ua <= 75) ? 1 : 0;
+  }
+  function armEase(S0, pt) {                                           // a small cost for arms that are very folded or swung far behind, so the legal pose with the most room is chosen
+    var r = ik({ x: S0.x, y: GY - S0.h }, { x: pt[0], y: GY - pt[1] }, 30, 28, -1), ua = wrapA(r[0]), fl = wrapA(r[1] - r[0]);
+    return 0.5 * Math.max(0, Math.abs(fl) - 80) + 0.5 * Math.max(0, -(ua + S0.t) - 50);
+  }
   function solveStick(S0, spec) {
-    var LS = SHAFT * (spec.k || 1), ex = spec.Hx, eh = (spec.Hh || 0) + BLH, best = null, ap = spec.ap === undefined ? 55 : spec.ap;
-    for (var a = -120; a <= 120; a += 1) {
-      var s = Math.sin(a * D2R), c = Math.cos(a * D2R), Tx = ex - LS * s, Th = eh + LS * c;
-      var Lx = Tx + spec.gl * s, Lh = Th - spec.gl * c;
-      var dT = Math.sqrt(Math.pow(Tx - S0.x, 2) + Math.pow(Th - S0.h, 2)), dL = spec.one ? 0 : Math.sqrt(Math.pow(Lx - S0.x, 2) + Math.pow(Lh - S0.h, 2));
-      var worst = Math.max(dT, dL), score = (worst > 52 ? 1000 + worst : 0) + Math.abs(a - ap);
-      if (!best || score < best.score) best = { score: score, a: a, hf: [Tx, Th], hn: [Lx, Lh] };
+    var ex = spec.Hx, eh = (spec.Hh || 0) + BLH, ap = spec.ap === undefined ? 55 : spec.ap, k0 = spec.k || 1, all = null;
+    for (var kk = k0; kk >= 0.45; kk -= 0.05) {                       // if the stick cannot reach with the arms legal, it is allowed to tilt towards the viewer (drawn shorter)
+      var LS = SHAFT * kk, best = null;
+      for (var a = -120; a <= 120; a += 1) {
+        var s = Math.sin(a * D2R), c = Math.cos(a * D2R), Tx = ex - LS * s, Th = eh + LS * c;
+        var Lx = Tx + spec.gl * s, Lh = Th - spec.gl * c;
+        var dT = Math.sqrt(Math.pow(Tx - S0.x, 2) + Math.pow(Th - S0.h, 2)), dL = spec.one ? 0 : Math.sqrt(Math.pow(Lx - S0.x, 2) + Math.pow(Lh - S0.h, 2));
+        var worst = Math.max(dT, dL), score = (worst > 56.5 ? 1000 + worst : 0) + (Th > S0.h + 10 ? 600 + Th : 0) + 800 * armBad(S0, [Tx, Th]) + (spec.one ? 0 : 800 * armBad(S0, [Lx, Lh])) + armEase(S0, [Tx, Th]) + (spec.one ? 0 : armEase(S0, [Lx, Lh])) + (spec.wt || 0.3) * Math.abs(a - ap);
+        if (!best || score < best.score) best = { score: score, a: a, hf: [Tx, Th], hn: [Lx, Lh], k: kk };
+      }
+      if (!all || best.score < all.score) all = best;
+      if (best.score < 600) break;
     }
-    return best;
+    if (all.score >= 600) WARN.push((spec.tag || '?') + ' stick: no legal arm pose, hands ' + Math.round(all.hf[0]) + ',' + Math.round(all.hf[1]) + ' score ' + Math.round(all.score));
+    return all;
   }
   /* a pose with the stick: o = fig options (hip, n, f, t, hd ...), st = spec, q = extra keys (ba blade angle, px/ph/pk puck) */
   function hk(o, st, q) {
-    var p0 = fig(o), sh = P({ x: p0.x, y: p0.y }, 58, 180 - p0.t), S0 = { x: sh.x, h: GY - sh.y };
-    var sol = solveStick(S0, st);
+    var p0 = fig(o), sh = P({ x: p0.x, y: p0.y }, 58, 180 - p0.t), S0 = { x: sh.x, h: GY - sh.y, t: p0.t };
+    var sol = solveStick(S0, m(st, { tag: o.tag }));
     var p = fig(m(o, st.one ? { hf: sol.hf, hsF: 'grip' } : { hn: sol.hn, hf: sol.hf, hsN: 'grip', hsF: 'grip' }));
     ['N', 'F'].forEach(function (sd) {
       var tg = p['h' + sd]; if (!tg) return;
       var r = ik(sh, tg, 30, 28, -1);
       p['w' + sd] = clampW(wrapA(sol.a - r[1]));
     });
-    p.sk = st.k || 1; p.ra = sol.a; p.ba = 90; p.pk = 0; p.px = 9999; p.ph = 1.35; p.pd = 13;
+    if (st.one) { delete p.hN; p.su = 18; p.sl = 38; p.hsN = 'relaxed'; p.wN = 0; }
+    p.spec = JSON.stringify({ o: o, st: st, q: q || {} });
+    p.sk = sol.k; p.so = st.one ? 1 : 0; p.ra = sol.a; p.ba = 90; p.pk = 0; p.px = 9999; p.ph = 1.35; p.pd = 13;
     if (q) for (var k in q) p[k] = q[k];
     return p;
   }
-  var ARMS = 0;
+  /* in-between frames: the specs of two neighbouring frames are mixed and the stick is solved again, so the hands stay on the stick all the way */
+  function lerpV(a, b, k) {
+    if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * k;
+    if (Array.isArray(a) && Array.isArray(b)) return a.map(function (v, i) { return lerpV(v, b[i], k); });
+    if (a && b && typeof a === 'object' && typeof b === 'object') { var o = {}; for (var q in a) o[q] = q in b ? lerpV(a[q], b[q], k) : a[q]; for (q in b) if (!(q in a)) o[q] = b[q]; return o; }
+    return k < 0.5 ? a : b;
+  }
+  function smooth(frames, n) {
+    var out = [], lin = 'lin';
+    for (var i = 0; i < frames.length; i++) {
+      var A = frames[i], B = frames[i + 1];
+      if (!B || !A.p.spec || !B.p.spec || A.p.spec === B.p.spec) { out.push(A); continue; }
+      var sa = JSON.parse(A.p.spec), sb = JSON.parse(B.p.spec), dd = A.d / (n + 1), a2 = { d: dd, p: A.p, e: lin }; if (A.c) a2.c = A.c; out.push(a2);
+      for (var j = 1; j <= n; j++) {
+        var k = j / (n + 1), o = lerpV(sa.o, sb.o, k), st = lerpV(sa.st, sb.st, k), q = lerpV(sa.q, sb.q, k);
+        st.one = k < 0.5 ? sa.st.one : sb.st.one; st.ap = A.p.ra + (B.p.ra - A.p.ra) * k; st.wt = 4;
+        if (A.p.ra * B.p.ra < 0) st.gl = st.gl * (0.3 + 0.7 * Math.abs(2 * k - 1));              // the stick swings through upright: the hands come together     // keep the same way of holding the stick from frame to frame
+        out.push({ d: dd, p: hk(o, st, q), e: lin });
+      }
+    }
+    return out;
+  }
 
   /* ---------- 1. skating stance and stride ---------- */
   function stanceClip() {
@@ -238,11 +278,11 @@
       var st = { Hx: Hx, Hh: Hh || 0, gl: gl, ap: ap, k: kk };
       return hk(m({ tag: tag, hip: [hx, 'sit', 0.84, 'b'], n: flat(hx + 12), f: flat(hx - 10), t: 34, hd: -22 }, o || {}), st, q);
     }
-    var a = pose('ws1', 206, 172, -38, 50, { n: flat(226), f: flat(196) }, { pk: 1, pd: 3 });
-    var b = pose('ws2', 194, 150, -48, 50, { n: flat(216), f: flat(182), t: 30 }, { pk: 1, pd: 3 });
-    var c = pose('ws3', 206, 232, -8, 18, { n: flat(226), f: flat(196), t: 34 }, { pk: 1, pd: 12 }, 0, 0.55);
-    var d = pose('ws4', 214, 306, 38, 50, { n: flat(232), f: flat(200), t: 38 }, { pk: 1, pd: 22, ba: 70 });
-    var e = pose('ws5', 214, 352, 55, 50, { n: flat(232), f: flat(200), t: 36 }, { pk: 0, px: 410, ph: 20, pd: 22, ba: 50 }, 34);
+    var a = pose('ws1', 206, 172, -38, 40, { n: flat(226), f: flat(196) }, { pk: 1, pd: 3 });
+    var b = pose('ws2', 194, 168, -48, 30, { n: flat(216), f: flat(182), t: 30 }, { pk: 1, pd: 3 });
+    var c = pose('ws3', 206, 238, 0, 22, { n: flat(226), f: flat(196), t: 34 }, { pk: 1, pd: 12 }, 0, 0.75);
+    var d = pose('ws4', 214, 296, 38, 30, { n: flat(232), f: flat(200), t: 38 }, { pk: 1, pd: 22, ba: 70 });
+    var e = pose('ws5', 214, 340, 55, 40, { n: flat(232), f: flat(200), t: 36 }, { pk: 0, px: 410, ph: 20, pd: 22, ba: 50 }, 34);
     return { dist: 0, shot: true, frames: hold([
       F(560, a, cap('準備：雙手分開握桿，球在球桿刀片的根部，放在身體後面，膝蓋彎曲', 'Set up: hands wider apart on the stick, the puck at the heel of the blade behind the body, knees bent')),
       F(520, b, cap('把球拉到後面，重心移到後腳，上身彎下去', 'Draw the puck back, shift the weight onto the back leg and bend the trunk')),
@@ -254,16 +294,16 @@
   /* ---------- 4. slap shot ---------- */
   function slapClip() {
     function pose(tag, hx, Hx, Hh, o, q) {
-      return hk(m({ tag: tag, hip: [hx, 'sit', 0.78, 'b'], n: flat(hx + 18), f: flat(hx - 16), t: 34, hd: -22 }, o || {}), { Hx: Hx, Hh: Hh, gl: (o && o.gl) || 56 }, q);
+      return hk(m({ tag: tag, hip: [hx, 'sit', 0.78, 'b'], n: flat(hx + 18), f: flat(hx - 16), t: 34, hd: -22 }, o || {}), { Hx: Hx, Hh: Hh, gl: (o && o.gl) || 56, ap: 50 }, q);
     }
     var a = pose('sl1', 206, 296, 0, {}, { pk: 0, px: 336, ph: 1.35 });
-    var b = pose('sl2', 198, 100, 50, { t: 28, hd: -16, gl: 38 }, { pk: 0, px: 336, ph: 1.35 });
-    var c = pose('sl3', 210, 310, 36, { t: 34 }, { pk: 0, px: 336, ph: 1.35 });
+    var b = pose('sl2', 200, 292, 62, { t: 30, hd: -18 }, { pk: 0, px: 336, ph: 1.35 });
+    var c = pose('sl3', 210, 306, 30, { t: 34 }, { pk: 0, px: 336, ph: 1.35 });
     var d = pose('sl4', 214, 312, 0, { t: 36 }, { pk: 1, pd: 24 });
-    var e = pose('sl5', 216, 352, 22, { t: 34 }, { pk: 0, px: 440, ph: 4, ba: 40 });
+    var e = pose('sl5', 216, 326, 14, { t: 34, gl: 44 }, { pk: 0, px: 440, ph: 4, ba: 40 });
     return { dist: 0, shot: true, frames: hold([
       F(560, a, cap('準備：下面的手握得很低（教練網站說至少在桿身一半以下），雙腳和肩同寬、膝蓋彎，球在前腳前面一點點', 'Set up: the lower hand well down the shaft (the coaching site says at least halfway), feet shoulder width, knees bent, the puck a little ahead of the front skate')),
-      F(520, b, cap('把球桿往後舉（注意球桿不要舉過肩膀）', 'Take the stick back (keep it from going above shoulder height)')),
+      F(520, b, cap('把球桿舉起來（球桿不要舉過肩膀）', 'Raise the stick (keep it from going above shoulder height)')),
       F(480, c, cap('往下揮，重心往前腳移過去', 'Swing down, moving the weight onto the front leg')),
       F(420, d, cap('刀片在球後面約 8 到 13 公分處先打到冰面，讓球桿彎曲，再把球掃出去', 'The blade hits the ice about 8 to 13 cm behind the puck so the stick bends, then sweeps the puck away')),
       F(520, e, cap('低低地隨揮：隨揮低，球就飛得低', 'Follow through low: a low finish keeps the shot low'))], 60) };
@@ -275,9 +315,9 @@
       var st = { Hx: Hx, Hh: 0, gl: gl };
       return hk(m({ tag: tag, hip: [hx, 'sit', 0.84, 'b'], n: flat(hx + 12), f: flat(hx - 10), t: 34, hd: -22 }, o || {}), st, q);
     }
-    var a = pose('pa1', 196, 204, 88, 50, { n: flat(212), f: flat(184), t: 30 }, { pk: 1, pd: 13 });
-    var b = pose('pa2', 208, 262, 84, 50, { n: flat(226), f: flat(196) }, { pk: 1, pd: 13 });
-    var c = pose('pa3', 214, 326, 70, 50, { n: flat(232), f: flat(200), t: 36 }, { pk: 0, px: 410, ph: 1.35 });
+    var a = pose('pa1', 196, 252, 70, 34, { n: flat(212), f: flat(184), t: 30 }, { pk: 1, pd: 13 });
+    var b = pose('pa2', 208, 290, 84, 36, { n: flat(226), f: flat(196) }, { pk: 1, pd: 13 });
+    var c = pose('pa3', 214, 328, 70, 34, { n: flat(232), f: flat(200), t: 36 }, { pk: 0, px: 410, ph: 1.35 });
     var d = pose('pa4', 206, 336, 92, 28, { t: 38 }, { pk: 0, px: 438, ph: 1.35 });
     var e = pose('pa5', 206, 338, 92, 28, { t: 38 }, { pk: 0, px: 372, ph: 1.35 });
     var f = pose('pa6', 204, 312, 92, 28, { t: 38 }, { pk: 1, pd: 13 });
@@ -298,7 +338,7 @@
     }
     function oneHand(p) { delete p.hN; p.su = 18; p.sl = 38; p.hsN = 'relaxed'; p.wN = 0; return p; }
     var a = pose('ck1', 204, 300, 98, 26, {}, { pk: 0, px: 392, ph: 1.35 });
-    var b = oneHand(pose('ck2', 200, 266, 92, 26, { t: 38 }, { pk: 0, px: 392, ph: 1.35 }, true));
+    var b = oneHand(pose('ck2', 200, 282, 92, 26, { t: 38 }, { pk: 0, px: 392, ph: 1.35 }, true));
     var c = oneHand(pose('ck3', 212, 372, 84, 26, { n: flat(228), f: flat(196), t: 36 }, { pk: 0, px: 385, ph: 1.35 }, true));
     var d = oneHand(pose('ck4', 214, 372, 84, 26, { n: flat(228), f: flat(196), t: 36 }, { pk: 0, px: 424, ph: 1.35 }, true));
     var e = pose('ck5', 204, 306, 98, 26, {}, { pk: 0, px: 440, ph: 1.35 });
@@ -313,6 +353,7 @@
   /* ---------- stick and puck ---------- */
   function stickSvg(J, p, sc, gy) {
     var d = { x: J.hN.x - J.hF.x, y: J.hN.y - J.hF.y }, l = Math.sqrt(d.x * d.x + d.y * d.y) || 1; d = { x: d.x / l, y: d.y / l };
+    if ((p.so || 0) > 0.5) d = { x: Math.sin(p.ra * D2R), y: Math.cos(p.ra * D2R) };                // one hand on the stick: the angle comes from the pose
     var knob = { x: J.hF.x - d.x * 3 * sc, y: J.hF.y - d.y * 3 * sc }, sk = typeof p.sk === 'number' ? p.sk : 1, end = { x: J.hF.x + d.x * (SHAFT * sk - 2) * sc, y: J.hF.y + d.y * (SHAFT * sk - 2) * sc };
     var ba = typeof p.ba === 'number' ? p.ba : 90, bd = { x: Math.sin(ba * D2R), y: Math.cos(ba * D2R) }, up = { x: bd.y, y: -bd.x };
     var hb = { x: end.x - up.x * BLH * sc, y: end.y - up.y * BLH * sc }, tb = { x: hb.x + bd.x * BLL * sc, y: hb.y + bd.y * BLL * sc };
@@ -331,9 +372,10 @@
 
   function makeClip(s) {
     var spec = ({ stance: stanceClip, handle: handleClip, wrist: wristClip, slap: slapClip, pass: passClip, check: checkClip })[s.id]();
+    spec.frames = smooth(spec.frames, 6);
     if (WARN.length) { if (w.console) w.console.warn('ice-hockey-data:', WARN.join('; ')); WARN.length = 0; }
     return {
-      scale: 0.8, cx: CX, base: { x: 200, face: 1, sk: 1, bsN: 1, bsF: 1, fv: 0, ra: 55, ba: 90, pk: 0, px: 9999, ph: 1.35, pd: 13 }, ground: false, advance: 0, labelAt: [120, 26], still: 0.3, frames: spec.frames,
+      scale: 0.8, cx: CX, base: { x: 200, face: 1, sk: 1, so: 0, bsN: 1, bsF: 1, fv: 0, ra: 55, ba: 90, pk: 0, px: 9999, ph: 1.35, pd: 13 }, ground: false, advance: 0, labelAt: [120, 26], still: 0.3, frames: spec.frames,
       props: function (J, c) {
         var p = c.pose, back = iceSvg(c, spec.dist), hud = '';
         var st = stickSvg(J, p, c.scale, c.gy), fr = st.svg + puckSvg(p, st, c.scale, c.gy);
@@ -387,8 +429,8 @@
       equip: { zh: '球桿、冰球、頭盔、手套', en: 'Stick, puck, helmet, gloves' }, dose: { zh: '3 組 × 8 次，朝擋板，旁邊不要有人', en: '3 sets of 8 at a rebound board, with nobody near' },
       tags: { zh: ['先打冰、桿子彎曲', '低隨揮'], en: ['Hit the ice first, flex the stick', 'Low finish'] },
       note: { zh: '下手握低 · 球桿不過肩 · 先打冰', en: 'LOWER HAND WELL DOWN · STICK BELOW SHOULDER · HIT ICE FIRST' },
-      how: { zh: '下面的手要握在桿身下面很低的位置（教練網站說至少在一半以下；動畫裡手臂的長度只允許畫到大約五成），雙腳和肩同寬、膝蓋彎，球放在前腳前面一點點。把球桿往後舉，往下揮，重心移到前腳。刀片在球後面約 8 到 13 公分處先打到冰面，讓球桿彎曲，再把球掃出去，然後低低地隨揮：隨揮低，球就飛得低。注意球桿不要舉過肩膀：國際冰球總會（IIHF）的高桿規則是以肩膀的高度為準。這一課的步驟來自一個教練網站（不是協會），標準姿勢細節請以教練的指導為準。',
-        en: 'The lower hand goes well down the shaft (the coaching website says at least halfway; the drawn arm length only allows about 40 percent), the feet are shoulder width apart with the knees bent, and the puck sits a little ahead of the front skate. Take the stick back, swing down and move the weight onto the front leg. The blade hits the ice about 8 to 13 cm behind the puck so the stick bends, then sweeps the puck away, and you finish low: a low follow-through keeps the shot low. Keep the stick from rising above the shoulders; the IIHF high-sticking rules use shoulder height as their reference. The steps of this lesson come from a coaching website (not a federation), so follow your coach for the finer points.' },
+      how: { zh: '下面的手要握在桿身下面很低的位置（教練網站說至少在一半以下；動畫裡手臂的長度只允許畫到大約五成），雙腳和肩同寬、膝蓋彎，球放在前腳前面一點點。把球桿舉起來，往下揮，重心移到前腳。刀片在球後面約 8 到 13 公分處先打到冰面，讓球桿彎曲，再把球掃出去，然後低低地隨揮：隨揮低，球就飛得低。注意球桿不要舉過肩膀：國際冰球總會（IIHF）的高桿規則是以肩膀的高度為準。這一課的步驟來自一個教練網站（不是協會），標準姿勢細節請以教練的指導為準。',
+        en: 'The lower hand goes well down the shaft (the coaching website says at least halfway; the drawn arm length only allows about 40 percent), the feet are shoulder width apart with the knees bent, and the puck sits a little ahead of the front skate. Raise the stick, swing down and move the weight onto the front leg. (The drawing raises the stick in front of the body; the sources give no backswing details, so none are drawn.) The blade hits the ice about 8 to 13 cm behind the puck so the stick bends, then sweeps the puck away, and you finish low: a low follow-through keeps the shot low. Keep the stick from rising above the shoulders; the IIHF high-sticking rules use shoulder height as their reference. The steps of this lesson come from a coaching website (not a federation), so follow your coach for the finer points.' },
       mistakes: { zh: '球桿舉得太高（危險）；沒有先打冰、直接打球；重心留在後腳；周圍有人（我們的整理）。', en: 'A backswing that is too high, which is dangerous; hitting the puck without hitting the ice first; the weight staying on the back foot; people nearby (our reading).' },
       practice: { zh: '先不放球練揮桿路線；再對著擋板打，確定周圍沒有人。', en: 'Rehearse the swing path without a puck; then shoot at a rebound board after checking that nobody is nearby.' },
       use: { zh: '大力射門的力量大，是在比賽中從遠處射門的方式。', en: 'The slap shot has power and is how players shoot from a distance in a game.' },
