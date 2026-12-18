@@ -2768,12 +2768,37 @@ function elbowHinge(A, X) {
 //  website only reads them: no searching in a visitor's browser)
 var MCTEST = /[?&]mctest\b/.test(location.search), ARMFIX = null;
 fetch('/lab/3d/lab3d-armfix.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { ARMFIX = j || {}; }).catch(function () { ARMFIX = {}; });
+// (an adjustment worked out frame by frame switched on and off between neighbouring frames: the arm flipped 45–70° in one frame and
+//  spun 3000–4000°/s in 25 moves of the 16 Dec audit. Each adjustment now rises and fades over 0.1 s either side — a tent — and a frame
+//  keeps the strongest tent over it, so it never gets less than it needs)
+var ARM_SMOOTH = {}, ARM_W = 6;
+function armEnvelope(raw) {
+  var out = {}, by = {};
+  Object.keys(raw || {}).forEach(function (k) { var pfx = k[0], i = +k.slice(1); (by[pfx] = by[pfx] || []).push([i, raw[k]]); });
+  Object.keys(by).forEach(function (pfx) {
+    by[pfx].forEach(function (e) {
+      for (var d = -ARM_W; d <= ARM_W; d++) {
+        var w = 1 - Math.abs(d) / (ARM_W + 1), key = pfx + (e[0] + d), o = out[key] = out[key] || {};
+        ['Left', 'Right'].forEach(function (X) {
+          var v = e[1][X]; if (!v) return; var t = o[X] = o[X] || [0, 0, 0];
+          for (var c = 0; c < 3; c++) { var x = (v[c] || 0) * w; if (Math.abs(x) > Math.abs(t[c])) t[c] = x; }
+        });
+      }
+    });
+  });
+  return out;
+}
+var NOARMS = /[?&]noarms\b/.test(location.search), FEET_FORCE = /[?&]nofeet\b/.test(location.search) ? false : null, FEET_OFF = {};
+// (moves where lifting the feet made the drawing worse — hips or feet jumping — are listed in lab3d-nofeet.json by the motion line's
+//  test of every move with and without the lift; FEET_FORCE true/false overrides the list on the test page)
+fetch('/lab/3d/lab3d-nofeet.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { FEET_OFF = j || {}; }).catch(function () {});   // (test page only: switch a fix off to see what it does)
 function armsClear(A, time) {
-  if (!A || !cur || cur.mocap) return;
+  if (!A || !cur || cur.mocap || NOARMS) return;
   var key = (state.flip ? 'f' : 'r') + Math.round(time / 1000 * 60), fix;
-  if (!MCTEST) { var pre = ARMFIX && ARMFIX[cur.slug]; if (!pre || !pre[key]) return; fix = pre[key]; }
+  if (!MCTEST) { var pre = ARMFIX && ARMFIX[cur.slug]; if (!pre) return; if (!ARM_SMOOTH[cur.slug]) ARM_SMOOTH[cur.slug] = armEnvelope(pre); fix = ARM_SMOOTH[cur.slug][key]; if (!fix) return; }
+  else if (cur.armUse) { fix = cur.armUse[key] || {}; }
   var TS = torsoSamples(A); if (!TS) return;
-  cur.armFix = cur.armFix || {}; if (MCTEST) fix = cur.armFix[key]; var found = {}, tsNow = null, B = A.B;
+  cur.armFix = cur.armFix || {}; if (MCTEST && !cur.armUse) fix = cur.armFix[key]; var found = {}, tsNow = null, B = A.B;
   ['Left', 'Right'].forEach(function (X) {
     var U = B[X + 'Arm'], F = B[X + 'ForeArm'], H = B[X + 'Hand'], SB = B[X + 'Shoulder']; if (!U || !F || !H) return;
     var held = A.hold && A.hold[X === 'Right' ? 'N' : 'F'] && A.hold[X === 'Right' ? 'N' : 'F'].w > 0.5;
@@ -2796,9 +2821,13 @@ function armsClear(A, time) {
     tsNow = tsNow || torsoNow(A, TS);
     if (armDepth(A, X, tsNow) <= 0.006) return;
     var best = null;
-    [0, 6, -6, 12, -12, 18, -18, 24, -24, 30, -30, 36, -36].some(function (ang) { apply(ang, 0); var dp = armDepth(A, X, tsNow); if (!best || dp < best[1] - 0.001) best = [ang, dp]; return dp <= 0.006; });
+    // (tried in order of closeness to what this arm got a frame ago, and never more than 12° from it in one frame: either way round often
+    //  clears the jacket, and picking +36° then −36° two frames later flipped the arm 64° in one frame — handball feint, 16 Dec)
+    var pk = (state.flip ? 'f' : 'r') + (Math.round(time / 1000 * 60) - 1), pv = (cur.armFix[pk] && cur.armFix[pk][X]) || [0, 0, 0];
+    var near = function (list, v) { return list.slice().sort(function (a, b) { return (Math.abs(a - v) - Math.abs(b - v)) || (Math.abs(a) - Math.abs(b)); }); };
+    near([0, 6, -6, 12, -12, 18, -18, 24, -24, 30, -30, 36, -36], pv[0] || 0).filter(function (a) { return Math.abs(a - (pv[0] || 0)) <= 12; }).some(function (ang) { apply(ang, 0); var dp = armDepth(A, X, tsNow), sc = dp + 0.0003 * Math.abs(ang - (pv[0] || 0)); if (!best || sc < best[2] - 0.001) best = [ang, dp, sc]; return dp <= 0.006; });
     var bs = [0, best[1]];
-    if (best[1] > 0.006 && SB) [5, -5, 10, -10, 15, -15, 20, -20].some(function (sa) { apply(best[0], sa); var dp = armDepth(A, X, tsNow); if (dp < bs[1] - 0.001) bs = [sa, dp]; return dp <= 0.006; });
+    if (best[1] > 0.006 && SB) near([0, 5, -5, 10, -10, 15, -15, 20, -20], pv[1] || 0).filter(function (a) { return a && Math.abs(a - (pv[1] || 0)) <= 5; }).some(function (sa) { apply(best[0], sa); var dp = armDepth(A, X, tsNow); if (dp < bs[1] - 0.001) bs = [sa, dp]; return dp <= 0.006; });
     var bd = [0, bs[1]];
     if (bs[1] > 0.006 && !held && !cur.bar) [0.01, 0.02, 0.03].some(function (dd) { apply(best[0], bs[0], dd); var dp = armDepth(A, X, tsNow); if (dp < bd[1] - 0.001) bd = [dd, dp]; return dp <= 0.006; });
     if (held && !best[0] && !bs[0]) { apply(0, 0, 0); found[X] = [0, 0, 0]; return; }
@@ -2811,18 +2840,24 @@ function armsClear(A, time) {
 // lunges, the sprawl were drawn gliding 40–67 cm along the floor) — and a flat foot that turns on the spot lifts its toes and turns
 // on its heel (the horse stance's foot swung its toes 8 cm round flat). Speed and turn are read from the lesson 40 ms either side.
 function feetOffFloor(q, time) {
-  if (!cur || cur.mocap || !(state.total > 0)) return;
+  if (!cur || cur.mocap || !(state.total > 0) || FEET_FORCE === false || (FEET_FORCE === null && FEET_OFF[cur.slug])) return;
   var n = q.n, dt = 40, tot = state.total, wrap = function (t) { return ((t % tot) + tot) % tot; };
   var na = lessonJoints(wrap(time - dt)).n, nb = lessonJoints(wrap(time + dt)).n;
+  var WIDE = [[80, 0.75], [120, 0.5]].map(function (o) { return [lessonJoints(wrap(time - o[0])).n, lessonJoints(wrap(time + o[0])).n, o[1], o[0]]; });
   // (both feet carried the same way at once, slowly, is the whole body drifting, not a step: lifting both would make her hop — left
   //  alone. Fast, it is a hop or a jump — the sprawl shooting both legs back — and both lift.)
   var vN = v3(nb.aN.x - na.aN.x, 0, nb.aN.z - na.aN.z), vF = v3(nb.aF.x - na.aF.x, 0, nb.aF.z - na.aF.z), sl = 2 * dt / 1000;
-  if (vN.length() > 0.004 && vF.length() > 0.004 && vN.distanceTo(vF) < 0.3 * Math.max(vN.length(), vF.length()) && Math.max(vN.length(), vF.length()) / sl < 0.12) return;
+  // (a fade, not a switch: switched on and off between frames it made the feet — and with them the hips — jump 5–18 cm in one frame
+  //  in 30 moves of the 16 Dec audit)
+  var vmax = Math.max(vN.length(), vF.length()), drift = vmax > 1e-6 ? (1 - smooth(0.2, 0.4, vN.distanceTo(vF) / vmax)) * (1 - smooth(0.10, 0.50, vmax / sl)) * smooth(0.002, 0.006, Math.min(vN.length(), vF.length())) : 0;
   var toeUp = {}; Object.defineProperty(n, 'toeUp', { value: toeUp, enumerable: false });
   ['N', 'F'].forEach(function (f) {
-    var a = n['a' + f], t = n['t' + f], kn = n['k' + f]; if (!a || !t || Math.min(a.y, t.y) > 0.05) return;
+    var a = n['a' + f], t = n['t' + f], kn = n['k' + f]; if (!a || !t || Math.min(a.y, t.y) >= 0.085) return;
     var A0 = na['a' + f], A1 = nb['a' + f], T0 = na['t' + f], T1 = nb['t' + f];
+    // (the speed of the next 0.12 s either side, fading with distance — read only 40 ms either side, the lift collapsed in one frame as
+    //  the foot eased in, and the hips dropped 15 cm in one frame in the lunges)
     var sp = Math.hypot(A1.x - A0.x, A1.z - A0.z) / (2 * dt / 1000);
+    WIDE.forEach(function (w) { var p0 = w[0]['a' + f], p1 = w[1]['a' + f]; if (p0 && p1) sp = Math.max(sp, w[2] * Math.hypot(p1.x - p0.x, p1.z - p0.z) / (2 * w[3] / 1000)); });
     var y0 = Math.atan2(T0.z - A0.z, T0.x - A0.x), y1 = Math.atan2(T1.z - A1.z, T1.x - A1.x), dy = y1 - y0;
     while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
     var turn = Math.abs(dy) / (2 * dt / 1000);
@@ -2833,7 +2868,10 @@ function feetOffFloor(q, time) {
       while (dk > Math.PI) dk -= 2 * Math.PI; while (dk < -Math.PI) dk += 2 * Math.PI;
       if (Math.hypot(k0.x - hp0.x, k0.z - hp0.z) > 0.05) turn = Math.max(turn, Math.abs(dk) / (2 * dt / 1000)); }
     // (to 8.5 cm: below ~8 cm the posing still counts a foot as partly planted and pulls it back to the floor)
-    var lift = Math.max(0, 0.085 - Math.max(0, Math.min(a.y, t.y))) * smooth(0.02, 0.15, sp);
+    // (not a step when that knee is on the mat or the hips are down near it — kneeling, the shot, the sprawl: lifted, the posing's
+    //  planted/not switch moved the resting body 12–17 cm in one frame — wrestling double-leg and sprawl, 16 Dec)
+    var low = (kn ? smooth(0.12, 0.25, kn.y) : 1) * (n.hip ? smooth(0.45, 0.6, n.hip.y) : 1);
+    var lift = Math.max(0, 0.085 - Math.max(0, Math.min(a.y, t.y))) * smooth(0.02, 0.15, sp) * (1 - drift) * low;
     FEET_DBG[f] = { sp: sp, turn: turn, lift: lift, ay: a.y, ty: t.y };
     if (lift > 0.002) { a.y += lift; t.y += lift; if (kn) kn.y += lift * 0.5; }
     // (a planted foot turning on the spot: tried lifting its toes (heel pivot) 15 Dec — the turn turned out to be the posing re-deciding
@@ -3010,7 +3048,7 @@ function drawMocap(time) {
         // still into the chest: the shoulder rolls forward too (protraction, as when the arms cross the chest — the arm's root moves,
         // its direction hardly), up to 20°, the least that clears it
         var bs = [0, best[1]];
-        if (best[1] > 0.006 && SB) [5, -5, 10, -10, 15, -15, 20, -20].some(function (sa) { apply(best[0], sa); var dp = armDepth(A, X, tsNow); if (dp < bs[1] - 0.001) bs = [sa, dp]; return dp <= 0.006; });
+        if (best[1] > 0.006 && SB) near([0, 5, -5, 10, -10, 15, -15, 20, -20], pv[1] || 0).filter(function (a) { return a && Math.abs(a - (pv[1] || 0)) <= 5; }).some(function (sa) { apply(best[0], sa); var dp = armDepth(A, X, tsNow); if (dp < bs[1] - 0.001) bs = [sa, dp]; return dp <= 0.006; });
         apply(best[0], bs[0]); found[X] = [best[0], bs[0]];
       });
       if (!fix) d.armFix[akey] = found;
@@ -3890,6 +3928,7 @@ if (/[?&]mctest\b/.test(location.search)) window.LAB3D_MC = {
   at: function (ms) { setPlaying(false); state.t = ms; draw(); renderer.render(scene, camera); },
   view: function (p, t) { camera.position.set(p[0], p[1], p[2]); controls.target.set(t[0], t[1], t[2]); controls.update(); renderer.render(scene, camera); },
   data: function () { return mocapNow(); }, flip: function (on) { state.flip = !!on; draw(); },
+  feetLift: function (on) { FEET_FORCE = on === null || on === undefined ? null : !!on; },   // true / false force the lift on / off, null = follow lab3d-nofeet.json
   // every frame of the rendered model: bone positions, both hands' middles, the club's grip end and head (for the Rust checkers)
   // every move: list, select, wait until its model (and data) are in, then dump every frame of the rendered model
   moves: function () { return MOVES.map(function (m) { return { slug: m.slug, cat: m.cat, lib: m.lib, name: KT.name(m.s), mocap: !!m.mocap, model: m.model || 'instructor' }; }); },
@@ -3939,6 +3978,7 @@ if (/[?&]mctest\b/.test(location.search)) window.LAB3D_MC = {
   },
   twist: function () { return TWIST_DBG; }, feet: function () { var o = FEET_DBG; FEET_DBG = {}; return o; },
   // the arm adjustments worked out while drawing this move (only those that move something), for lab3d-armfix.json
+  armSmooth: function () { if (!cur || !cur.armFix) return false; var any = Object.keys(cur.armFix).some(function (k) { var e = cur.armFix[k]; return ['Left', 'Right'].some(function (X) { return e[X] && (e[X][0] || e[X][1] || e[X][2]); }); }); cur.armUse = any ? armEnvelope(cur.armFix) : null; return any; },
   armFix: function () { var o = {}, f = (cur && cur.armFix) || {}; Object.keys(f).forEach(function (k) { var e = f[k], keep = {}; ['Left', 'Right'].forEach(function (X) { if (e[X] && (e[X][0] || e[X][1] || e[X][2])) keep[X] = e[X]; }); if (Object.keys(keep).length) o[k] = keep; }); return o; },
   armCheck: function () { var TS = torsoSamples(avatar); if (!TS) return 'no torso samples'; var T = torsoNow(avatar, TS); return { Left: armDepth(avatar, 'Left', T), Right: armDepth(avatar, 'Right', T), n: TS.pts.length }; },
   probe: function () { var o = []; if (avatar) avatar.rig.traverse(function (n) { if (n.isMesh) { var g = n.geometry, mt = [].concat(n.material); o.push({ name: n.name, skinned: !!n.isSkinnedMesh, nv: g.attributes.position.count, ni: g.index ? g.index.count : 0, uv: !!g.attributes.uv, mats: mt.map(function (x) { return x.name + '|' + (x.map ? x.map.image && (x.map.image.width + 'x' + x.map.image.height) : 'nomap'); }), groups: g.groups.length }); } }); return o; },

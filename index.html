@@ -39,6 +39,7 @@
   <div class="wrap">
     <a class="h-logo" href="./"><img class="logo-full" src="assets/img/kungfututor-logo.png" alt="Kung Fu Tutor — Master your moves" width="168" height="44"><img class="logo-icon" src="assets/img/kungfututor-icon-72.png" alt="Kung Fu Tutor" width="36" height="36"></a>
     <nav class="h-nav" aria-label="Main">
+      <a href="#world" data-zh="全部項目" data-en="All activities">All activities</a>
       <a href="#kungfu" data-zh="傳統功夫" data-en="Kung Fu">Kung Fu</a>
       <a href="#combat" data-zh="格鬥技" data-en="Fighting">Fighting</a>
       <a href="#defence" data-zh="自我防衛" data-en="Self-Defence">Self-Defence</a>
@@ -118,6 +119,26 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="sec world" id="world">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow"><i></i><span data-zh="00 · 動作的全部世界" data-en="00 · The whole world of movement"></span></span>
+          <h2 data-zh="人體動作的全部：武術、運動與身體活動" data-en="Every way the body moves: martial arts, sports and activities"></h2>
+          <p data-zh="這是不斷擴充的動作地圖。已有課程的項目以綠色標示並可點開；其餘都在我們的製作清單上，即將推出。" data-en="A growing map of human movement. Entries with a finished lesson are green and open; every other one is on our build list and coming."></p>
+        </div>
+        <span class="count" id="world-count"></span>
+      </div>
+      <div class="world-bar">
+        <div class="pills" id="world-tabs" role="group" aria-label="Part"></div>
+        <input id="world-q" type="search" autocomplete="off" aria-label="Search" placeholder="">
+        <button class="ready-btn" id="world-ready" type="button" aria-pressed="false" data-zh="只看已有課程" data-en="Only with lessons"></button>
+      </div>
+      <p class="world-key"><span class="ci ready"><b data-zh="已有課程" data-en="Lesson ready"></b></span> <span class="ci soon"><b data-zh="即將推出" data-en="Coming soon"></b></span></p>
+      <div id="world-body"><div id="world-list"></div></div>
     </div>
   </section>
 
@@ -321,6 +342,8 @@
 
 <script src="assets/js/kt-site.js"></script>
 <script src="assets/js/kt-figure.js"></script>
+<script src="assets/js/kt-catalogue-data.js"></script>
+<script src="assets/js/kt-catalogue.js"></script>
 <script>
 (function () {
   'use strict';
