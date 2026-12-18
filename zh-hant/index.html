@@ -136,9 +136,12 @@
         <div class="pills" id="world-tabs" role="group" aria-label="Part"></div>
         <input id="world-q" type="search" autocomplete="off" aria-label="Search" placeholder="">
         <button class="ready-btn" id="world-ready" type="button" aria-pressed="false" data-zh="只看已有課程" data-en="Only with lessons"></button>
+        <label class="sel"><span data-zh="顯示" data-en="Show"></span> <select id="world-show"></select></label>
+        <label class="sel"><span data-zh="排序" data-en="Sort"></span> <select id="world-sort"></select></label>
       </div>
       <p class="world-key"><span class="ci ready"><b data-zh="已有課程" data-en="Lesson ready"></b></span> <span class="ci soon"><b data-zh="即將推出" data-en="Coming soon"></b></span></p>
       <div id="world-body"><div id="world-list"></div></div>
+      <dialog id="world-card" class="wcard"><button class="wcard-x" id="world-card-close" type="button" aria-label="Close">×</button><div id="world-card-body"></div></dialog>
     </div>
   </section>
 
@@ -343,6 +346,7 @@
 <script src="../assets/js/kt-site.js"></script>
 <script src="../assets/js/kt-figure.js"></script>
 <script src="../assets/js/kt-catalogue-data.js"></script>
+<script src="../assets/js/kt-catalogue-info.js"></script>
 <script src="../assets/js/kt-catalogue.js"></script>
 <script>
 (function () {

@@ -210,3 +210,23 @@ a.ci.ready:hover { background: var(--sage-pale); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .found, .none { color: var(--ink-2); font-size: 14px; margin: 0 0 12px; }
 @media (max-width: 640px) { .gc { display: none; } .world-bar input { max-width: none; } }
+
+.sel { display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--f-ui); color: var(--ink-2); }
+.sel select { padding: 9px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); font: 500 13px var(--f-ui); color: var(--ink); max-width: 210px; }
+button.ci { border: 0; cursor: pointer; text-align: start; font: inherit; }
+button.ci.soon { border: 1.5px dashed rgba(114, 121, 116, .4); }
+.ci .bd { align-self: flex-start; margin-top: 3px; padding: 1px 7px; border-radius: 999px; background: var(--terra-pale); color: #7C2E19; font: 700 10px var(--f-ui); letter-spacing: .03em; }
+.ci .bd.w { background: var(--bg-high); color: var(--ink-2); }
+.ci.oly { box-shadow: inset 0 0 0 1.5px rgba(168, 78, 55, .35); }
+.ci.ready.oly { box-shadow: inset 0 0 0 1.5px rgba(54, 87, 73, .4); }
+.wcard { border: 0; border-radius: 22px; padding: 26px 26px 22px; max-width: min(560px, 92vw); width: 100%; box-shadow: var(--sh-2); background: var(--card); color: var(--ink); font-family: var(--f-ui); }
+.wcard::backdrop { background: rgba(24, 34, 45, .45); }
+.wcard h3 { margin: 0 28px 6px 0; font: 600 22px/1.25 var(--f-serif); }
+.wcard .cd { margin: 0 0 12px; color: var(--ink-2); font-size: 14px; }
+.wcard .cl { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.wcard .cl b { color: var(--ink); }
+.wcard .cs { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.wcard .src a { color: var(--sage); }
+.wcard .cl-btn { display: inline-block; margin: 4px 0 6px; }
+.wcard-x { position: absolute; top: 10px; inset-inline-end: 14px; border: 0; background: none; font: 400 28px/1 var(--f-ui); color: var(--muted); cursor: pointer; }
+.world .ph { margin: 22px 0 8px; font: 600 17px var(--f-serif); color: var(--ink); }
