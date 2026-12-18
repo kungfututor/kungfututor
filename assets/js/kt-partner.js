@@ -45,17 +45,11 @@
       var r = reach(O.shN, want, F.DIM.upper * sc, F.DIM.fore * sc);
       hand = r.h; elbow = r.e;
     }
-    var wd = 7.5 * sc, out = '';
-    out += S.poly([O.hipF, O.kF, O.aF, O.tF], COL_F, wd);
-    out += S.poly([O.shF, O.eF, O.hF], COL_F, wd);
-    out += S.poly([O.hipN, O.kN, O.aN, O.tN], COL, wd);
-    out += S.poly([O.hip, O.sh], COL, wd);
-    out += S.circle(O.head, F.DIM.head * sc, '#fff', COL, 3.2);
-    out += S.poly([O.shN, elbow, hand], COL, wd);
+    O.hN = hand; O.eN = elbow;
+    var out = F.mannequin(O, {}, sc, F.PAL.opp, F.PAL.oppFar, F.jointsOn());
     if (opt.grab && p.g > 0.5) out += S.circle(hand, 5, COL, '#fff', 1.5);
     if (opt.gloves) out = S.circle(O.hF, 6.5 * sc, COL_F, '#fff', 1.2) + out + S.circle(hand, 6.5 * sc, COL, '#fff', 1.2);
     if (opt.wraps) out = S.circle(O.hF, 4.2 * sc, '#F4EFE6', COL_F, 1.6) + out + S.circle(hand, 4.2 * sc, '#F4EFE6', COL, 1.6);
-    O.hN = hand; O.eN = elbow;
     return { svg: out, O: O };
   }
 

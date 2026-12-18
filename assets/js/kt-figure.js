@@ -244,6 +244,60 @@
     mid: function (a, b, k) { k = k === undefined ? 0.5 : k; return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; },
     col: COL
   };
+  /* ---- the KungfuTutor mannequin (the owner's stickman, 18 Dec 2026) ----
+   * A hollow ring head, a small neck ball, thin tubes for the limbs, a ball at every joint (shoulder, elbow, wrist, hip, knee, ankle),
+   * a forked hand (the wrist splits the hand from the forearm) and a pad for the foot (the ankle-to-toe line is the foot angle).
+   * The solver still gives the same points (elbow, hand end, knee, ankle, toe), so balance and contact checks are untouched.
+   * The wrist sits 80% of the way from elbow to hand end. An optional pose key wN / wF (degrees) bends the wrist.
+   * Turn the balls off with clip.joints = false, KTFigure.joints = false, or ?joints=0 in the address. */
+  var JOINTS_ON = !/[?&]joints=0/.test(w.location && w.location.search || '');
+  var PAL = {
+    main:    { fill: '#F7F8FA', line: '#3A3F4E', ball: '#FFFFFF' },
+    far:     { fill: '#DDE0E6', line: '#6E7484', ball: '#EEF0F3' },
+    farDark: { fill: '#C2C7D2', line: '#464C5C', ball: '#D5D9E1' },
+    opp:     { fill: '#CBD0D9', line: '#737A8B', ball: '#DADEE5' },
+    oppFar:  { fill: '#E1E4EA', line: '#9096A4', ball: '#ECEEF2' }
+  };
+  function rotv(v, deg) { var a = Math.atan2(v.x, v.y) + deg * D2R, L = Math.sqrt(v.x * v.x + v.y * v.y); return { x: L * Math.sin(a), y: L * Math.cos(a) }; }
+  function unit(a, b) { var dx = b.x - a.x, dy = b.y - a.y, L = Math.sqrt(dx * dx + dy * dy) || 1; return { x: dx / L, y: dy / L }; }
+  function ball(c, r, pal) {
+    return S.circle(c, r, pal.ball, pal.line, 1.2) + S.circle({ x: c.x - r * 0.32, y: c.y - r * 0.34 }, r * 0.28, '#fff', 'none', 0, ' opacity="0.95"');
+  }
+  // one limb side: the tubes first (outline, then fill), then its balls
+  function side(J, pose, sd, pal, sc, balls) {
+    var e = J['e' + sd], h = J['h' + sd], k = J['k' + sd], an = J['a' + sd], t = J['t' + sd], sh = J['sh' + sd], hp = J['hip' + sd];
+    var tw = 3.7 * sc, ol = tw + 2.2, R = 6.4 * sc;
+    var wr = { x: e.x + (h.x - e.x) * 0.8, y: e.y + (h.y - e.y) * 0.8 };
+    var d = unit(e, h), bend = pose['w' + sd] || 0; if (bend) d = unit({ x: 0, y: 0 }, rotv(d, bend));
+    var bs = { x: wr.x + d.x * 3 * sc, y: wr.y + d.y * 3 * sc }, pr = 6.6 * sc;
+    var p1 = rotv(d, 24), p2 = rotv(d, -24);
+    var f1 = { x: bs.x + p1.x * pr, y: bs.y + p1.y * pr }, f2 = { x: bs.x + p2.x * pr, y: bs.y + p2.y * pr };
+    var fw = tw * 1.7;
+    var out = '', fill = '';
+    out += S.poly([hp, k, an], pal.line, ol) + S.line(an, t, pal.line, fw + 2.4);
+    out += S.poly([sh, e, wr, bs], pal.line, ol) + S.line(bs, f1, pal.line, tw * 0.8 + 2.4) + S.line(bs, f2, pal.line, tw * 0.8 + 2.4);
+    fill += S.poly([hp, k, an], pal.fill, tw) + S.line(an, t, pal.fill, fw);
+    fill += S.poly([sh, e, wr, bs], pal.fill, tw) + S.line(bs, f1, pal.fill, tw * 0.8) + S.line(bs, f2, pal.fill, tw * 0.8);
+    var b = '';
+    if (balls) [[sh, R], [e, R * 0.92], [wr, R * 0.7], [hp, R], [k, R * 0.92], [an, R * 0.8]].forEach(function (q) { b += ball(q[0], q[1], pal); });
+    return { tubes: out + fill, balls: b };
+  }
+  function mannequin(J, pose, sc, palN, palF, balls, headSvgOff) {
+    var tw = 3.7 * sc, R = 6.4 * sc, g = '';
+    var F = side(J, pose, 'F', palF, sc, balls), N = side(J, pose, 'N', palN, sc, balls);
+    g += F.tubes + F.balls + N.tubes;
+    var hd = J.head, sh = J.sh, hr = DIM.head * sc, rw = 3.8 * sc, u = unit(hd, sh), nk = { x: hd.x + u.x * hr, y: hd.y + u.y * hr };
+    var torso = [J.hipN, J.hipF, J.hip, J.sh, J.shF, J.shN];
+    g += S.poly(torso, palN.line, tw + 2.2) + S.line(sh, nk, palN.line, tw * 0.9 + 2.2);
+    g += S.poly(torso, palN.fill, tw) + S.line(sh, nk, palN.fill, tw * 0.9);
+    g += S.circle(hd, hr, 'none', palN.line, rw + 2.2) + S.circle(hd, hr, 'none', palN.fill, rw);
+    if (balls) {
+      g += ball(J.hip, R * 0.9, palN) + ball(sh, R * 0.9, palN);
+      g += ball({ x: sh.x + (nk.x - sh.x) * 0.5, y: sh.y + (nk.y - sh.y) * 0.5 }, R * 0.62, palN);
+    }
+    return g + N.balls;
+  }
+
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   var NS = 'http://www.w3.org/2000/svg';
@@ -271,15 +325,7 @@
     this.gWorld = el('g', {}, svg);            // everything that mirrors
     this.gGround = el('g', {}, this.gWorld);
     this.gBack = el('g', {}, this.gWorld);
-    var limb = { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
-    function L(col, parent) { var a = {}; for (var k in limb) a[k] = limb[k]; a.stroke = col; return el('polyline', a, parent); }
-    this.gFig = el('g', {}, this.gWorld);
-    this.farLeg = L(COL.far, this.gFig);
-    this.farArm = L(COL.far, this.gFig);
-    this.nearLeg = L(COL.ink, this.gFig);
-    this.torso = L(COL.ink, this.gFig);
-    this.head = el('circle', { fill: COL.paper, stroke: COL.ink }, this.gFig);
-    this.nearArm = L(COL.ink, this.gFig);
+    this.gFig = el('g', {}, this.gWorld);       // the mannequin is redrawn into this group every frame
     this.gFront = el('g', {}, this.gWorld);
     this.gInfo = el('g', {}, svg);             // labels never mirror
     var self = this;
@@ -346,20 +392,8 @@
     var st = this.poseAt(time), o = this.opt, clip = this.clip;
     var J = solve(st.pose, o);
     var sw = 7.5 * o.scale;
-    var pts = function (arr) { return arr.map(function (p) { return f(p.x) + ',' + f(p.y); }).join(' '); };
-    var farCol = clip.farColor || COL.far;
-    this.farLeg.setAttribute('stroke', farCol);
-    this.farArm.setAttribute('stroke', farCol);
-    this.farLeg.setAttribute('points', pts([J.hipF, J.kF, J.aF, J.tF]));
-    this.farArm.setAttribute('points', pts([J.shF, J.eF, J.hF]));
-    this.nearLeg.setAttribute('points', pts([J.hipN, J.kN, J.aN, J.tN]));
-    this.torso.setAttribute('points', pts([J.hipN, J.hipF, J.hip, J.sh, J.shF, J.shN]));
-    this.nearArm.setAttribute('points', pts([J.shN, J.eN, J.hN]));
-    [this.farLeg, this.farArm, this.nearLeg, this.torso, this.nearArm].forEach(function (e) { e.setAttribute('stroke-width', f(sw)); });
-    this.head.setAttribute('cx', f(J.head.x));
-    this.head.setAttribute('cy', f(J.head.y));
-    this.head.setAttribute('r', f(DIM.head * o.scale));
-    this.head.setAttribute('stroke-width', f(Math.max(2.5, 3.6 * o.scale)));
+    var jOn = JOINTS_ON && w.KTFigure && w.KTFigure.joints !== false && clip.joints !== false;
+    this.gFig.innerHTML = mannequin(J, st.pose, o.scale, PAL.main, clip.farColor ? PAL.farDark : PAL.far, jOn);
 
     // ground + moving ticks
     var gy = o.groundY, g = '';
@@ -398,5 +432,5 @@
     }
   };
 
-  w.KTFigure = { Player: Player, S: S, DIM: DIM, COL: COL, VB: VB, solve: solve, balance: balance, balanceClip: balanceClip, comX: comX, support: support };
+  w.KTFigure = { joints: true, mannequin: mannequin, PAL: PAL, jointsOn: function () { return JOINTS_ON && w.KTFigure.joints !== false; }, Player: Player, S: S, DIM: DIM, COL: COL, VB: VB, solve: solve, balance: balance, balanceClip: balanceClip, comX: comX, support: support };
 })(window);
