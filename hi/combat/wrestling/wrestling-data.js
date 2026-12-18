@@ -93,6 +93,27 @@
     return S.poly([J.hip, J.sh], col, 9.5 * sc) + S.circle(J.hip, 4 * sc, col, '#fff', 1.2);
   }
 
+  // Wrist (wN/wF), foot (ftN/ftF) and hand-shape (hsN/hsF) detail, added 18 Dec 2026. `base` goes on every frame of the move (so a hand shape
+  // never starts changing a segment early); a value already written in the frame wins; `list` gives the key-frame changes, one entry per frame.
+  function detail(id, base, list) {
+    var fr = CLIPS[id].frames;
+    for (var i = 0; i < fr.length; i++) fr[i].p = m(base, fr[i].p, (list && list[i]) || {});
+  }
+  var BR = { hsN: 'relaxed', hsF: 'relaxed', wN: 0, wF: 0 };
+  var GR = { hsN: 'grip', hsF: 'grip' }, OP = { hsN: 'open', hsF: 'open' }, FI = { hsN: 'fist', hsF: 'fist' };
+  // stance: open hands up in front; hand fighting = taking hold of wrists and head (caption)
+  detail('stance', BR, [OP, OP, OP, GR, OP]);
+  // double leg: hands open while reaching, locked behind both thighs (caption "grab behind both thighs")
+  detail('double', BR, [OP, OP, OP, GR, null]);
+  // sprawl: the hands press down flat on their head and shoulders (caption); wrist bent back to lie flat (assumption)
+  detail('sprawl', BR, [OP, OP, { hsN: 'open', hsF: 'open', wN: 40, wF: 40 }, { hsN: 'open', hsF: 'open', wN: 40, wF: 40 }, OP]);
+  detail('armdrag', BR, [OP, GR, GR, null, GR]);
+  detail('bodylock', BR, [OP, OP, GR, GR, null]);
+  detail('gutwrench', BR, [null, GR, GR, null]);
+  // stand-up from hands and knees: both hands flat on the mat, wrist bent right back with the fingers forward (assumption: a flat palm needs about 60 degrees)
+  detail('standup', BR, [{ hsN: 'open', hsF: 'open', wN: 60, wF: 60 }, { hsN: 'open', hsF: 'open', wN: 30, wF: 30 }, GR, OP]);
+  detail('halfnelson', BR, [null, { hsN: 'open', hsF: 'grip' }, { hsN: 'open', hsF: 'grip' }, null]);
+
   function makeClip(s, view, level, lang) {
     var src = CLIPS[s.id], pace = level < 1 ? 1.8 : 1;
     return {

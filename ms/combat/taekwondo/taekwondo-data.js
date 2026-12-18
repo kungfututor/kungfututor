@@ -79,8 +79,8 @@
       { d: 700, p: P({ ox: OX - 6 }), c: cap('站架', 'Stance') },
       { d: 150, p: P({ t: -10, fF: { x: 60, y: 60 }, ftF: 120, ftN: 70, ox: OX - 6 }) },   // the straight leg swings up on an arc (not folded in past the hip)
       { d: 180, p: P({ t: -18, fF: { x: 84, y: 4 }, ftF: 140, ftN: 70, ox: OX - 6 }) },
-      { d: 200, p: P({ t: -16, fF: { x: 30, y: -80 }, ftF: 160, ftN: 70, ox: OX - 6 }), c: cap('後腿伸直往上抬過頭', 'Swing the straight rear leg up higher than the head') },
-      { d: 200, p: P({ t: -22, h: 6, fF: { x: 70, y: -48 }, ftF: 150, ox: OX - 12, ot: -4, oh: 14, hit: 1 }), e: 'out', c: cap('腳跟往下劈在對方頭部（頭部 3 分）', 'Chop the heel down onto the head (head kick: 3 points)') },
+      { d: 200, p: P({ t: -32, fF: { x: 30, y: -80 }, ftF: 160, ftN: 70, ox: OX - 6 }), c: cap('後腿伸直往上抬過頭', 'Swing the straight rear leg up higher than the head') },
+      { d: 200, p: P({ t: -32, h: 6, fF: { x: 70, y: -48 }, ftF: 150, ox: OX - 12, ot: -4, oh: 14, hit: 1 }), e: 'out', c: cap('腳跟往下劈在對方頭部（頭部 3 分）', 'Chop the heel down onto the head (head kick: 3 points)') },
       { d: 220, p: P({ t: -4, fF: { x: 40, y: 60 }, ftF: 90, ox: OX - 2 }), c: cap('順勢落到前面', 'Let it land in front') },
       { d: 600, p: P({ ox: OX + 34, x: X0 + 36, fN: { x: -10, y: 85 }, fF: { x: 26, y: 85 } }), c: cap('換成另一邊的站架', 'You end in the opposite stance') }
     ] },
@@ -97,7 +97,7 @@
       { d: 160, p: P({ fF: { x: -20, y: 60 }, ftF: 60, ox: OX }) },
       { d: 260, p: P({ face: -1, t: 10, fN: { x: -26, y: 85 }, fF: { x: 6, y: 58 }, ftN: 70, ftF: 60, ox: OX }), c: cap('以前腳為軸快速轉身，後腳離地', 'Spin fast on the lead foot, the rear foot leaving the floor') },
       { d: 200, p: P({ face: -1, t: 30, fN: { x: -22, y: 85 }, ftN: 70, fF: { x: -60, y: -40 }, ftF: 10, ox: OX }), c: cap('腿伸直往後上方甩出', 'Swing the straightening leg up and round behind you') },
-      { d: 180, p: P({ face: -1, t: 40, fN: { x: -18, y: 85 }, ftN: 70, fF: { x: -76, y: -52 }, ftF: -20, ox: OX, ot: 4, oh: 20, hit: 1 }), e: 'out', c: cap('腳跟勾中頭部（轉身踢頭 6 分）', 'Hook the heel across the head (turning head kick: 6 points)') },
+      { d: 180, p: P({ face: -1, t: 48, fN: { x: -18, y: 85 }, ftN: 70, fF: { x: -76, y: -52 }, ftF: -20, ox: OX, ot: 4, oh: 20, hit: 1 }), e: 'out', c: cap('腳跟勾中頭部（轉身踢頭 6 分）', 'Hook the heel across the head (turning head kick: 6 points)') },
       { d: 240, p: P({ face: -1, t: 16, fN: { x: -22, y: 85 }, ftN: 70, fF: { x: -16, y: 40 }, ftF: 60, ox: OX + 10 }), c: cap('收腿', 'Recoil the leg') },
       { d: 320, p: P({ fN: { x: 26, y: 85 }, fF: { x: -55, y: 70 }, ftF: 60, ftN: 70, ox: OX + 10 }), c: cap('腳不落地，繼續轉回正面', 'Keep the foot up and turn back to face them') },
       { d: 220, p: P({ x: X0 + 22, fN: { x: 4, y: 85 }, fF: { x: -48, y: 85 }, ftF: 70, ox: OX + 10 }), c: cap('後腳放回原位', 'Set the rear foot down behind you') },
@@ -105,6 +105,14 @@
       { d: 400, p: P({ ox: OX + 10 }) }
     ] }
   };
+
+  // hand shape and wrist per key frame (18 Dec 2026): setHands(id, {frame: {hsN, hsF, wN, wF}}) - a value holds until the next one given
+  function setHands(id, spec) { var cur = {}; CLIPS[id].frames.forEach(function (fr, i) { var s = spec[i]; if (s) for (var k in s) cur[k] = s[k]; fr.p = m(fr.p, cur); }); }
+  function wrap(a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
+  var FISTS = { hsN: 'fist', hsF: 'fist' }, CUP = { hsN: 'claw', hsF: 'claw' }, OPEN = { hsN: 'open', hsF: 'open' };
+  // sparring hands are closed fists in every move
+  Object.keys(CLIPS).forEach(function (id) { setHands(id, { 0: FISTS }); });
+
 
   // 3D only (the drawing ignores them): wy turns chest and hips (wyh 1 = the hips right over) and fyN / fyF pivot the
   // standing foot with them — the side kick turns away from its kicking (near) side, the roundhouses towards it

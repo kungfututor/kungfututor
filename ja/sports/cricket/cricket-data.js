@@ -61,8 +61,8 @@
   /* ---------- 4. the pull shot ---------- */
   function pullClip() {
     return [{ d: 400, p: m(LIFT, { bx: 440, bh: 150, bv: 1 }), c: cap('提拍，看到一顆短球', 'Bat up; the ball is short') },
-      { d: 260, p: m({ x: 146, t: 12, h: -16, ra: -170, bx: 380, bh: 10, bv: 1 }, legs([12, -16], [36, 2]), two([-60, 150])), c: cap('後腳往後、往內踏，球拍舉高', 'Step back and across with the back foot, bat up high') },
-      { d: 220, p: m({ x: 140, t: 10, h: -14, ra: -165, bx: 300, bh: 120, bv: 1 }, legs([16, -18], [34, -2]), two([-70, 150])), c: cap('重心在後腳，眼睛看著彈起的球', 'Weight on the back foot, eyes on the rising ball') },
+      { d: 260, p: m({ x: 146, t: 12, h: -16, ra: -170, bx: 380, bh: 10, bv: 1 }, legs([12, -16], [36, 2]), two([-4, 140])), c: cap('後腳往後、往內踏，球拍舉高', 'Step back and across with the back foot, bat up high') },
+      { d: 220, p: m({ x: 140, t: 10, h: -14, ra: -165, bx: 300, bh: 120, bv: 1 }, legs([16, -18], [34, -2]), two([-4, 140])), c: cap('重心在後腳，眼睛看著彈起的球', 'Weight on the back foot, eyes on the rising ball') },
       { d: 160, p: m({ x: 140, t: 10, h: -12, face: 0.7, ra: 100, bat: 1, bv: 1 }, legs([16, -18], [34, -2]), two([70, 90])), c: cap('雙臂伸直，在身前、腰到胸的高度擊球，同時轉動臀部', 'Arms out straight, meet the ball in front between waist and chest height while the hips turn') },
       { d: 260, p: m({ x: 140, t: 8, h: -12, face: 0.35, ra: -105, bx: 340, bh: 6, bv: 1 }, legs([16, -18], [34, -2]), two([30, 140])), c: cap('擊球時手腕翻轉壓下拍面，讓球貼地；收拍繞到肩後', 'Roll the wrists over at contact to keep the ball down; the bat wraps round the shoulder') },
       { d: 600, p: m({ x: 140, t: 8, h: -12, face: 0.35, ra: -105, bv: 0 }, legs([16, -18], [34, -2]), two([30, 140])), c: cap('定住平衡的收拍姿勢', 'Hold a balanced finish') },
@@ -97,9 +97,36 @@
       { d: 20, p: m(GIVE, { t: 6 }, legs([10, -6], [14, -4]), arms([14, 130], [10, 134])) }];       // a near cut back to the start
   }
 
+  /* dress(id, F): wrist, hand-shape and foot detail for every move (added 18 Dec 2026).
+   * Batting moves: both hands grip the handle, each wrist turns the hand to follow the bat in it (bat angle `ra` against the forearm, kept inside the
+   * wrist's range). Bowling and catching: per-frame tables, index = frame. w = [near, far] wrist bend in degrees from the forearm line;
+   * ft = [near, far] foot turned from flat to the shin (minus = toes pointed, plus = toes pulled up); hs = [near, far] hand shape. */
+  function wrapA(a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
+  function clampW(v) { return Math.max(-70, Math.min(80, v)); }
+  var DETAIL = {
+    bowling: {
+      hs: [['grip', 'relaxed'], ['grip', 'open'], ['grip', 'point'], ['grip', 'relaxed'], ['grip', 'relaxed'], ['open', 'relaxed'], ['relaxed', 'relaxed'], ['relaxed', 'relaxed']],
+      w: [[0, 0], [0, 0], [0, 0], [0, 0], [-30, 0], [-25, 0], [-20, 0], [-20, 0]],
+      ft: [[0, -25], [-20, -20], [0, 10], [-30, 0], [-30, 0], [-30, 0], [-30, 0], [-30, 0]] },
+    catching: {
+      hs: [['relaxed', 'relaxed'], ['relaxed', 'relaxed'], ['open', 'open'], ['claw', 'claw'], ['grip', 'grip'], ['grip', 'grip'], ['grip', 'grip']],
+      w: [[0, 0], [0, 0], [0, 0], [15, 15], [15, 15], [0, 0], [0, 0]],
+      ft: [[0, 0], [0, -20], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]] }
+  };
+  function dress(id, F) {
+    var T = DETAIL[id] || {}, bat = !T.hs, n = F.length;
+    F.forEach(function (fr, i) {
+      var p = fr.p, j = i === n - 1 ? i - 1 : i;
+      if (bat) { p.wN = clampW(wrapA(p.ra - p.sl)); p.wF = clampW(wrapA(p.ra - p.fl)); p.hsN = 'grip'; p.hsF = 'grip'; return; }
+      var hs = T.hs[j] || [], w = T.w[j] || [0, 0], d = T.ft[j] || [0, 0];
+      p.hsN = hs[0] || 'relaxed'; p.hsF = hs[1] || 'relaxed'; p.wN = w[0]; p.wF = w[1];
+      p.ftN = (p.tl || 0) + 90 + d[0]; p.ftF = (p.bl || 0) + 90 + d[1];
+    });
+    return F;
+  }
   function clips(id) {
-    return id === 'stance' ? stanceClip() : id === 'defence' ? defenceClip() : id === 'drive' ? driveClip() :
-      id === 'pull' ? pullClip() : id === 'bowling' ? bowlingClip() : catchClip();
+    return dress(id, id === 'stance' ? stanceClip() : id === 'defence' ? defenceClip() : id === 'drive' ? driveClip() :
+      id === 'pull' ? pullClip() : id === 'bowling' ? bowlingClip() : catchClip());
   }
 
   /* bat: handle from the top hand down past the bottom (near) hand, then a flat blade along `ra` */

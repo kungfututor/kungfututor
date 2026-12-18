@@ -106,7 +106,7 @@
     var catchF = pt(WALL_X - 7, L4.ht.y - 1);                                            // the far hand matches the same hold, just under the near hand
     var hang = Q(255, 53, -2, -4, L4.ht, catchF, L4.fc, L4.fd);
     return [{ d: 520, p: Q(250, 128, 12, -20, L4.a, L4.b, L4.fa, L4.fb), c: cap('雙腳踩高，雙手抓好起步點，眼睛盯著目標手點', 'Feet up high, hands on the start holds, eyes on the target hold') },
-      { d: 420, p: Q(244, 138, 16, -32, L4.a, L4.b, L4.fa, L4.fb), c: cap('往下沉：屈膝、髖部下沉、手臂伸直，像彈簧一樣蓄力', 'Sink: bend the knees, drop the hips onto straight arms and load like a spring') },
+      { d: 420, p: Q(244, 136, 16, -32, L4.a, L4.b, L4.fa, L4.fb), c: cap('往下沉：屈膝、髖部下沉、手臂伸直，像彈簧一樣蓄力', 'Sink: bend the knees, drop the hips onto straight arms and load like a spring') },
       { d: 220, p: Q(267, 68, -2, -24, L4.a, L4.b, [L4.fa, 70], [L4.fb, 70]), e: 'out', c: cap('雙腿爆發蹬伸，手臂把身體拉向岩壁', 'Drive hard with the legs; the arms pull the body into the wall') },
       { d: 240, p: Q(271, 25, 0, -14, L4.ht, pt(286, -26), { ank: pt(280, 104), ft: 40 }, { ank: pt(276, 110), ft: 40 }), e: 'out', c: cap('在最高點（「死點」）放手，抓住目標手點', 'Let go at the top of the move (the dead point) and catch the target hold') },
       { d: 420, p: hang, c: cap('手臂伸直吸收擺盪，雙腳踩回岩壁', 'Absorb the swing on straight arms and get the feet back on the wall') },
@@ -124,7 +124,7 @@
       { d: 300, p: Q(240, 120, 6, 16, pt(272, 70), pt(268, 74), [pt(262, 176), 70], [pt(258, 180), 70]), e: 'in', c: cap('離墊子不高時放手，輕輕推離岩壁，看著落點', 'When the mat is close, let go, push gently off the wall and look at where you land') },
       { d: 380, p: Q(228, 140, 30, 10, pt(268, 118), pt(266, 122), matToe(258), matToe(254)), c: cap('雙腳同時落地、膝蓋彎曲，手臂往前不要撐地', 'Land on both feet with bent knees; arms forward, do not reach back for the mat') },
       { d: 420, p: Q(213, MT - 5, -22, 20, pt(244, 150), pt(242, 152), matToe(254), matToe(250)), c: cap('順勢坐下往後', 'Sit down and go with it backwards') },
-      { d: 460, p: Q(185, MT - 21, -92, 60, pt(172, 158), pt(170, 160), [pt(230, 120), 140], [pt(226, 122), 140]), c: cap('圓背往後滾到背上，收下巴、手不往後撐', 'Roll back onto your rounded back, chin tucked, hands not reaching back') },
+      { d: 460, p: Q(185, MT - 21, -92, 52, pt(172, 158), pt(170, 160), [pt(230, 120), 140], [pt(226, 122), 140]), c: cap('圓背往後滾到背上，收下巴、手不往後撐', 'Roll back onto your rounded back, chin tucked, hands not reaching back') },
       { d: 700, p: lie, c: cap('躺在墊子上停住，確認沒事再起身', 'Lie still on the mat and check you are fine before getting up') },
       { d: 20, p: lie }];
   }
@@ -134,7 +134,7 @@
   var L6 = { s1: H(80, RED), sf1: F(166, RED), s2: H(28, RED), sf2: F(140, RED), s3: H(-30, RED) };
   function speedClip() {
     var top = Q(267, 52, 0, -10, L6.s3, L6.s2, L6.sf2, { ank: pt(270, 134), ft: 50 });
-    return [{ d: 600, p: Q(248, 126, 12, -22, L6.s1, pt(236, 104), floorToe(274), L6.sf1), c: cap('預備：一手抓第一個手點、一腳踩第一個腳點，另一腳在地上', 'Set: one hand on the first hold, one foot on the first foothold, the other foot on the ground') },
+    return [{ d: 600, p: Q(248, 126, 12, -22, L6.s1, pt(238, 106), floorToe(274), L6.sf1), c: cap('預備：一手抓第一個手點、一腳踩第一個腳點，另一腳在地上', 'Set: one hand on the first hold, one foot on the first foothold, the other foot on the ground') },
       { d: 260, p: Q(254, 98, 8, -24, L6.s1, L6.s2, [pt(284, 170), 60], L6.sf1), e: 'out', c: cap('聽到訊號就爆發：腳點的腳用力蹬，另一手直接衝向下一個點', 'On the signal, explode: drive off the foothold and throw the free hand at the next hold') },
       { d: 240, p: Q(252, 86, 10, -14, L6.s1, L6.s2, L6.sf2, [L6.sf1, 70]), c: cap('地上的腳直接上到第二個腳點', 'The ground foot goes straight up to the next foothold') },
       { d: 260, p: top, e: 'out', c: cap('手腳不停，一路往上推', 'Keep the hands and feet moving and keep pushing upwards') },
@@ -142,6 +142,18 @@
       { d: 20, p: top }];
   }
 
+  /* hands (the owner's order: wrist and hand shape must be detailed). A hand that is on a hold curls over it ('claw': fingers
+   * hooked round the hold); a hand that is reaching, throwing or catching in the air is open (captions: reach, throw the free
+   * hand, catch the hold). The wrist is left straight (the hold sits in line with the forearm on these straight-arm hangs).
+   * Feet and ankles were already set pose by pose in this file (standing on an edge 95, toes pointed in the air). */
+  function hands(F) {
+    F.forEach(function (f) {
+      var p = f.p; p.wN = 0; p.wF = 0;
+      p.hsN = p.hN && Math.abs(p.hN.x - (WALL_X - 5.5)) < 0.01 ? 'claw' : 'open';
+      p.hsF = p.hF && Math.abs(p.hF.x - (WALL_X - 5.5)) < 0.01 ? 'claw' : 'open';
+    });
+    return F;
+  }
   var CLIPS = { quiet: quietClip, highstep: highstepClip, flag: flagClip, dyno: dynoClip, fall: fallClip, speed: speedClip };
 
   /* The key poses put each hand and toe on its hold. Between two key poses the hips travel in a straight line, and on the
@@ -211,7 +223,7 @@
   }
 
   function makeClip(s, view, level, lang) {
-    var F0 = CACHE[s.id] || (CACHE[s.id] = refine(CLIPS[s.id](), s.id === 'fall')), sc = SCALE[s.id], cx = 210, speed = s.id === 'speed', H0 = HOLDS[s.id];
+    var F0 = CACHE[s.id] || (CACHE[s.id] = refine(hands(CLIPS[s.id]()), s.id === 'fall')), sc = SCALE[s.id], cx = 210, speed = s.id === 'speed', H0 = HOLDS[s.id];
     return {
       scale: sc, base: { x: 250, y: 120, t: 0, h: 0, lift: 0, ftN: 95, ftF: 95, kbN: 1, kbF: 1 }, cx: cx, ticks: false, advance: 0,
       labelAt: [140, 34], still: 0.3, frames: F0,

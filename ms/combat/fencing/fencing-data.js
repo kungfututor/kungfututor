@@ -121,6 +121,20 @@
     ] }
   };
 
+  // hand shape and wrist per key frame (18 Dec 2026): setHands(id, {frame: {hsN, hsF, wN, wF}}) - a value holds until the next one given
+  function setHands(id, spec) { var cur = {}; CLIPS[id].frames.forEach(function (fr, i) { var s = spec[i]; if (s) for (var k in s) cur[k] = s[k]; fr.p = m(fr.p, cur); }); }
+  function wrap(a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
+  var FISTS = { hsN: 'fist', hsF: 'fist' }, CUP = { hsN: 'claw', hsF: 'claw' }, OPEN = { hsN: 'open', hsF: 'open' };
+  // The weapon hand grips the weapon: the wrist is the angle between the forearm and the blade; the back hand is relaxed
+  Object.keys(CLIPS).forEach(function (id) {
+    CLIPS[id].frames.forEach(function (fr) { var p = fr.p; p.hsN = 'grip'; p.hsF = 'relaxed'; p.wN = Math.max(-75, Math.min(75, wrap(p.bk - p.sl))); });
+  });
+  // steps: the front foot lands heel first (toes up) - caption of the advance; a lifted back foot hangs relaxed, slightly pointed
+  ['advance', 'retreat'].forEach(function (id) {
+    CLIPS[id].frames.forEach(function (fr) { var p = fr.p; if (p.fN && p.fN.y < 72) p.ftN = id === 'advance' ? 112 : 105; if (p.fF && p.fF.y < 72) p.ftF = 72; });
+  });
+
+
   function makeClip(s, view, level, lang) {
     var src = CLIPS[s.id], pace = level < 1 ? 1.8 : 1;
     return {

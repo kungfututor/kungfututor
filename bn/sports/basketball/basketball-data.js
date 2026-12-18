@@ -153,9 +153,47 @@
       { d: 700, p: E, c: cap('停下時仍是防守姿勢，擋在對手和籃框之間', 'Stop in the same stance, between your player and the basket') }]);
   }
 
+  /* dress(id, F): wrist and hand-shape detail for every move (added 18 Dec 2026). Feet were already set by hand (ftN / ftF) in every pose.
+   * Tables are per frame: w = [near, far] wrist bend in degrees from the forearm line (minus = hand folded down / forward, plus = hand cocked back),
+   * hs = [near, far] hand shape. A held ball gets 'claw' (fingers spread round the ball, as the chest-pass caption says); a free hand is open or relaxed.
+   * unwrap(F): the elbow-forearm angles are carried the short way round between frames, so an arm bends the way an elbow bends (never through a hyper-extended arm). */
+  var DETAIL = {
+    stance: { hs: [['claw', 'claw']] },
+    dribble: {
+      hs: [['claw', 'open'], ['claw', 'open'], ['claw', 'open'], ['claw', 'open'], ['claw', 'open'], ['claw', 'open'], ['claw', 'open'], ['claw', 'claw'], ['claw', 'claw']],
+      w: [[10, 0], [-35, 0], [-15, 0], [10, 0], [-35, 0], [-15, 0], [10, 0], [15, 15], [15, 15]] },
+    chest: {
+      hs: [['claw', 'claw'], ['claw', 'claw'], ['claw', 'claw'], ['open', 'open'], ['open', 'open']],
+      w: [[20, 20], [20, 20], [-30, -30], [-45, -45], [-50, -50]] },
+    layup: {
+      hs: [['claw', 'relaxed'], ['claw', 'claw'], ['claw', 'claw'], ['claw', 'relaxed'], ['claw', 'relaxed'], ['open', 'relaxed'], ['relaxed', 'relaxed'], ['relaxed', 'relaxed']],
+      w: [[-20, 0], [15, 15], [20, 20], [30, 0], [-10, 0], [-30, 0], [0, 0], [0, 0]] },
+    shot: {
+      hs: [['claw', 'claw'], ['claw', 'claw'], ['claw', 'open'], ['claw', 'open'], ['relaxed', 'open'], ['relaxed', 'open'], ['relaxed', 'open']],
+      w: [[10, 10], [45, 10], [45, 10], [0, 10], [-65, 0], [-65, 0], [-65, 0]] },
+    defence: { hs: [['open', 'open']] }
+  };
+  function unwrap(F) {
+    var prev = null;
+    F.forEach(function (fr) {
+      if (prev) ['su', 'sl', 'fu', 'fl'].forEach(function (k) {
+        if (typeof fr.p[k] === 'number' && typeof prev[k] === 'number') { var d = fr.p[k] - prev[k]; fr.p[k] -= 360 * Math.round(d / 360); }
+      });
+      prev = fr.p;
+    });
+    return F;
+  }
+  function dress(id, F) {
+    var T = DETAIL[id] || {}, n = F.length;
+    F.forEach(function (fr, i) {
+      var j = i === n - 1 ? i - 1 : i, hs = (T.hs && (T.hs[j] || T.hs[0])) || [], w = (T.w && T.w[j]) || [0, 0];
+      fr.p.hsN = hs[0] || 'relaxed'; fr.p.hsF = hs[1] || 'relaxed'; fr.p.wN = w[0]; fr.p.wF = w[1];
+    });
+    return F;
+  }
   function clips(id) {
-    return id === 'stance' ? stanceClip() : id === 'dribble' ? dribbleClip() : id === 'chest' ? chestClip() :
-      id === 'layup' ? layupClip() : id === 'shot' ? shotClip() : defenceClip();
+    return dress(id, unwrap(id === 'stance' ? stanceClip() : id === 'dribble' ? dribbleClip() : id === 'chest' ? chestClip() :
+      id === 'layup' ? layupClip() : id === 'shot' ? shotClip() : defenceClip()));
   }
 
   /* the basket from the side: the board edge-on, the ring as a line, the net hanging below */

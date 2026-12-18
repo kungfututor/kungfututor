@@ -64,6 +64,8 @@
       var tg = { x: o[k[0]][0] - o.x, y: H - (o[k[0]][1] || 0) };
       if (dist(hip, tg) > 87.9) WARN.push('leg too short ' + k[0] + ' ' + dist(hip, tg).toFixed(1));
       var r = ik(hip, tg, 44, 44, 1); p[k[1]] = r[0]; p[k[2]] = r[1];
+      /* a foot lifted off the floor (a step) hangs relaxed with the toes slightly pointed; a foot on the floor stays flat */
+      if ((o[k[0]][1] || 0) > 5) p[k[0] === 'n' ? 'ftN' : 'ftF'] = r[1] + 90 - 20;
     });
     var sh = P(hip, 58, 180 - o.t), hd = { x: o.hand[0], y: fy - o.hand[1] };
     if (dist(sh, hd) > 57.9) WARN.push('near hand out of reach ' + dist(sh, hd).toFixed(1));
@@ -180,8 +182,20 @@
       F(700, d, cap('定住：球在自己的球桿上', 'Hold: the ball is yours'))], 60);
   }
 
+  /* dress(id, F): hand and wrist detail (added 18 Dec 2026). Both hands hold the stick ('grip'); each wrist turns the hand to follow the stick in it
+   * (stick angle `ra` against the forearm), kept inside the wrist's range. Grip lesson, frame 2: the right hand holds loosely so the stick can turn in it. */
+  function wrapA(a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
+  function clampW(v) { return Math.max(-70, Math.min(80, v)); }
+  function dress(id, F) {
+    F.forEach(function (fr, i) {
+      var p = fr.p;
+      p.wN = clampW(wrapA(p.ra - p.sl)); p.wF = clampW(wrapA(p.ra - p.fl));
+      p.hsN = id === 'grip' && i === 1 ? 'relaxed' : 'grip'; p.hsF = 'grip';
+    });
+    return F;
+  }
   function clips(id) {
-    return id === 'grip' ? gripClip() : id === 'dribble' ? dribbleClip() : id === 'push' ? pushClip() : id === 'hit' ? hitClip() : tackleClip();
+    return dress(id, id === 'grip' ? gripClip() : id === 'dribble' ? dribbleClip() : id === 'push' ? pushClip() : id === 'hit' ? hitClip() : tackleClip());
   }
 
   /* stick: a dark grip on the top third, a blue shaft and the hooked head; returns the point where the ball meets the face */

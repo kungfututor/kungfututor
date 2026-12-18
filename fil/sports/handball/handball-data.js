@@ -46,7 +46,8 @@
   var R = 10;                                                      // ball radius in figure units
   var GOAL_H = 210, GOAL_D = 100;                                  // goal 2 m high; the net about 1 m deep
   var G = { ftN: 90, ftF: 90 };
-  var CHEST = function (t) { return armsAt(t, [24, 46], [26, 48]); };
+  /* both hands at the chest: a hand 24 forward of and 18 below the shoulder, so the elbows are bent about 120 degrees (the old spot, 8 units from the shoulder, folded them to 170) */
+  var CHEST = function (t) { var sx = DIM.torso * Math.sin(t * D2R), sy = DIM.torso * Math.cos(t * D2R); return armsAt(t, [sx + 24, sy - 18], [sx + 26, sy - 16]); };
 
   /* ---------- 1. overhead shoulder pass ---------- */
   function passClip() {
@@ -55,7 +56,7 @@
     var cock = m({ t: 2, h: -4, b2: 0, bn: 1, bo: 150, bv: 1 }, G, legsAt(X + 10, 80, [X - 8, 0], [X + 36, 0]), arms([-94, 176], [82, 92]));
     var whip = m({ t: 16, h: -8, b2: 0, bn: 1, bo: 110, bv: 1, face: 0.85 }, G, legsAt(X + 20, 78, [X - 8, 4], [X + 36, 0]), arms([150, 116], [30, 120]), { ftN: 60 });
     var rel = m({ t: 24, h: -10, b2: 0, bn: 0, bo: 90, bv: 1, bx: X + 118, bh: 150 }, G, legsAt(X + 24, 76, [X - 4, 6], [X + 36, 0]), arms([96, 80], [16, 130]), { ftN: 50 });
-    var fin = m(rel, { bx: 560, bh: 150, t: 26 }, legsAt(X + 26, 76, [X + 2, 8], [X + 36, 0]), arms([30, 14], [10, 128]), { ftN: 40 });
+    var fin = m(rel, { bx: 560, bh: 150, t: 26 }, legsAt(X + 26, 76, [X + 2, 8], [X + 36, 0]), arms([30, 34], [10, 128]), { ftN: 40 });
     return hold([{ d: 500, p: set, c: cap('雙手持球在胸前，看著隊友', 'Ball in both hands at the chest, eyes on your team-mate') },
       { d: 300, p: cock, c: cap('左腳朝目標跨出，右手把球帶到肩後上方，手肘與肩同高', 'Step towards the target with the left foot and take the ball back above the right shoulder, elbow at shoulder height') },
       { d: 160, p: whip, c: cap('轉髖轉肩，手肘領先往前', 'Turn the hips and shoulders; the elbow leads forward') },
@@ -91,7 +92,7 @@
     var air = m({ t: 0, h: -10, lift: 34, b2: 0, bn: 1, bo: 150, bv: 1, x: X + 176, tu: 90, tl: 6, bu: -6, bl: -12, ftN: 80, ftF: 20 }, arms([-100, 176], [110, 120]));
     var top = m(air, { x: X + 196, lift: 48, t: 4, face: 0.85 }, arms([-60, 180], [100, 110]));
     var thr = m(air, { x: X + 210, lift: 40, t: 22, face: 1, bn: 1, bo: 110 }, arms([150, 112], [40, 110]), { tu: 70, tl: -6 });
-    var rel = m(thr, { bn: 0, x: X + 222, lift: 26, t: 30, bx: GOAL_X + 30, bh: 150 }, arms([60, 30], [20, 110]), { tu: 50, tl: -10, bu: -10, bl: -24 });
+    var rel = m(thr, { bn: 0, x: X + 222, lift: 26, t: 30, bx: GOAL_X + 30, bh: 150 }, arms([60, 64], [20, 110]), { tu: 50, tl: -10, bu: -10, bl: -24 });
     var land = m({ t: 16, h: -10, b2: 0, bn: 0, bo: 0, bv: 1, bx: GOAL_X + 70, bh: R }, G, legsAt(X + 232, 78, [X + 244, 0], [X + 222, 0]), armsAt(16, [34, 30], [30, 34]));
     return hold([{ d: 280, p: f1, c: cap('跑動中接球，眼睛看球門', 'Catch the ball on the run, eyes on the goal') },
       { d: 240, p: s1, c: cap('第 1 步：左腳落地，雙手持球', 'Step 1: the left foot lands, ball in both hands') },
@@ -135,8 +136,54 @@
       { d: 700, p: fin, c: cap('站穩後馬上找隊友發動快攻', 'Steady yourself, then look for a team-mate to start the fast break') }]);
   }
 
+  /* dress(id, F): wrist and hand-shape detail for every move (added 18 Dec 2026; the feet were already set by hand in every pose).
+   * Tables are per frame (index = frame): w = [near, far] wrist bend in degrees from the forearm line (plus = hand cocked back / fingers up,
+   * minus = hand flicked forward / down); hs = [near, far] hand shape ('claw' = fingers spread round the ball).
+   * unwrap(F): the elbow-forearm angles are carried the short way round between frames, so an elbow never swings through a straight, hyper-extended arm. */
+  var CL = ['claw', 'claw'], OP = ['open', 'open'], RX = ['relaxed', 'relaxed'], GR = ['grip', 'grip'];
+  var DETAIL = {
+    pass: { hs: [CL, ['claw', 'open'], ['claw', 'open'], ['open', 'relaxed'], RX], w: [[15, 15], [40, 0], [20, 0], [-45, 0], [-20, 0]] },
+    dribble: { hs: [['claw', 'open'], ['claw', 'open'], ['claw', 'open'], ['claw', 'open'], ['claw', 'open'], ['claw', 'open'], ['claw', 'open'], CL],
+      w: [[10, 0], [-35, 0], [-15, 0], [10, 0], [-35, 0], [-15, 0], [10, 0], [15, 15]] },
+    jumpshot: { hs: [OP, CL, ['claw', 'open'], ['claw', 'open'], ['claw', 'open'], ['claw', 'open'], ['claw', 'open'], ['open', 'relaxed'], RX],
+      w: [[0, 0], [15, 15], [35, 0], [40, 0], [40, 0], [40, 0], [10, 0], [-45, 0], [0, 0]] },
+    feint: { hs: [CL, CL, CL, CL, CL], w: [[15, 15], [15, 15], [15, 15], [15, 15], [15, 15]] },
+    keeper: { hs: [OP, OP, OP, GR, GR], w: [[10, 10], [10, 10], [30, 30], [0, 0], [0, 0]] }
+  };
+  /* The throwing arm goes from the chest to the cocked position (upper arm back, forearm up) by straightening the elbow and bending it the other
+   * way round in the picture (the shoulder turns the arm over), never by folding it flat on the way: an extra short frame in between sets that path
+   * (a frame marked keep is left as written by unwrap). */
+  function cockPath(F, i, mid, cockForearm) {
+    var fr = F[i], d = fr.d, a = { d: Math.round(d * 0.4), p: m(fr.p, mid), c: fr.c, keep: true };
+    fr.d = d - a.d; fr.p = m(fr.p, { sl: cockForearm }); fr.keep = true;
+    F.splice(i, 0, a);
+    return F;
+  }
+  function unwrap(F) {
+    var prev = null;
+    F.forEach(function (fr) {
+      if (fr.keep) { prev = fr.p; return; }
+      if (prev) ['su', 'sl', 'fu', 'fl'].forEach(function (k) {
+        if (typeof fr.p[k] === 'number' && typeof prev[k] === 'number') { var d = fr.p[k] - prev[k]; fr.p[k] -= 360 * Math.round(d / 360); }
+      });
+      prev = fr.p;
+    });
+    return F;
+  }
+  function dress(id, F) {
+    var T = DETAIL[id] || {}, n = F.length;
+    F.forEach(function (fr, i) {
+      var j = i === n - 1 ? i - 1 : i, hs = (T.hs && T.hs[j]) || RX, w = (T.w && T.w[j]) || [0, 0];
+      fr.p.hsN = hs[0]; fr.p.hsF = hs[1]; fr.p.wN = w[0]; fr.p.wF = w[1];
+    });
+    return F;
+  }
   function clips(id) {
-    return id === 'pass' ? passClip() : id === 'dribble' ? dribbleClip() : id === 'jumpshot' ? jumpshotClip() : id === 'feint' ? feintClip() : keeperClip();
+    var F = id === 'pass' ? passClip() : id === 'dribble' ? dribbleClip() : id === 'jumpshot' ? jumpshotClip() : id === 'feint' ? feintClip() : keeperClip();
+    F = dress(id, F);                                                                       // hand and wrist tables use the original frame numbers
+    if (id === 'pass') cockPath(F, 1, { su: -40, sl: 20 }, 176 - 360);
+    if (id === 'jumpshot') cockPath(F, 2, { su: -30, sl: 20 }, 150 - 360);
+    return unwrap(F);
   }
 
   /* the goal from the side: the near post at the goal line, the crossbar and the net running back behind it */

@@ -89,6 +89,14 @@
     ] }
   };
 
+  // hand shape and wrist per key frame (18 Dec 2026): setHands(id, {frame: {hsN, hsF, wN, wF}}) - a value holds until the next one given
+  function setHands(id, spec) { var cur = {}; CLIPS[id].frames.forEach(function (fr, i) { var s = spec[i]; if (s) for (var k in s) cur[k] = s[k]; fr.p = m(fr.p, cur); }); }
+  function wrap(a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
+  var FISTS = { hsN: 'fist', hsF: 'fist' }, CUP = { hsN: 'claw', hsF: 'claw' }, OPEN = { hsN: 'open', hsF: 'open' };
+  // boxing gloves: the hands are closed fists in every move (captions: "gloves by the cheeks", punches); the wrist stays in line with the forearm
+  Object.keys(CLIPS).forEach(function (id) { setHands(id, { 0: FISTS }); });
+
+
   function makeClip(s, view, level, lang) {
     var src = CLIPS[s.id], pace = level < 1 ? 1.8 : 1;
     return {

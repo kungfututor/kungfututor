@@ -13,6 +13,23 @@
   function legs(n, f) { return { tu: n[0], tl: n[1], bu: f[0], bl: f[1] }; }
   function arms(n, f) { return { su: n[0], sl: n[1], fu: f[0], fl: f[1] }; }
 
+  /* dress(F): the wrist and foot detail of every move (added 18 Dec 2026).
+   * Wrist wN: the hand is turned to follow the racket held in it (the racket angle `ra` against the forearm), kept inside the wrist's
+   * range (about 70 deg back, 80 deg forward) - the lessons describe a cocked, then snapping, then firm wrist.
+   * Foot: a frame may carry ft: [near, far] = how far the foot is turned from flat to the shin (minus = toes pointed, plus = toes pulled up);
+   * once any frame has it, every frame gets ftN / ftF so the angles roll smoothly from frame to frame. */
+  function wrapA(a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
+  function dress(F) {
+    var any = F.some(function (fr) { return fr.ft; });
+    F.forEach(function (fr) {
+      var p = fr.p, d = fr.ft || [0, 0], hs = fr.hs || [];
+      p.hsN = hs[0] || 'grip'; p.hsF = hs[1] || 'relaxed';      // hand shapes: the racket hand grips; the free hand is relaxed unless the frame says otherwise
+      if (typeof p.ra === 'number') p.wN = Math.max(-70, Math.min(80, wrapA(p.ra - (typeof p.sl === 'number' ? p.sl : 14))));
+      if (any) { p.ftN = (p.tl || 0) + 90 + d[0]; p.ftF = (p.bl || 0) + 90 + d[1]; }
+    });
+    return F;
+  }
+
   var NET_X = 500, NET_H = 160, NET_BAND = 80;                     // net 1.524 m at the centre, 0.76 m deep (0.0095 m per unit)
   var SSL_X = 292;                                                  // short service line, 1.98 m from the net
   var READY = m({ t: 14, h: -8, face: 1 }, legs([24, -16], [20, -20]), arms([30, 110], [40, 100]), { ra: 160 });
@@ -20,7 +37,7 @@
   /* ---------- 1. ready stance and split step ---------- */
   function readyClip() {
     return [{ d: 500, p: m(READY, { x: 150, bv: 0 }), c: cap('準備姿勢：雙腳與肩同寬略寬、屈膝，重心在前腳掌，球拍舉在胸前', 'Ready: feet a little wider than the shoulders, knees bent, weight on the balls of the feet, racket up in front of the chest') },
-      { d: 220, p: m(READY, { x: 150, t: 8, lift: 10 }, legs([6, -6], [4, -8])), c: cap('對手擊球的瞬間做「分腿小跳」', 'Split step: a small hop just as the opponent hits') },
+      { d: 220, p: m(READY, { x: 150, t: 8, lift: 10 }, legs([6, -6], [4, -8])), ft: [-20, -20], c: cap('對手擊球的瞬間做「分腿小跳」', 'Split step: a small hop just as the opponent hits') },
       { d: 200, p: m(READY, { x: 150, t: 18 }, legs([30, -22], [26, -26])), c: cap('雙腳同時落地、膝蓋彎曲，隨時可以往任何方向出發', 'Land on both feet with bent knees, ready to push off any way') },
       { d: 220, p: m(READY, { x: 196, t: 20 }, legs([48, -6], [-24, -40])), c: cap('看清來球就用力蹬地，持拍側的腳先跨出', 'Read the shuttle and push off; the racket-side foot leads') },
       { d: 500, p: m(READY, { x: 196 }) }];
@@ -30,21 +47,21 @@
   function clearClip() {
     var X = 150;
     return [{ d: 400, p: m(READY, { x: X, bx: 277, bh: 340, sa: -30, bv: 1 }), c: cap('準備姿勢，看著高飛過來的球', 'Ready position, eyes on the high shuttle') },
-      { d: 300, p: m({ x: X, t: -6, h: -12, face: 0.6, ra: 180, bx: 230, bh: 307, sa: -22, bv: 1 }, legs([-14, -20], [22, -4]), arms([-100, 170], [160, 165])), c: cap('側身，持拍腳退到後方；拍舉到肩後，另一手指向來球', 'Turn side-on with the racket foot back; racket up behind the shoulder, free hand pointing at the shuttle') },
-      { d: 200, p: m({ x: X + 2, t: 0, h: -10, face: 0.8, ra: -20, bx: 193, bh: 287, sa: -15, bv: 1 }, legs([-6, -16], [16, 0]), arms([170, -40], [60, 30])), c: cap('蹬後腳轉身，手肘領先往上，拍頭在背後下垂', 'Push off the back foot and turn; the elbow leads up and the racket head drops behind the back') },
+      { d: 300, p: m({ x: X, t: -6, h: -12, face: 0.6, ra: 180, bx: 230, bh: 307, sa: -22, bv: 1 }, legs([-14, -20], [22, -4]), arms([-100, 170], [160, 165])), hs: ['grip', 'point'], c: cap('側身，持拍腳退到後方；拍舉到肩後，另一手指向來球', 'Turn side-on with the racket foot back; racket up behind the shoulder, free hand pointing at the shuttle') },
+      { d: 200, p: m({ x: X + 2, t: 0, h: -10, face: 0.8, ra: -20, bx: 193, bh: 287, sa: -15, bv: 1 }, legs([-6, -16], [16, 0]), arms([170, -40], [60, 30])), hs: ['grip', 'point'], c: cap('蹬後腳轉身，手肘領先往上，拍頭在背後下垂', 'Push off the back foot and turn; the elbow leads up and the racket head drops behind the back') },
       { d: 160, p: m({ x: X + 6, t: 6, h: -8, face: 1, ra: 172, bat: 1, bv: 1 }, legs([-4, -10], [10, 4]), arms([166, 170], [20, 40])), c: cap('手臂伸直，在頭頂略前方的最高點擊球', 'Reach up with a straight arm and hit at the highest point, just in front of the head') },
-      { d: 300, p: m({ x: X + 26, t: 20, h: -6, face: 1, ra: 60, bx: 525, bh: 235, sa: 115, bv: 1 }, legs([28, -6], [-14, -24]), arms([70, 40], [-20, 10])), c: cap('球拍順勢揮到身前下方，持拍腳往前落地', 'Let the racket follow through down in front; the racket foot lands forward') },
+      { d: 300, p: m({ x: X + 26, t: 20, h: -6, face: 1, ra: 60, bx: 525, bh: 235, sa: 115, bv: 1 }, legs([28, -6], [-14, -24]), arms([70, 72], [-20, 10])), c: cap('球拍順勢揮到身前下方，持拍腳往前落地', 'Let the racket follow through down in front; the racket foot lands forward') },
       { d: 500, p: m(READY, { x: X + 30, bv: 0 }), c: cap('回到場中準備', 'Back to the centre, ready') }];
   }
 
   /* ---------- 3. jump smash ---------- */
   function smashClip() {
     var X = 150;
-    return [{ d: 400, p: m({ x: X, t: -4, h: -12, face: 0.6, ra: 180, bx: 255, bh: 355, sa: -25, bv: 1 }, legs([-14, -20], [22, -4]), arms([-100, 170], [160, 165])), c: cap('側身準備，拍舉到肩後，另一手指向來球', 'Side-on, racket up behind the shoulder, free hand pointing at the shuttle') },
-      { d: 260, p: m({ x: X, t: 4, h: -12, face: 0.6, ra: 180, bx: 237, bh: 329, sa: -20, bv: 1 }, legs([-6, -50], [44, -14]), arms([-100, 170], [160, 165])), c: cap('屈膝下蹲，準備起跳', 'Bend the knees to load the jump') },
-      { d: 220, p: m({ x: X + 4, t: -6, h: -10, face: 0.8, ra: -30, bx: 219, bh: 307, sa: -15, bv: 1, lift: 26 }, legs([-10, -30], [30, -10]), arms([170, -40], [100, 60])), c: cap('雙腳蹬地起跳，拍頭在背後下垂', 'Jump off both feet; the racket head drops behind the back') },
-      { d: 140, p: m({ x: X + 10, t: 16, h: -6, face: 1, ra: 152, bat: 1, bv: 1, lift: 30 }, legs([10, -20], [-10, -30]), arms([160, 164], [30, 10])), c: cap('在空中最高點、身體前方擊球，拍面向下壓', 'Hit at the top of the jump, in front of the body, angling the racket face down') },
-      { d: 260, p: m({ x: X + 24, t: 26, h: -4, face: 1, ra: 40, bx: 560, bh: 150, sa: 67, bv: 1, lift: 4 }, legs([24, -10], [-14, -24]), arms([40, 30], [-30, 0])), c: cap('球向下急墜；球拍揮到身前，雙腳前後落地', 'The shuttle drives steeply down; the racket swings through and you land one foot ahead of the other') },
+    return [{ d: 400, p: m({ x: X, t: -4, h: -12, face: 0.6, ra: 180, bx: 255, bh: 355, sa: -25, bv: 1 }, legs([-14, -20], [22, -4]), arms([-100, 170], [160, 165])), hs: ['grip', 'point'], c: cap('側身準備，拍舉到肩後，另一手指向來球', 'Side-on, racket up behind the shoulder, free hand pointing at the shuttle') },
+      { d: 260, p: m({ x: X, t: 4, h: -12, face: 0.6, ra: 180, bx: 237, bh: 329, sa: -20, bv: 1 }, legs([-6, -50], [44, -14]), arms([-100, 170], [160, 165])), hs: ['grip', 'point'], c: cap('屈膝下蹲，準備起跳', 'Bend the knees to load the jump') },
+      { d: 220, p: m({ x: X + 4, t: -6, h: -10, face: 0.8, ra: -30, bx: 219, bh: 307, sa: -15, bv: 1, lift: 26 }, legs([-10, -30], [30, -10]), arms([170, -40], [100, 100])), ft: [-25, -25], c: cap('雙腳蹬地起跳，拍頭在背後下垂', 'Jump off both feet; the racket head drops behind the back') },
+      { d: 140, p: m({ x: X + 10, t: 16, h: -6, face: 1, ra: 152, bat: 1, bv: 1, lift: 30 }, legs([10, -20], [-10, -30]), arms([160, 164], [30, 36])), ft: [-20, -20], c: cap('在空中最高點、身體前方擊球，拍面向下壓', 'Hit at the top of the jump, in front of the body, angling the racket face down') },
+      { d: 260, p: m({ x: X + 24, t: 26, h: -4, face: 1, ra: 40, bx: 560, bh: 150, sa: 67, bv: 1, lift: 4 }, legs([24, -10], [-14, -24]), arms([40, 30], [-30, 0])), ft: [-15, 0], c: cap('球向下急墜；球拍揮到身前，雙腳前後落地', 'The shuttle drives steeply down; the racket swings through and you land one foot ahead of the other') },
       { d: 500, p: m(READY, { x: X + 30, bv: 0 }), c: cap('落地後立刻準備下一球', 'Ready for the next shot as soon as you land') }];
   }
 
@@ -52,8 +69,8 @@
   function netClip() {
     var X = 230;
     return [{ d: 400, p: m(READY, { x: X, bx: 535, bh: 225, sa: -60, bv: 1 }), c: cap('準備姿勢，看到對手放網前球', 'Ready, and you see a drop to the net') },
-      { d: 240, p: m({ x: X + 40, t: 16, h: -6, face: 1, ra: 130, bx: 520, bh: 196, sa: -30, bv: 1 }, legs([34, -6], [-20, -26]), arms([80, 100], [-30, -20])), c: cap('持拍腳往前跨，球拍先伸出去', 'Step out with the racket foot and reach the racket forward first') },
-      { d: 260, p: m({ x: X + 90, t: 20, h: -4, face: 1, ra: 116, bx: 455, bh: 158, sa: -10, bv: 1 }, legs([70, 0], [-50, -58]), arms([100, 100], [-80, -60])), c: cap('弓步：前膝在腳踝正上方，後腿伸直，手臂完全伸出', 'Lunge: front knee over the ankle, back leg long, racket arm fully reaching') },
+      { d: 240, p: m({ x: X + 40, t: 16, h: -6, face: 1, ra: 130, bx: 520, bh: 196, sa: -30, bv: 1 }, legs([34, -6], [-20, -26]), arms([80, 100], [-30, -20])), ft: [20, 0], c: cap('持拍腳往前跨，球拍先伸出去', 'Step out with the racket foot and reach the racket forward first') },
+      { d: 260, p: m({ x: X + 90, t: 20, h: -4, face: 1, ra: 116, bx: 455, bh: 158, sa: -10, bv: 1 }, legs([70, 0], [-50, -58]), arms([100, 100], [-80, -60])), ft: [8, 0], c: cap('弓步：前膝在腳踝正上方，後腿伸直，手臂完全伸出', 'Lunge: front knee over the ankle, back leg long, racket arm fully reaching') },
       { d: 160, p: m({ x: X + 92, t: 20, h: -4, face: 1, ra: 122, bat: 1, bv: 1 }, legs([70, 0], [-50, -58]), arms([102, 100], [-80, -60])), c: cap('在網帶下方、盡量高的位置輕輕把球托過網', 'Meet it as high as you can, just under the tape, and ease it over') },
       { d: 300, p: m({ x: X + 92, t: 20, h: -4, face: 1, ra: 124, bx: 540, bh: 172, sa: 160, bv: 1 }, legs([70, 0], [-50, -58]), arms([102, 100], [-80, -60])), c: cap('球貼網翻過，落在對方網前', 'The shuttle tumbles over the tape and drops close to the net') },
       { d: 500, p: m(READY, { x: X + 10, bv: 0 }), c: cap('前腳蹬地退回場中', 'Push back off the front foot to the centre') }];
@@ -64,15 +81,15 @@
     var X = 236;
     var SV = { x: X, t: 22, h: -6, face: 1, bv: 1 };
     var L = legs([14, 4], [-12, -12]);
-    return [{ d: 500, p: m(SV, L, { ra: 45, bf: 1, sa: 0 }, arms([60, -107], [45, 70])), c: cap('持拍腳在前，站在前發球線後；拍頭朝下，另一手捏住羽毛把球放在拍面前', 'Racket foot forward, just behind the short service line; racket head down, the other hand holds the feathers with the shuttle in front of the strings') },
-      { d: 300, p: m(SV, L, { ra: 32, bf: 1, sa: 0 }, arms([60, -118], [45, 70])), c: cap('很短的引拍，手腕保持穩定', 'A very short take-back with a firm wrist') },
-      { d: 160, p: m(SV, L, { ra: 58, bf: 0, bat: 1, sa: 0 }, arms([62, -96], [40, 60])), c: cap('放開球，用拇指往前「推」，擊球點低於 1.15 公尺', 'Let go and push through with the thumb; contact below 1.15 m') },
-      { d: 300, p: m(SV, L, { ra: 68, bx: 520, bh: 174, sa: 90, bv: 1 }, arms([64, -90], [20, 30])), c: cap('球貼著網帶飛過，落在對方前發球線附近', 'The shuttle skims the tape and drops near the opponent\'s short service line') },
+    return [{ d: 500, p: m(SV, L, { ra: 45, bf: 1, sa: 0 }, arms([42, 172], [45, 70])), hs: ['grip', 'grip'], c: cap('持拍腳在前，站在前發球線後；拍頭朝下，另一手捏住羽毛把球放在拍面前', 'Racket foot forward, just behind the short service line; racket head down, the other hand holds the feathers with the shuttle in front of the strings') },
+      { d: 300, p: m(SV, L, { ra: 32, bf: 1, sa: 0 }, arms([42, 180], [45, 70])), hs: ['grip', 'grip'], c: cap('很短的引拍，手腕保持穩定', 'A very short take-back with a firm wrist') },
+      { d: 160, p: m(SV, L, { ra: 58, bf: 0, bat: 1, sa: 0 }, arms([46, 172], [40, 60])), c: cap('放開球，用拇指往前「推」，擊球點低於 1.15 公尺', 'Let go and push through with the thumb; contact below 1.15 m') },
+      { d: 300, p: m(SV, L, { ra: 68, bx: 520, bh: 174, sa: 90, bv: 1 }, arms([50, 150], [20, 30])), c: cap('球貼著網帶飛過，落在對方前發球線附近', 'The shuttle skims the tape and drops near the opponent\'s short service line') },
       { d: 500, p: m(READY, { x: X + 6, bv: 0 }), c: cap('立刻舉拍，準備封網', 'Racket up at once, ready to attack the return') }];
   }
 
   function clips(id) {
-    return id === 'ready' ? readyClip() : id === 'clear' ? clearClip() : id === 'smash' ? smashClip() : id === 'netshot' ? netClip() : serveClip();
+    return dress(id === 'ready' ? readyClip() : id === 'clear' ? clearClip() : id === 'smash' ? smashClip() : id === 'netshot' ? netClip() : serveClip());
   }
 
   /* racket: short grip, long thin shaft along `ra`, small oval head (a badminton racket is 68 cm, about 72 units) */

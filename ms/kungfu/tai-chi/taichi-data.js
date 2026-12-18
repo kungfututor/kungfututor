@@ -17,42 +17,42 @@
     heel:  { fN: { x: 40, y: 78 }, fF: { x: -4, y: 80 }, ftN: 150, ftF: 90 },    // empty stance, heel touching, front leg long
     back:  { fN: { x: 30, y: 74 }, fF: { x: -30, y: 74 }, ftN: 90, ftF: 90 },    // stepping back
     knee:  { fF: { x: 2, y: 84 }, ftF: 90, fN: { x: 38, y: 42 }, ftN: 60 },           // standing on one leg
-    kick:  { fF: { x: 2, y: 86 }, ftF: 90, fN: { x: 86, y: 15 }, ftN: 165 },          // heel kick
+    kick:  { fF: { x: 2, y: 86 }, ftF: 90, fN: { x: 86, y: 15 }, ftN: 195 },          // heel kick
     drop:  { fF: { x: -4, y: 42 }, fN: { x: 82, y: 42 }, ftN: 90, ftF: 90 }     // lower body (drop stance)
   };
   /* ---------- arms ---------- */
   var ARM = {
-    down:   { su: 6, sl: 8, fu: -4, fl: 2 },
-    raise:  { su: 88, sl: 88, fu: 86, fl: 86 },
-    press:  { su: 25, sl: 70, fu: 22, fl: 68 },
-    horse:  { su: 95, sl: 120, fu: -12, fl: 25 },                    // front hand up to eye level on a rounded arm
-    hold:   { su: 40, sl: 110, fu: 10, fl: 70, hz: 0.25 },           // "holding a ball": one hand above the other
-    crane:  { su: 80, sl: 200, hzN: 1.7, fu: 8, fl: 40 },            // upper hand in front of and beside the forehead (not overhead, not touching), elbow sunk
-    brush:  { su: 75, sl: 82, fu: -8, fl: 25 },
-    lute:   { su: 90, sl: 120, fu: 21, fl: 130, hz: 0.35 },          // front hand at nose height, rear hand by the inside of the front elbow
-    monkey: { su: 72, sl: 82, fu: -15, fl: 55 },
-    wardoff:{ su: 55, sl: 100, fu: 20, fl: 80 },
-    rollback:{ su: 25, sl: 55, fu: 10, fl: 40 },
-    ji:     { su: 62, sl: 95, fu: 60, fl: 100, hz: 0 },             // one hand on the other wrist
-    an:     { su: 70, sl: 82, fu: 68, fl: 80 },
+    down:   { hsN: 'relaxed', hsF: 'relaxed', su: 6, sl: 8, fu: -4, fl: 2 },
+    raise:  { hsN: 'relaxed', hsF: 'relaxed', su: 88, sl: 88, fu: 86, fl: 86 },
+    press:  { hsN: 'open', hsF: 'open', su: 25, sl: 70, fu: 22, fl: 68 },
+    horse:  { hsN: 'open', hsF: 'open', su: 95, sl: 120, fu: -12, fl: 25 },                    // front hand up to eye level on a rounded arm
+    hold:   { hsN: 'relaxed', hsF: 'relaxed', su: 40, sl: 110, fu: 10, fl: 70, hz: 0.25 },           // "holding a ball": one hand above the other
+    crane:  { hsN: 'open', hsF: 'open', su: 80, sl: 200, hzN: 1.7, fu: 8, fl: 40 },            // upper hand in front of and beside the forehead (not overhead, not touching), elbow sunk
+    brush:  { hsN: 'open', hsF: 'open', su: 75, sl: 82, fu: -8, fl: 25 },
+    lute:   { hsN: 'relaxed', hsF: 'relaxed', su: 90, sl: 120, fu: 21, fl: 130, hz: 0.35 },          // front hand at nose height, rear hand by the inside of the front elbow
+    monkey: { hsN: 'open', hsF: 'open', su: 72, sl: 82, fu: -15, fl: 55 },
+    wardoff:{ hsN: 'relaxed', hsF: 'relaxed', su: 55, sl: 100, fu: 20, fl: 80 },
+    rollback:{ hsN: 'open', hsF: 'open', su: 25, sl: 55, fu: 10, fl: 40 },
+    ji:     { hsN: 'relaxed', hsF: 'relaxed', su: 62, sl: 95, fu: 60, fl: 100, hz: 0 },             // one hand on the other wrist
+    an:     { hsN: 'open', hsF: 'open', su: 70, sl: 82, fu: 68, fl: 80 },
     // single whip: front palm pushed out on a sunk elbow; the hook hand out behind and to the side (about 45° — drawn shorter),
     // so the two arms never make one straight line
-    whip:   { su: 62, sl: 100, fu: -80, fl: -95, luF: 0.7, laF: 0.7, hzF: 4.5 },
-    highpat:{ su: 92, sl: 100, fu: 12, fl: 85 },
-    spread: { su: 95, sl: 95, fu: -95, fl: -95 },
-    cross:  { su: 60, sl: 110, fu: 58, fl: 106, hz: -0.5 },         // wrists crossed in front of the chest
-    ears:   { su: 80, sl: 135, fu: 78, fl: 132, hz: 1 },             // fists at head height on rounded arms, a head-width apart
-    lower:  { su: 60, sl: 72, fu: -100, fl: -100 },
-    rooster:{ su: 70, sl: 160, fu: 4, fl: 30 },
-    shuttle:{ su: 95, sl: 205, fu: 74, fl: 82 },                     // upper forearm shields just above the forehead
-    needle: { su: 32, sl: 25, fu: -35, fl: -10 },
-    fan:    { su: 110, sl: 200, luN: 0.6, laN: 0.9, fu: 80, fl: 84 },   // upper hand braced above the temple, elbow out to the side
-    punch:  { su: 86, sl: 88, fu: 35, fl: 138, hz: 0.35 },
-    close:  { su: 30, sl: 120, fu: 28, fl: 118, hz: 0.7 },
-    fist:   { su: -20, sl: 85, fu: 30, fl: 100 }
+    whip:   { hsN: 'open', hsF: 'grip', wN: 35, wF: 60, su: 62, sl: 100, fu: -80, fl: -95, luF: 0.7, laF: 0.7, hzF: 4.5 },
+    highpat:{ hsN: 'open', hsF: 'open', su: 92, sl: 100, fu: 12, fl: 85 },
+    spread: { hsN: 'open', hsF: 'open', su: 95, sl: 95, fu: -95, fl: -95 },
+    cross:  { hsN: 'open', hsF: 'open', su: 60, sl: 110, fu: 58, fl: 106, hz: -0.5 },         // wrists crossed in front of the chest
+    ears:   { hsN: 'fist', hsF: 'fist', su: 80, sl: 135, fu: 78, fl: 132, hz: 1 },             // fists at head height on rounded arms, a head-width apart
+    lower:  { hsN: 'open', hsF: 'grip', wF: 60, su: 60, sl: 72, fu: -100, fl: -100 },
+    rooster:{ hsN: 'relaxed', hsF: 'open', su: 70, sl: 160, fu: 4, fl: 30 },
+    shuttle:{ hsN: 'open', hsF: 'open', su: 95, sl: 205, fu: 74, fl: 82 },                     // upper forearm shields just above the forehead
+    needle: { hsN: 'blade', hsF: 'relaxed', su: 32, sl: 25, fu: -35, fl: -10 },
+    fan:    { hsN: 'open', hsF: 'open', su: 110, sl: 200, luN: 0.6, laN: 0.9, fu: 80, fl: 84 },   // upper hand braced above the temple, elbow out to the side
+    punch:  { hsN: 'fist', hsF: 'open', su: 86, sl: 88, fu: 35, fl: 138, hz: 0.35 },
+    close:  { hsN: 'open', hsF: 'open', su: 30, sl: 120, fu: 28, fl: 118, hz: 0.7 },
+    fist:   { hsN: 'fist', hsF: 'open', su: -20, sl: 85, fu: 30, fl: 100 }
   };
   // (hz / fz: how far apart the hands / the feet are for the 3D view; lu* / la*: an arm drawn shorter points out to the side)
-  function P(leg, arm, extra) { return m({ t: 0, h: 0, hz: 1, hzN: 1, hzF: 1, fz: 1, luN: 1, laN: 1, luF: 1, laF: 1 }, LEG[leg], ARM[arm], extra || {}); }
+  function P(leg, arm, extra) { return m({ hsN: 'relaxed', hsF: 'relaxed', t: 0, h: 0, hz: 1, hzN: 1, hzF: 1, fz: 1, luN: 1, laN: 1, luF: 1, laF: 1 }, LEG[leg], ARM[arm], extra || {}); }
   var X0 = 185;                    // where the hips start (the clip's base x): a pose may move them with its own x
 
   // Coming up out of the drop stance (postures 16 and 17): the hips travel forward on to the stretched (near) leg while both
@@ -65,8 +65,8 @@
 
   /* front view (cloud hands) */
   var FR = { hw: 9, sw: 16 };
-  var CLOUD_A = m(FR, { fN: { x: 12, y: 80 }, fF: { x: -30, y: 84 }, kbN: 1, kbF: -1, ftN: 90, ftF: -90, su: 30, sl: 205, luN: 0.4, laN: 0.9, fu: 20, fl: 45, luF: 0.7, laF: 0.8, wy: 30 });
-  var CLOUD_B = m(FR, { fN: { x: 30, y: 84 }, fF: { x: -12, y: 80 }, kbN: 1, kbF: -1, ftN: 90, ftF: -90, su: -20, sl: -45, luN: 0.7, laN: 0.8, fu: -30, fl: -205, luF: 0.4, laF: 0.9, wy: -30 });
+  var CLOUD_A = m(FR, { fN: { x: 12, y: 80 }, fF: { x: -30, y: 84 }, kbN: 1, kbF: -1, ftN: 90, ftF: -90, su: 30, sl: 180, luN: 0.4, laN: 0.9, fu: 20, fl: 45, luF: 0.7, laF: 0.8, wy: 30 });
+  var CLOUD_B = m(FR, { fN: { x: 30, y: 84 }, fF: { x: -12, y: 80 }, kbN: 1, kbF: -1, ftN: 90, ftF: -90, su: -20, sl: -45, luN: 0.7, laN: 0.8, fu: -30, fl: -180, luF: 0.4, laF: 0.9, wy: -30 });
   var CLOUD_C = m(CLOUD_B, { fN: { x: 14, y: 83 }, fF: { x: -4, y: 82 } });   // the trailing foot steps in, feet parallel and close
   // Cloud Hands travels sideways: each cycle the body moves on about a foot-length (XF = where the front view's hips start).
   // On the floor: A has the feet at 12 and -30; B shifts the hips over the far foot; C brings the near foot in beside it;
@@ -129,9 +129,10 @@
 
     { n: 6, g: 2, zh: '左右倒捲肱', py: 'Dào Juǎn Gōng', en: 'Repulse the Monkey', type: 'back',
       // The front foot is the far one and it steps back; the near foot never moves (its x + the hips' x stays the same).
-      f: [[m(P('back', 'monkey'), { x: X0, fN: { x: -4, y: 76 }, fF: { x: 30, y: 76 }, ftN: 90, ftF: 150, su: -60, sl: 150, fu: 72, fl: 82 }),
+      f: [[m(P('back', 'monkey'), { x: X0, fN: { x: -4, y: 76 }, fF: { x: 30, y: 76 }, ftN: 90, ftF: 150, su: 45, sl: 170, luN: 0.5, fu: 72, fl: 82 }),   // (rear hand by the ear: the upper arm is out to the side - seen from the side it is short - so the elbow never folds past its limit)
+           
            t2('轉腰，後手經耳旁屈肘', 'Turn the waist; the rear hand curls up past the ear'), 'in'],
-          [m(P('back', 'monkey'), { x: X0 - 2, fN: { x: -2, y: 76 }, fF: { x: 8, y: 62 }, ftN: 90, ftF: 60, su: -45, sl: 152, fu: 60, fl: 85 }), null, 'in', 700],        // the front foot lifts
+          [m(P('back', 'monkey'), { x: X0 - 2, fN: { x: -2, y: 76 }, fF: { x: 8, y: 62 }, ftN: 90, ftF: 60, su: 40, sl: 165, luN: 0.5, fu: 60, fl: 85 }), null, 'in', 700],        // the front foot lifts
           [m(P('back', 'monkey'), { x: X0 - 6, fN: { x: 2, y: 76 }, fF: { x: -42, y: 72 }, ftN: 90, ftF: 60, su: 15, sl: 158, fu: 30, fl: 75 }), null, 'out', 800],      // …and touches down behind, ball first, weight still in front
           [m(P('back', 'monkey'), { x: X0 - 40, fN: { x: 36, y: 76 }, fF: { x: -8, y: 76 }, ftN: 90, ftF: 90 }),
            t2('退步，屈肘之手向前推出，前手收回腰旁', 'Step back; the curled hand pushes forward as the front hand draws back to the waist'), 'out']],
@@ -162,7 +163,7 @@
       img: t2('左攬雀尾的對稱動作。', 'The mirror image of Grasp the Bird\'s Tail — Left.') },
 
     { n: 9, g: 4, zh: '單鞭', py: 'Dān Biān', en: 'Single Whip', type: 'bow',
-      f: [[P('toe', 'hold', { fu: -60, fl: -80 }), t2('重心後移，後手變勾手向側後方伸出', 'Shift back; the rear hand forms a hook and extends behind'), 'in'],
+      f: [[P('toe', 'hold', { fu: -60, fl: -80, hsF: 'grip', wF: 60 }), t2('重心後移，後手變勾手向側後方伸出', 'Shift back; the rear hand forms a hook and extends behind'), 'in'],
           [P('bow', 'whip'), t2('上步弓腿，前手翻掌向前推出', 'Step and bow; the front hand turns and pushes forward'), 'out']],
       key: t2('勾手五指撮攏、腕向下；推掌與鼻同高', 'Hook hand: fingertips together, wrist bent down; push at nose height'),
       mis: t2('兩臂成一直線太僵；上身傾斜。', 'Arms locked in one stiff straight line; tilting the body.'),
@@ -180,7 +181,7 @@
       img: t2('兩手像天上的雲一樣連綿不斷地流動，共三次。', 'The hands drift continuously like clouds across the sky; three times.') },
 
     { n: 11, g: 4, zh: '單鞭', py: 'Dān Biān', en: 'Single Whip (2)', type: 'bow',
-      f: [[P('stand', 'hold', { fu: -60, fl: -80 }), t2('雲手結束，後手變勾', 'From cloud hands, the rear hand forms a hook'), 'in'],
+      f: [[P('stand', 'hold', { fu: -60, fl: -80, hsF: 'grip', wF: 60 }), t2('雲手結束，後手變勾', 'From cloud hands, the rear hand forms a hook'), 'in'],
           [P('bow', 'whip'), t2('上步弓腿推掌，與第 9 式相同', 'Step, bow and push — the same as posture 9'), 'out']],
       key: t2('同第 9 式單鞭', 'As in posture 9'),
       mis: t2('同第 9 式。', 'As in posture 9.'),

@@ -19,6 +19,35 @@
   function two(a) { return { su: a[0], sl: a[1], fu: a[0] - 4, fl: a[1] + 4 }; }          // both hands on the bat
   function hold(fr, d) { var last = fr[fr.length - 1]; fr.push({ d: d || 60, p: m(last.p) }); return fr; }  // calm held end, then cut to the start
 
+  /* dress(id, F): wrist, hand shape and foot detail for every move (added 18 Dec 2026).
+   * Bat moves: both hands grip the bat and each wrist turns the hand to follow the bat in it (bat angle `ra` against the forearm),
+   * kept inside the wrist's range. Throws: per-frame wrist [near, far] and foot [near, far] tables below (index = frame).
+   * w = degrees the hand bends from the forearm line; ft = how far the foot turns from flat to the shin (minus = toes pointed). */
+  function wrapA(a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
+  function clampW(v) { return Math.max(-70, Math.min(80, v)); }
+  var DETAIL = {
+    stance: { ft: { 2: [0, -20] } },
+    swing: {},
+    throw: { ft: { 1: [0, -15] }, w: { 2: [40, 0], 3: [-35, 0], 4: [-25, 0] }, hs: { 4: ['relaxed', 'open'] } },
+    pitch: { ft: { 1: [0, -25], 2: [0, 10] }, w: { 3: [40, 0], 4: [-35, 0], 5: [-25, 0] }, hs: { 5: ['relaxed', 'open'] } },
+    windmill: { ft: { 1: [0, -15] }, w: { 4: [35, 0], 5: [20, 0] }, hs: { 5: ['relaxed', 'open'] } },
+    fielding: { ft: { 3: [-20, -20] }, w: { 1: [0, 25], 2: [0, 20], 4: [40, 0], 5: [-35, 0], 6: [-25, 0] }, hs: { 1: ['open', 'open'], 2: ['open', 'open'], 6: ['relaxed', 'open'] } }
+  };
+  function dress(id, F) {
+    var T = DETAIL[id] || {}, bat = id === 'stance' || id === 'swing', anyFt = !!T.ft, n = F.length;
+    F.forEach(function (fr, i) {
+      var p = fr.p, j = i === n - 1 ? i - 1 : i, w = (T.w && T.w[j]) || [0, 0], d = (T.ft && T.ft[j]) || [0, 0], hs = (T.hs && T.hs[j]) || [];
+      if (bat) {
+        p.wN = clampW(wrapA(p.ra - p.sl)); p.wF = clampW(wrapA(p.ra - p.fl)); p.hsN = 'grip'; p.hsF = 'grip';
+      } else {
+        p.wN = w[0]; p.wF = w[1];
+        p.hsN = hs[0] || (p.bn > 0.5 ? 'grip' : 'relaxed'); p.hsF = hs[1] || 'open';      // the glove hand stays open to take the ball
+      }
+      if (anyFt) { p.ftN = (p.tl || 0) + 90 + d[0]; p.ftF = (p.bl || 0) + 90 + d[1]; }
+    });
+    return F;
+  }
+
   var BAT_L = 88;                                                  // an 84 cm bat at 0.0095 m per unit
   /* batting stance: near leg = back (right) leg, far leg = front (left) leg; hands by the back shoulder, bat up and back */
   var STANCE = m({ x: 150, t: 16, h: -6, ra: -140, bk: 1 }, legs([-4, -32], [30, -2]), two([-30, 170]));
@@ -49,7 +78,7 @@
       { d: 380, p: m({ x: X + 6, t: 0, h: 0, bn: 1, bv: 1 }, legs([-16, -22], [36, 12]), arms([-100, -92], [90, 92])), c: cap('手套那一側的腳往目標跨出；投球手往後伸，手套指向目標', 'Step at the target with the glove-side foot; the throwing arm swings back, the glove points at the target') },
       { d: 220, p: m({ x: X + 14, t: 6, h: -2, face: 0.8, bn: 1, bv: 1 }, legs([-22, -36], [30, 6]), arms([-94, 176], [70, 120])), c: cap('手臂舉成「L」形：手肘與肩同高，球在上方', 'Arm up in an L: elbow at shoulder height, ball above it') },
       { d: 160, p: m({ x: X + 22, t: 24, h: -6, bv: 1, bn: 1 }, legs([-34, -54], [26, 0]), arms([150, 116], [20, 140])), c: cap('手肘帶動、在頭的前方出手，手套收回胸前', 'Elbow leads and the ball leaves the hand out in front of the head; the glove tucks to the chest') },
-      { d: 700, p: m({ x: X + 26, t: 40, h: -8, bx: 470, bh: 140, bv: 1 }, legs([-52, -70], [28, -4]), arms([24, 6], [10, 130])), c: cap('隨揮：手臂往下收到對側膝蓋外，後腳往前帶', 'Follow through: the arm finishes down past the opposite knee and the back leg comes through') }], 60);
+      { d: 700, p: m({ x: X + 26, t: 40, h: -8, bx: 470, bh: 140, bv: 1 }, legs([-52, -70], [28, -4]), arms([24, 26], [10, 130])), c: cap('隨揮：手臂往下收到對側膝蓋外，後腳往前帶', 'Follow through: the arm finishes down past the opposite knee and the back leg comes through') }], 60);
   }
 
   /* ---------- 4. baseball pitch ---------- */
@@ -61,7 +90,7 @@
       { d: 300, p: m({ x: X + 16, t: 4, h: -2, bn: 1, bv: 1 }, legs([-24, -36], [56, 22]), arms([-70, -100], [90, 96])), c: cap('朝本壘跨步，雙手分開：投球手往下往後，手套指向本壘', 'Stride towards home plate and break the hands: throwing hand down and back, glove pointing at the plate') },
       { d: 200, p: m({ x: X + 30, t: 8, h: -2, face: 0.75, bn: 1, bv: 1 }, legs([-36, -48], [40, 8]), arms([-96, 176], [76, 116])), c: cap('前腳落地時手臂已舉起，手肘與肩同高', 'As the front foot lands the arm is up, elbow at shoulder height') },
       { d: 150, p: m({ x: X + 40, t: 30, h: -6, bn: 1, bv: 1 }, legs([-48, -66], [26, 0]), arms([152, 118], [16, 140])), c: cap('髖、肩依序轉動，在身體前方出手', 'Hips then shoulders turn, and the ball is released out in front') },
-      { d: 700, p: m({ x: X + 44, t: 46, h: -8, bx: 480, bh: 130, bv: 1 }, legs([-64, -84], [30, -10]), arms([22, 2], [10, 130])), c: cap('隨揮：手臂收到對側膝外，後腳跟上，準備接球', 'Follow-through: the arm finishes past the opposite knee and the back leg comes round, ready to field') }], 60);
+      { d: 700, p: m({ x: X + 44, t: 46, h: -8, bx: 480, bh: 130, bv: 1 }, legs([-64, -84], [30, -10]), arms([22, 24], [10, 130])), c: cap('隨揮：手臂收到對側膝外，後腳跟上，準備接球', 'Follow-through: the arm finishes past the opposite knee and the back leg comes round, ready to field') }], 60);
   }
 
   /* ---------- 5. softball windmill pitch ---------- */
@@ -86,12 +115,12 @@
       { d: 240, p: m({ x: X + 14, t: 16, h: -6, lift: 8, bn: 1, bv: 1 }, legs([22, -8], [-10, -34]), arms([20, 128], [28, 120])), c: cap('雙手帶球到胸前，做一個「墊步跳」：後腳跨到前腳前方，身體側對目標', 'Bring the ball to the chest and crow-hop: the back foot skips ahead of the front foot and the body turns side-on') },
       { d: 220, p: m({ x: X + 24, t: 6, h: -2, face: 0.8, bn: 1, bv: 1 }, legs([-22, -36], [32, 6]), arms([-94, 176], [76, 116])), c: cap('前腳朝目標踏出，手臂舉成「L」形', 'Step at the target with the front foot, arm up in an L') },
       { d: 160, p: m({ x: X + 32, t: 26, h: -6, bn: 1, bv: 1 }, legs([-34, -54], [26, 0]), arms([150, 116], [20, 140])), c: cap('在頭的前方出手', 'Release out in front of the head') },
-      { d: 700, p: m({ x: X + 36, t: 40, h: -8, bx: 480, bh: 140, bv: 1 }, legs([-52, -70], [28, -4]), arms([24, 6], [10, 130])), c: cap('隨揮，後腳往前帶', 'Follow through and let the back leg come forward') }], 60);
+      { d: 700, p: m({ x: X + 36, t: 40, h: -8, bx: 480, bh: 140, bv: 1 }, legs([-52, -70], [28, -4]), arms([24, 26], [10, 130])), c: cap('隨揮，後腳往前帶', 'Follow through and let the back leg come forward') }], 60);
   }
 
   function clips(id) {
-    return id === 'stance' ? stanceClip() : id === 'swing' ? swingClip() : id === 'throw' ? throwClip() : id === 'pitch' ? pitchClip() :
-      id === 'windmill' ? windmillClip() : fieldingClip();
+    return dress(id, id === 'stance' ? stanceClip() : id === 'swing' ? swingClip() : id === 'throw' ? throwClip() : id === 'pitch' ? pitchClip() :
+      id === 'windmill' ? windmillClip() : fieldingClip());
   }
 
   /* bat: a tapered wooden bat drawn from the near hand along `ra` — a small knob behind the hands, a thin handle

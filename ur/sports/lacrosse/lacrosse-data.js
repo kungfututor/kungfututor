@@ -67,6 +67,8 @@
       var tg = { x: o[k[0]][0] - o.x, y: H - (o[k[0]][1] || 0) };
       if (dist(hip, tg) > 87.9) WARN.push('leg too short ' + k[0] + ' ' + dist(hip, tg).toFixed(1));
       var r = ik(hip, tg, 44, 44, 1); p[k[1]] = r[0]; p[k[2]] = r[1];
+      /* a foot lifted off the floor (a step) hangs relaxed with the toes slightly pointed; a foot on the floor stays flat */
+      if ((o[k[0]][1] || 0) > 5) p[k[0] === 'n' ? 'ftN' : 'ftF'] = r[1] + 90 - 20;
     });
     var sh = P(hip, 58, 180 - o.t), hd = { x: o.hand[0], y: fy - o.hand[1] };
     if (dist(sh, hd) > 57.9) WARN.push('near hand out of reach ' + dist(sh, hd).toFixed(1));
@@ -189,8 +191,31 @@
       { d: 700, p: f, c: cap('定住，看球進網', 'Hold, and watch the ball into the net') }], 60);
   }
 
+  /* dress(F): hand and wrist detail (added 18 Dec 2026). Both hands hold the stick ('grip'); each wrist turns the hand to follow the stick in it
+   * (stick angle `ra` against the forearm), kept inside the wrist's range: the cradle rolls the top wrist out and back, the pass and shot cock it. */
+  function wrapA(a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
+  function clampW(v) { return Math.max(-70, Math.min(80, v)); }
+  function dress(F) {
+    F.forEach(function (fr) {
+      var p = fr.p;
+      p.wN = clampW(wrapA(p.ra - p.sl)); p.wF = clampW(wrapA(p.ra - p.fl)); p.hsN = 'grip'; p.hsF = 'grip';
+    });
+    return F;
+  }
+  /* The throwing arm goes from the carry position to the cocked one (upper arm back, forearm up) by straightening the elbow and bending it the other
+   * way round in the picture as the shoulder turns the arm over, never by folding it flat on the way: an extra short frame sets that path. */
+  function cockPath(F, i, mid) {
+    var fr = F[i], d = Math.round(fr.d * 0.4), a = { d: d, p: m(fr.p, mid), c: fr.c };
+    fr.d -= d;
+    for (var j = i; j < F.length; j++) F[j].p.sl -= 360;
+    F.splice(i, 0, a);
+    return F;
+  }
   function clips(id) {
-    return id === 'cradle' ? cradleClip() : id === 'pass' ? passClip() : id === 'catch' ? catchClip() : id === 'scoop' ? scoopClip() : shotClip();
+    var F = dress(id === 'cradle' ? cradleClip() : id === 'pass' ? passClip() : id === 'catch' ? catchClip() : id === 'scoop' ? scoopClip() : shotClip());
+    if (id === 'pass') cockPath(F, 1, { su: -40, sl: 80, fu: -6, fl: 60 });
+    if (id === 'shot') cockPath(F, 1, { su: -40, sl: 80, fu: -6, fl: 60 });
+    return F;
   }
 
   /* stick: a dark shaft from the butt to the throat, then the head edge-on: a white frame line and the net pocket */

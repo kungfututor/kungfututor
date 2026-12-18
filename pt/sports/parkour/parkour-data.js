@@ -106,8 +106,9 @@
     var out = Q(326, 124, 372, 0, RUN2, toe(350, GA, 90), toe(304, GA, 50));
     return [{ d: 600, p: run, c: cap('跑過來（或剛從高處落地）', 'Running in (or just landing from a drop)') },
       { d: 420, p: Q(152, 172, 75, -24, { hN: pt(214, GA - 3), hF: pt(208, GA - 3) }, toe(176, GA, 90), toe(130, GA, 40)), c: cap('往前跨一步、身體前傾，手放到前面地上，下巴收、頭轉向一側', 'Step in and lean forward, hands to the ground in front, chin tucked and the head turned to one side') },
-      { d: 380, p: tuck(pt(220, LY - 12), 140, 60), c: cap('肩膀斜斜地著地 — 從一邊肩膀滾向另一邊髖部，頭不碰地', 'Go down onto one shoulder, diagonally — from that shoulder across the back to the opposite hip; the head never touches') },
-      { d: 420, p: tuck(pt(236, LY), 192, 90), c: cap('身體保持圓弧，讓背部像輪子一樣滾過', 'Stay round so the back rolls over like a wheel') },
+      { d: 190, p: tuck(pt(220, LY - 12), 140, 55), c: cap('肩膀斜斜地著地 — 從一邊肩膀滾向另一邊髖部，頭不碰地', 'Go down onto one shoulder, diagonally — from that shoulder across the back to the opposite hip; the head never touches') },
+      { d: 190, p: tuck(pt(228, LY - 6), 178, 55) },
+      { d: 420, p: tuck(pt(236, LY), 215, 55), c: cap('身體保持圓弧，讓背部像輪子一樣滾過', 'Stay round so the back rolls over like a wheel') },
       { d: 420, p: tuck(pt(252, LY), 262, 32), c: cap('滾過髖部，雙腳收在身體下面', 'Roll across the hip and bring the feet under you') },
       { d: 420, p: Q(286, 166, 402, -10, FWD, toe(306, GA, 90), toe(300, GA, 70)), c: cap('順勢蹲起，不要停下來', 'Come up into a crouch without stopping') },
       { d: 500, p: out, c: cap('站起來繼續跑。滾翻把落下的衝擊轉成往前的動量', 'Stand and run on — the roll turns the impact of the fall into forward speed') },
@@ -120,7 +121,7 @@
     var B = BOXES.safety[0], T = top(B) - 3;
     var outP = Q(386, 124, 10, 0, RUN1, toe(410, GA, 90), toe(362, GA, 50));
     return [{ d: 560, p: Q(200, 124, 10, 0, RUN1, toe(226, GA, 90), toe(176, GA, 45)), c: cap('穩定地跑向障礙物（大約腰的高度）', 'Run steadily at the obstacle (about waist height)') },
-      { d: 300, p: Q(240, 124, 30, -10, { hN: pt(276, T), fu: 60, fl: 70 }, ank(256, 112, 150), toe(242, GA, 60)), c: cap('一手放在障礙物上，同側的腿抬起來', 'Put one hand on top and lift the leg on the same side') },
+      { d: 300, p: Q(240, 124, 30, -10, { hN: pt(276, T), fu: 60, fl: 70 }, ank(272, 158, 110), toe(242, GA, 60)), c: cap('一手放在障礙物上，同側的腿抬起來', 'Put one hand on top and lift the leg on the same side') },
       { d: 280, p: Q(262, 88, 70, -30, { hN: pt(300, T), fu: 80, fl: 90 }, toe(288, T, 90), ank(230, 120, 160)), c: cap('那隻腳踩上去，像跨過去一樣，手撐著保持平衡', 'Step that foot onto it as if stepping over, with the hand there for balance') },
       { d: 260, p: Q(302, 92, 40, -10, FWD, toe(298, T, 60), ank(348, 112, 90)), c: cap('另一條腿從旁邊跨過去，手和腳推離障礙物', 'Swing the other leg through beside the hand, then push off with the hand and foot') },
       { d: 220, p: Q(346, 125, 15, 0, RUN2, ank(326, 126, 120), toe(360, GA, 70)), e: 'in', c: cap('用前面的腳落地，順勢繼續跑', 'Land on the leading foot and keep running') },
@@ -136,7 +137,7 @@
     return [{ d: 560, p: Q(170, 124, 12, 0, RUN1, toe(196, GA, 90), toe(146, GA, 45)), c: cap('加速跑向障礙物', 'Run at the obstacle with some speed') },
       { d: 260, p: Q(242, 121, 40, -10, REACH, toe(226, GA, 40), toe(222, GA, 40)), c: cap('雙腳一起起跳，手臂往前伸', 'Take off from both feet with the arms reaching forward') },
       { d: 240, p: Q(262, 100, 80, -10, { hN: pt(322, T), hF: pt(318, T) }, ank(180, 110, -80), ank(184, 116, -80)), e: 'out', c: cap('身體往前撲，雙手同時放到障礙物上', 'Dive forward and put both hands on the obstacle together') },
-      { d: 220, p: Q(270.5, 108, 70, -14, { hN: pt(318, T), hF: pt(314, T) }, ank(296, 128, 150), ank(292, 130, 150)), c: cap('肩膀移到手的上方，膝蓋收到胸前', 'Bring the shoulders over the hands and tuck the knees to the chest') },
+      { d: 220, p: Q(270.5, 108, 35, -14, { hN: pt(318, T), hF: pt(314, T) }, ank(278, 134, 150), ank(274, 136, 150)), c: cap('肩膀移到手的上方，膝蓋收到胸前', 'Bring the shoulders over the hands and tuck the knees to the chest') },
       { d: 220, p: Q(320, 96, 25, 0, REACH, ank(350, 128, 100), ank(346, 130, 100)), e: 'out', c: cap('手用力推開，雙腳從兩手之間穿過', 'Push hard off the hands and let the feet pass through between them') },
       { d: 200, p: Q(370, 128, 18, 0, FWD, toe(392, GA, 60), toe(388, GA, 60)), e: 'in', c: cap('雙腳前腳掌落地', 'Land on the balls of both feet') },
       { d: 300, p: Q(386, 150, 34, -10, FWD, toe(400, GA, 88), toe(396, GA, 88)), c: cap('屈膝吸收，然後繼續跑', 'Bend to absorb, then run on') },
@@ -224,16 +225,53 @@
     return m(p, { su: A(J.shN, J.eN), sl: A(J.eN, J.hN), fu: A(J.shF, J.eF), fl: A(J.eF, J.hF) });
   }
   var ANG = ['t', 'h', 'su', 'sl', 'fu', 'fl', 'ftN', 'ftF'];
+  var ARM = { su: 1, sl: 1, fu: 1, fl: 1 };
+  // an arm turns the short way round EXCEPT that it never sweeps through the zone behind the head (pointing up and back,
+  // 200..255 degrees): that would bend the shoulder 200+ degrees backwards. Between hanging and overhead it goes through the front.
+  function armWay(a, b) {
+    var best = null, j, c, lo, hi, n, hit;
+    for (j = -2; j <= 2; j++) {
+      c = b + 360 * j; lo = Math.min(a, c); hi = Math.max(a, c); hit = false;
+      for (n = -3; n <= 3; n++) if (lo < 255 + 360 * n && hi > 200 + 360 * n) hit = true;
+      if (!hit && (best === null || Math.abs(c - a) < Math.abs(best - a))) best = c;
+    }
+    if (best === null) { best = b; while (best - a > 180) best -= 360; while (best - a < -180) best += 360; }
+    return best;
+  }
   function unwrap(F) {
     for (var i = 1; i < F.length; i++) ANG.forEach(function (k) {
       var a = F[i - 1].p[k], b = F[i].p[k]; if (typeof a !== 'number' || typeof b !== 'number') return;
       if (k === 't') return;                                 // (the torso's turn is written out in full: the roll goes all the way round)
+      if (ARM[k]) { b = armWay(a, b); F[i].p[k] = b; return; }
       while (b - a > 180) b -= 360; while (b - a < -180) b += 360; F[i].p[k] = b;
     });
     return F;
   }
+  /* ---------- wrist, hand shape and foot detail (owner's orders 18 Dec 2026) ----------
+   * Set on the key poses after the arms are solved: hs = hand shape ('open' fingers spread, palm pressing or reaching; 'grip' closed
+   * round something; 'claw' fingers hooked, catching an edge), flat = the way the fingers point when the palm lies flat on a
+   * surface (90 = forward): the wrist then bends by what the forearm's own angle needs (limit about 75 degrees back). */
+  function wClamp(v) { v = ((v + 540) % 360) - 180; return Math.max(-70, Math.min(75, v)); }
+  function dtl(F, i, o) {
+    var f = F[i]; if (!f || !o) return; var q = {};
+    if (o.hs) { q.hsN = o.hs; q.hsF = o.hs; }
+    if (o.flat !== undefined) { q.wN = wClamp(o.flat - f.p.sl); q.wF = wClamp(o.flat - f.p.fl); }
+    if (typeof o.ft === 'number') { q.ftN = o.ft; q.ftF = o.ft; }
+    if (typeof o.ftAdd === 'number') { q.ftN = f.p.ftN + o.ftAdd; q.ftF = f.p.ftF + o.ftAdd; }
+    f.p = m(f.p, q);
+  }
+  var DETAIL = {
+    precision: function (F) { [1, 2, 3, 4, 5].forEach(function (i) { dtl(F, i, { hs: 'open' }); }); dtl(F, 3, { ft: 70 }); },    // caption: arms swing and balance; feet "out in front, ready to land" (foot angle: assumption)
+    drop: function (F) { [2, 3, 4, 5].forEach(function (i) { dtl(F, i, { hs: 'open' }); }); },                                    // caption: arms forward for balance; feet already on the balls (60) then heels down (90)
+    roll: function (F) { dtl(F, 1, { hs: 'open', flat: 90 }); [2, 3, 4, 5].forEach(function (i) { dtl(F, i, { hs: 'grip', ftAdd: -20 }); }); dtl(F, 6, { hs: 'open' }); },   // caption: "hands to the ground in front"; tuck = hands on the shins, toes relaxed-pointed (assumption)
+    safety: function (F) { dtl(F, 1, { hs: 'open', flat: 90 }); dtl(F, 2, { hs: 'open', flat: 90 }); dtl(F, 3, { hs: 'open' }); },   // caption: "one hand on top", then push off with the hand
+    kong: function (F) { dtl(F, 1, { hs: 'open' }); dtl(F, 2, { hs: 'open', flat: 90 }); dtl(F, 3, { hs: 'open', flat: 90 }); dtl(F, 4, { hs: 'open' }); },   // caption: "both hands on the obstacle together", push hard off the hands
+    wallrun: function (F) { dtl(F, 1, { hs: 'open' }); dtl(F, 2, { hs: 'open' }); [3, 4, 5].forEach(function (i) { dtl(F, i, { hs: 'claw' }); }); dtl(F, 6, { hs: 'open', flat: 90 }); dtl(F, 7, { hs: 'open', flat: 90 }); }   // caption: "catch the top of the wall", cat hang, then "press up on straight arms like a dip"
+  };
   function refine(id, F) {
-    F = unwrap(F.map(function (f) { return m(f, { p: withAngles(f.p) }); }));
+    F = F.map(function (f) { return m(f, { p: withAngles(f.p) }); });
+    if (DETAIL[id]) DETAIL[id](F);
+    F = unwrap(F);
     var out = [], N = 6;
     F.forEach(function (f, i) {
       var b = F[(i + 1) % F.length].p, ease = EASE[f.e || 'io'], same = JSON.stringify(f.p) === JSON.stringify(b);

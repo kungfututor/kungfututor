@@ -92,6 +92,27 @@
     return S.poly([J.hip, J.sh], col, 9.5 * sc) + S.poly([J.shN, J.eN], col, 7.5 * sc) + S.circle(J.hip, 4.2 * sc, col, '#fff', 1.2);
   }
 
+  // Wrist (wN/wF), foot (ftN/ftF) and hand-shape (hsN/hsF) detail, added 18 Dec 2026. `base` goes on every frame of the move (so a hand shape
+  // never starts changing a segment early); a value already written in the frame wins; `list` gives the key-frame changes, one entry per frame.
+  function detail(id, base, list) {
+    var fr = CLIPS[id].frames;
+    for (var i = 0; i < fr.length; i++) fr[i].p = m(base, fr[i].p, (list && list[i]) || {});
+  }
+  var BR = { hsN: 'relaxed', hsF: 'relaxed', wN: 0, wF: 0 };
+  var GR = { hsN: 'grip', hsF: 'grip' }, OP = { hsN: 'open', hsF: 'open' }, FI = { hsN: 'fist', hsF: 'fist' };
+  // stance and grips as in judo: open hands reaching, then lapel and sleeve (captions); the sleeve hand curls in as it pulls (assumption)
+  detail('stance', BR, [OP, OP, GR, { hsN: 'grip', hsF: 'grip', wN: 15, wF: -20 }, GR]);
+  detail('breakfall', BR, [OP, OP, OP, OP, null]);
+  detail('footsweep', BR, [GR, { hsN: 'grip', hsF: 'grip', wF: -15 }, { hsN: 'grip', hsF: 'grip', wF: -20 }, { hsN: 'grip', hsF: 'grip', wF: -20 }, { hsN: 'relaxed', hsF: 'grip' }]);
+  detail('backtrip', BR, [GR, GR, { hsN: 'grip', hsF: 'grip', wN: 10, wF: 10 }, { hsN: 'grip', hsF: 'grip', wF: -15 }, { hsN: 'relaxed', hsF: 'grip' }]);
+  // leg pick: hands open while reaching, then locked behind their knee (caption "wrap both hands behind their lead knee")
+  detail('legpick', BR, [OP, OP, GR, GR, null]);
+  detail('holddown', BR, [null, GR, GR, GR]);
+  // ankle lock: the hands lock together with the forearm edge above the heel (caption)
+  detail('anklelock', BR, [GR, GR, GR, null]);
+  // combat sambo: gloved fists (caption "gloves on"), then the grips
+  detail('combat', BR, [FI, FI, FI, GR, GR, { hsN: 'relaxed', hsF: 'grip' }]);
+
   function makeClip(s, view, level, lang) {
     var src = CLIPS[s.id], pace = level < 1 ? 1.8 : 1;
     return {

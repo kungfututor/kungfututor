@@ -13,25 +13,37 @@
   function arms(n, f) { return { su: n[0], sl: n[1], fu: f[0], fl: f[1] }; }
 
   /* front wall (0.0095 m per unit): tin 0.48 m, service line 1.78 m, out line 4.57 m (above the picture) */
+  /* hands (the owner's order: wrist and hand shape must be detailed). The near hand grips the racket, so the hand follows the
+   * handle: wrist bend = racket angle minus forearm angle, kept inside +-65 degrees (a cocked wrist = hand bent back). The
+   * free hand is open while it holds the ball (serve) and relaxed otherwise. */
+  function wr(a) { a = ((a % 360) + 540) % 360 - 180; return Math.max(-65, Math.min(65, a)); }
+  function hands(F) {
+    F.forEach(function (f) {
+      var p = f.p, ra = typeof p.ra === 'number' ? p.ra : 160;
+      p.wN = wr(ra - p.sl); p.hsN = 'grip';
+      if (p.bf > 0.5) { p.hsF = 'open'; p.wF = 20; } else { p.hsF = 'relaxed'; p.wF = 0; }
+    });
+    return F;
+  }
   var WALL_X = 470, TIN_H = 50, SERVICE_H = 187, OUT_H = 481;
   var READY = m({ t: 18, h: -8 }, legs([26, -18], [22, -22]), arms([20, 120], [36, 104]), { ra: 160 });
 
   /* ---------- 1. the T and the split step ---------- */
   function readyClip() {
     return [{ d: 500, p: m(READY, { x: 150, bv: 0 }), c: cap('站在 T 點：雙腳略寬於肩、屈膝，重心在前腳掌，球拍舉起', 'On the T: feet a little wider than the shoulders, knees bent, weight on the balls of the feet, racket up') },
-      { d: 220, p: m(READY, { x: 150, t: 8, lift: 10 }, legs([6, -6], [4, -8])), c: cap('對手擊球的瞬間做「分腿小跳」', 'Split step: a small hop just as the opponent hits') },
+      { d: 220, p: m(READY, { x: 150, t: 8, lift: 10 }, legs([6, -6], [4, -8]), { ftN: 69, ftF: 67 }), c: cap('對手擊球的瞬間做「分腿小跳」', 'Split step: a small hop just as the opponent hits') },
       { d: 200, p: m(READY, { x: 150, t: 20 }, legs([30, -24], [28, -28])), c: cap('雙腳同時落地、膝蓋彎曲，準備往四個角落出發', 'Land on both feet with bent knees, ready for any of the four corners') },
-      { d: 220, p: m(READY, { x: 196, t: 22 }, legs([-24, -40], [48, -6])), c: cap('看清來球就起步', 'Move off as soon as you read the ball') },
+      { d: 220, p: m(READY, { x: 196, t: 22 }, legs([-24, -40], [48, -6]), { ftN: 25, ftF: 96 }), c: cap('看清來球就起步', 'Move off as soon as you read the ball') },
       { d: 500, p: m(READY, { x: 150 }), c: cap('擊球後立刻回到 T 點', 'After every shot, go straight back to the T') }];
   }
 
   /* ---------- 2. forehand drive ---------- */
   function forehandClip() {
     return [{ d: 400, p: m(READY, { x: 150, bx: 440, bh: 120, bv: 1 }), c: cap('在 T 點準備，看著從前牆反彈的來球', 'Ready on the T, watching the ball come off the front wall') },
-      { d: 260, p: m({ x: 150, t: 12, h: -4, ra: -170, bx: 360, bh: 90, bv: 1 }, legs([-10, -30], [24, -6]), arms([-80, 160], [80, 70])), c: cap('提早舉拍：手肘彎曲、手腕翹起，拍頭朝上', 'Racket up early: elbow bent, wrist cocked, racket head up') },
-      { d: 200, p: m({ x: 156, t: 20, h: -4, ra: -60, bx: 290, bh: 60, bv: 1 }, legs([-6, -36], [34, -10]), arms([-40, 40], [70, 50])), c: cap('前腳踏出，手肘帶動球拍往下揮', 'Step in with the front foot; the elbow leads the racket down') },
-      { d: 160, p: m({ x: 168, t: 30, h: -6, ra: 84, bat: 1, bv: 1 }, legs([-14, -56], [50, -8]), arms([10, 50], [50, 20])), c: cap('在前腳旁、膝蓋到腰之間的高度擊球，拍面朝前牆，揮拍短而緊湊', 'Hit in line with the front foot, between knee and waist height, racket face to the front wall — a short, compact swing') },
-      { d: 260, p: m({ x: 172, t: 22, h: -6, ra: 170, bx: 462, bh: 80, bv: 1 }, legs([-12, -52], [44, -6]), arms([100, 150], [40, 20])), c: cap('收拍停在身前上方，不要大幅繞過身體；球打在界線上方', 'Finish up in front, not wrapped round the body; the ball hits the wall above the tin') },
+      { d: 260, p: m({ x: 150, t: 12, h: -4, ra: -170, bx: 360, bh: 90, bv: 1 }, legs([-10, -30], [24, -6]), arms([0, 150], [80, 70])), c: cap('提早舉拍：手肘彎曲、手腕翹起，拍頭朝上', 'Racket up early: elbow bent, wrist cocked, racket head up') },
+      { d: 200, p: m({ x: 156, t: 20, h: -4, ra: -60, bx: 290, bh: 60, bv: 1 }, legs([-6, -36], [34, -10]), arms([-40, 40], [70, 62])), c: cap('前腳踏出，手肘帶動球拍往下揮', 'Step in with the front foot; the elbow leads the racket down') },
+      { d: 160, p: m({ x: 168, t: 30, h: -6, ra: 84, bat: 1, bv: 1 }, legs([-14, -56], [50, -8]), arms([10, 50], [50, 40])), c: cap('在前腳旁、膝蓋到腰之間的高度擊球，拍面朝前牆，揮拍短而緊湊', 'Hit in line with the front foot, between knee and waist height, racket face to the front wall — a short, compact swing') },
+      { d: 260, p: m({ x: 172, t: 22, h: -6, ra: 170, bx: 462, bh: 80, bv: 1 }, legs([-12, -52], [44, -6]), arms([100, 150], [40, 34])), c: cap('收拍停在身前上方，不要大幅繞過身體；球打在界線上方', 'Finish up in front, not wrapped round the body; the ball hits the wall above the tin') },
       { d: 500, p: m(READY, { x: 152, bv: 0 }), c: cap('回到 T 點', 'Back to the T') }];
   }
 
@@ -51,7 +63,7 @@
     return [{ d: 500, p: m({ x: X, t: 8, h: 0, ra: -70, bf: 1, bv: 1 }, legs([-14, -14], [18, 6]), arms([-30, -10], [60, 80])), c: cap('至少一隻腳完全踩在發球區內，持球手放在身前', 'At least one foot fully inside the service box; hold the ball out in front') },
       { d: 360, p: m({ x: X, t: 14, h: -4, ra: -110, bx: X + 56, bh: 70, bv: 1 }, legs([-10, -26], [26, -8]), arms([-60, -30], [70, 60])), c: cap('把球輕輕放下或小拋，球拍往後低處引', 'Drop or gently toss the ball; take the racket back and low') },
       { d: 200, p: m({ x: X + 6, t: 16, h: -4, ra: 100, bat: 1, bv: 1 }, legs([-8, -34], [30, -6]), arms([14, 70], [40, 30])), c: cap('拍面打開，由下往上把球「抬」起', 'Open the racket face and lift the ball upwards') },
-      { d: 300, p: m({ x: X + 10, t: 8, h: -6, ra: 175, bx: 462, bh: 250, bv: 1 }, legs([-10, -30], [26, -4]), arms([150, 175], [30, 10])), c: cap('高高收拍；球打在發球線以上、界外線以下的前牆', 'Finish high; the ball hits the front wall above the service line and below the out line') },
+      { d: 300, p: m({ x: X + 10, t: 8, h: -6, ra: 175, bx: 462, bh: 250, bv: 1 }, legs([-10, -30], [26, -4]), arms([150, 175], [30, 24])), c: cap('高高收拍；球打在發球線以上、界外線以下的前牆', 'Finish high; the ball hits the front wall above the service line and below the out line') },
       { d: 500, p: m(READY, { x: X + 20, bv: 0 }), c: cap('立刻走回 T 點', 'Step straight to the T') }];
   }
 
@@ -67,7 +79,7 @@
   }
 
   function clips(id) {
-    return id === 'ready' ? readyClip() : id === 'forehand' ? forehandClip() : id === 'backhand' ? backhandClip() : id === 'serve' ? serveClip() : lungeClip();
+    return hands(id === 'ready' ? readyClip() : id === 'forehand' ? forehandClip() : id === 'backhand' ? backhandClip() : id === 'serve' ? serveClip() : lungeClip());
   }
 
   /* racket: grip + shaft along `ra`, teardrop head that runs into the shaft (a squash racket is about 72 units long) */

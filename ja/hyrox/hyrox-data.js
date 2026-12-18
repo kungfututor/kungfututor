@@ -46,7 +46,7 @@
     scale: 0.78, base: { x: 160 }, labelAt: [340, 70],
     frames: [
       { d: 650, p: { t: -4, su: 168, sl: 172, fu: 162, fl: 168, tu: 2, tl: 0, bu: -2, bl: 0 } },
-      { d: 260, p: { t: 22, h: -8, su: 95, sl: 60, fu: 90, fl: 55, tu: 22, tl: -14, bu: 18, bl: -14 } },
+      { d: 260, p: { t: 22, h: -8, su: 95, sl: 100, fu: 90, fl: 95, tu: 22, tl: -14, bu: 18, bl: -14 } },
       { d: 220, p: { t: 46, h: -14, su: -6, sl: 10, fu: -12, fl: 6, tu: 40, tl: -30, bu: 36, bl: -30 } },
       { d: 520, p: { t: 44, h: -14, su: -4, sl: 12, fu: -10, fl: 8, tu: 38, tl: -28, bu: 34, bl: -28 } }
     ],
@@ -135,10 +135,10 @@
     scale: 0.72, base: { x: 160 }, advance: 92, labelAt: [340, 64], still: 0.3,
     frames: [
       { d: 260, p: { t: 0, su: 5, sl: 8, fu: -5, fl: -2, tu: 2, tl: 0, bu: -2, bl: 0, s: 0 } },
-      { d: 220, p: { t: 66, h: -20, su: 4, sl: -4, fu: 0, fl: -8, tu: 96, tl: -32, bu: 92, bl: -30, s: 0 } },
-      { d: 300, p: { t: 92, h: -40, su: -150, sl: 14, fu: -146, fl: 18, tu: -88, tl: -90, bu: -88, bl: -90, s: 0 } },
-      { d: 160, p: { t: 92, h: -40, su: -150, sl: 14, fu: -146, fl: 18, tu: -88, tl: -90, bu: -88, bl: -90, s: 0 } },
-      { d: 240, p: { t: 66, h: -20, su: 4, sl: -4, fu: 0, fl: -8, tu: 96, tl: -32, bu: 92, bl: -30, s: 0 } },
+      { d: 220, p: { t: 62, h: -20, su: 4, sl: 8, fu: 0, fl: 4, tu: 90, tl: -32, bu: 86, bl: -30, s: 0 } },
+      { d: 300, p: { t: 92, h: -40, su: -146, sl: 4, fu: -142, fl: 8, tu: -88, tl: -90, bu: -88, bl: -90, s: 0 } },
+      { d: 160, p: { t: 92, h: -40, su: -146, sl: 4, fu: -142, fl: 8, tu: -88, tl: -90, bu: -88, bl: -90, s: 0 } },
+      { d: 240, p: { t: 62, h: -20, su: 4, sl: 8, fu: 0, fl: 4, tu: 90, tl: -32, bu: 86, bl: -30, s: 0 } },
       { d: 200, p: { t: 40, h: -10, su: -45, sl: -35, fu: -50, fl: -40, tu: 72, tl: -46, bu: 70, bl: -46, s: 0 }, e: 'in' },
       { d: 230, p: { lift: 40, t: 18, su: 122, sl: 116, fu: 116, fl: 110, tu: 46, tl: -42, bu: 42, bl: -42, s: 46 }, e: 'out' },
       { d: 260, p: { t: 40, h: -8, su: 70, sl: 60, fu: 64, fl: 54, tu: 74, tl: -36, bu: 70, bl: -36, s: 92 } }
@@ -156,13 +156,13 @@
   CLIPS.row = {
     scale: 1, ground: false, ticks: false, base: { x: 230, y: 184 }, labelAt: [110, 60], still: 0.35,
     frames: [
-      { d: 380, p: row(262, 28, 344, 160) },
+      { d: 380, p: row(240, 28, 344, 160) },
       { d: 260, p: row(222, 18, 318, 158) },
       { d: 260, p: row(215, -22, 232, 150) },
       { d: 160, p: row(215, -22, 232, 150) },
       { d: 300, p: row(216, -18, 300, 160) },
       { d: 300, p: row(228, 24, 330, 160) },
-      { d: 420, p: row(262, 28, 344, 160) }
+      { d: 420, p: row(240, 28, 344, 160) }
     ],
     props: function (J, c) {
       var b = '', fr = '', hip = J.hip, h = handsMid(J);
@@ -253,6 +253,36 @@
       return { back: b, front: fr };
     }
   };
+
+  /* ---------- wrist, hand shape and foot detail (owner's orders 18 Dec 2026) ----------
+   * hs: 'grip' = the hand closed round a handle, pole, rope or bag; 'open' = palm on the floor or round the ball; 'relaxed' = hand hanging free.
+   * Sources: the station titles in this file (SkiErg handles, sled poles, rope, rower handle, kettlebells, sandbag, wall ball); wrist and foot
+   * values that the captions do not state are marked "assumption". */
+  function wClamp(v) { v = ((v + 540) % 360) - 180; return Math.max(-70, Math.min(75, v)); }
+  function dtl(key, idxs, o) {
+    var F = CLIPS[key].frames;
+    (idxs || F.map(function (f, i) { return i; })).forEach(function (i) {
+      var f = F[i], q = {}, p = f.p, k;
+      if (o.hs) { q.hsN = o.hs; q.hsF = o.hs; }
+      if (typeof o.w === 'number') { q.wN = o.w; q.wF = o.w; }
+      if (o.flat !== undefined) { q.wN = wClamp(o.flat - (p.sl === undefined ? 0 : p.sl)); q.wF = wClamp(o.flat - (p.fl === undefined ? 0 : p.fl)); }
+      if (typeof o.fN === 'number' && typeof p.tl === 'number') q.ftN = p.tl + 90 + o.fN;
+      if (typeof o.fF === 'number' && typeof p.bl === 'number') q.ftF = p.bl + 90 + o.fF;
+      f.p = merge(p, q);
+    });
+  }
+  dtl('ski', null, { hs: 'grip', w: 0 });                       // SkiErg handles (assumption: wrist straight on the handle)
+  dtl('push', null, { hs: 'grip', w: 0 });                      // sled upright poles
+  dtl('pull', null, { hs: 'grip', w: 0 });                      // sled rope, hand over hand
+  dtl('burpee', [0], { hs: 'relaxed' });                        // standing
+  dtl('burpee', [1, 4], { hs: 'open', w: 30 });                  // hands reaching down to the floor (assumption)
+  dtl('burpee', [2, 3], { hs: 'open', flat: 90 });               // chest to the floor: palms flat, fingers forward (wrist bent back to its limit; Pocket Anatomy: the wrist is a hinge)
+  dtl('burpee', [5, 7], { hs: 'relaxed' });
+  dtl('burpee', [6], { hs: 'relaxed', fN: -45, fF: -45 });      // jump: toes pointed (assumption)
+  dtl('row', null, { hs: 'grip', w: 0 });                       // rower handle
+  dtl('carry', null, { hs: 'grip', w: 0 });                     // kettlebell handles
+  dtl('lunge', null, { hs: 'grip', w: 0 });                     // sandbag held on the shoulders
+  dtl('wallball', null, { hs: 'open', w: 25 });                 // palms under and round the ball (assumption)
 
   /* ---------------- stations (bilingual) ---------------- */
   var STATIONS = [

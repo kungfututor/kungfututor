@@ -40,7 +40,20 @@
   /* angles are tweened as plain numbers, so a full swing (back, down, through, up) ends 360 higher than it started; this
    * last, instant frame renumbers them (same angles) so the loop starts the next swing without a spin */
   function wrap(p, k) { return { d: 0.001, p: m(p, k) }; }
-  var READY_ARMS = arms([30, 100], [36, 104]);                 // paddle up in front of the chest, free hand on its throat
+  /* hands (the owner's order: wrist and hand shape must be detailed). The near hand grips the paddle, so the hand follows the
+   * handle: wrist bend = paddle angle minus forearm angle, kept inside +-65 degrees. A frame with g2 = 1 has the free hand on
+   * the paddle as well. */
+  function wr(a) { a = ((a % 360) + 540) % 360 - 180; return Math.max(-65, Math.min(65, a)); }
+  function hands(F) {
+    F.forEach(function (f) {
+      var p = f.p, ra = typeof p.ra === 'number' ? p.ra : 150;
+      p.wN = wr(ra - p.sl); p.hsN = 'grip';
+      if (p.g2) { p.wF = wr(ra - p.fl); p.hsF = 'grip'; } else { p.wF = p.wF || 0; p.hsF = p.hsF || 'relaxed'; }
+      delete p.g2;
+    });
+    return F;
+  }
+  var READY_ARMS = m(arms([30, 100], [36, 104]), { g2: 1 });                 // paddle up in front of the chest, free hand on its throat
   function ready(x, nx, fx, extra) { return Q(x, 80, 16, -8, READY_ARMS, [nx, 90], [fx, 90], m({ ra: 150 }, extra || {})); }
 
   /* ---------- 1. ready position and split step (at the net) ---------- */
@@ -60,11 +73,11 @@
   function forehandClip() {
     var R0 = ready(150, 152, 146, { bx: 440, bh: 140, bv: 1 });
     return [{ d: 400, p: R0, c: cap('準備姿勢，看著來球', 'Ready position, eyes on the ball') },
-      { d: 260, p: Q(152, 80, 10, -4, arms([-45, -100], [80, 88]), [152, 90], [172, 90, 10], { ra: 210, bx: 380, bh: 90, bv: 1 }), c: cap('轉肩、短引拍，拍頭朝上；另一手指向來球，左腳往前踏', 'Turn the shoulders with a short take-back, paddle head up; the free hand points at the ball as the front foot steps in') },
-      { d: 220, p: Q(162, 78, 14, -4, arms([-30, -60], [70, 60]), [152, 90], [190, 90], { ra: 290, bx: 300, bh: 4, bv: 1 }), c: cap('球落地彈起時，拍頭降到球的高度', 'As the ball bounces, lower the paddle head to the height of the ball') },
-      { d: 160, p: Q(172, 79, 12, -6, arms([35, 70], [60, 30]), [152, 55], [190, 90], { ra: 455, bat: 1, bx: 246, bh: 104, bv: 1 }), c: cap('在前腳前方、腰的高度擊球，拍面朝前，揮拍短而穩', 'Meet the ball in front of the front foot at waist height, paddle face to the net — a short, firm swing') },
+      { d: 260, p: Q(152, 80, 10, -4, arms([-45, -100], [80, 88]), [152, 90], [172, 75, 10], { hsF: 'point', ra: 210, bx: 380, bh: 90, bv: 1 }), c: cap('轉肩、短引拍，拍頭朝上；另一手指向來球，左腳往前踏', 'Turn the shoulders with a short take-back, paddle head up; the free hand points at the ball as the front foot steps in') },
+      { d: 220, p: Q(162, 78, 14, -4, arms([-30, -42], [70, 60]), [152, 90], [190, 90], { hsF: 'point', ra: 290, bx: 300, bh: 4, bv: 1 }), c: cap('球落地彈起時，拍頭降到球的高度', 'As the ball bounces, lower the paddle head to the height of the ball') },
+      { d: 160, p: Q(172, 79, 12, -6, arms([35, 70], [60, 52]), [152, 55], [190, 90], { ra: 455, bat: 1, bx: 246, bh: 104, bv: 1 }), c: cap('在前腳前方、腰的高度擊球，拍面朝前，揮拍短而穩', 'Meet the ball in front of the front foot at waist height, paddle face to the net — a short, firm swing') },
       { d: 260, p: Q(176, 81, 8, -6, arms([110, 150], [30, 60]), [152, 45], [190, 90], { ra: 530, bx: 560, bh: 150, bv: 1 }), c: cap('朝目標方向收拍，停在身前、肩膀高度', 'Follow through towards the target and finish in front, at shoulder height') },
-      { d: 260, p: Q(155, 82, 14, -8, READY_ARMS, [152, 90], [166, 90, 10], { ra: 510, bx: 560, bh: 150, bv: 0 }), c: cap('收回前腳，回到準備姿勢', 'Bring the front foot back and recover to ready') },
+      { d: 260, p: Q(155, 82, 14, -8, READY_ARMS, [152, 90], [166, 75, 10], { ra: 510, bx: 560, bh: 150, bv: 0 }), c: cap('收回前腳，回到準備姿勢', 'Bring the front foot back and recover to ready') },
       { d: 500, p: m(R0, { ra: 510, bv: 0 }) }, wrap(R0, { ra: 510, bv: 0 })];
   }
 
@@ -72,11 +85,11 @@
   function backhandClip() {
     var R0 = ready(150, 152, 146, { bx: 440, bh: 140, bv: 1 });
     return [{ d: 400, p: R0, c: cap('準備姿勢，看著來球', 'Ready position, eyes on the ball') },
-      { d: 280, p: Q(150, 80, 10, -4, arms([-20, 120], [-24, 124]), [168, 90, 10], [146, 90], { face: 0.8, rb: 1, ra: 235, bx: 380, bh: 90, bv: 1 }), c: cap('轉肩背對網一側，另一手扶著拍頸一起引拍，拍頭朝上', 'Turn the shoulders away from the net; the free hand on the throat takes the paddle back with you, head up') },
-      { d: 220, p: Q(160, 78, 14, -4, arms([-30, 100], [-34, 104]), [186, 90], [146, 90], { face: 0.85, rb: 1, ra: 250, bx: 300, bh: 4, bv: 1 }), c: cap('持拍側的腳（右腳）往前踏，拍頭保持高於來球', 'Step in with the racket-side (right) foot, paddle head kept above the ball') },
+      { d: 280, p: Q(150, 80, 10, -4, m(arms([-20, 120], [-24, 124]), { g2: 1 }), [168, 75, 10], [146, 90], { face: 0.8, rb: 1, ra: 235, bx: 380, bh: 90, bv: 1 }), c: cap('轉肩背對網一側，另一手扶著拍頸一起引拍，拍頭朝上', 'Turn the shoulders away from the net; the free hand on the throat takes the paddle back with you, head up') },
+      { d: 220, p: Q(160, 78, 14, -4, m(arms([-30, 100], [-34, 104]), { g2: 1 }), [186, 90], [146, 90], { face: 0.85, rb: 1, ra: 250, bx: 300, bh: 4, bv: 1 }), c: cap('持拍側的腳（右腳）往前踏，拍頭保持高於來球', 'Step in with the racket-side (right) foot, paddle head kept above the ball') },
       { d: 160, p: Q(170, 79, 12, -6, arms([60, 80], [-60, -40]), [186, 90], [146, 55], { ra: 460, bat: 1, bx: 244, bh: 100, bv: 1 }), c: cap('在前腳前方擊球，手臂伸直，由上往下切，另一手往後保持平衡', 'Contact in front of the front foot with a straight arm, cutting slightly down through the ball; the free arm goes back for balance') },
       { d: 260, p: Q(174, 80, 10, -6, arms([110, 120], [-70, -50]), [186, 90], [146, 45], { ra: 500, bx: 560, bh: 150, bv: 1 }), c: cap('朝目標延伸收拍，雙肩保持側身', 'Extend towards the target and keep the shoulders side-on') },
-      { d: 260, p: Q(152, 82, 14, -8, READY_ARMS, [166, 90, 10], [146, 90], { ra: 510, bx: 560, bh: 150, bv: 0 }), c: cap('收回右腳，回到準備姿勢', 'Bring the right foot back and recover to ready') },
+      { d: 260, p: Q(152, 82, 14, -8, READY_ARMS, [166, 75, 10], [146, 90], { ra: 510, bx: 560, bh: 150, bv: 0 }), c: cap('收回右腳，回到準備姿勢', 'Bring the right foot back and recover to ready') },
       { d: 500, p: m(R0, { ra: 510, bv: 0 }) }, wrap(R0, { ra: 510, bv: 0 })];
   }
 
@@ -84,11 +97,11 @@
   var NET_BANDEJA = 540;                                        // lesson 4: the net about 3.9 m in front
   function bandejaClip() {
     var R0 = ready(150, 152, 146, { bx: 470, bh: 300, bv: 1 });
-    var TRAY = arms([270, 170], [140, 140]);                    // elbow at shoulder height (270 = straight back), paddle up behind the head; free hand points at the ball
+    var TRAY = m(arms([270, 170], [140, 140]), { hsF: 'point' });                    // elbow at shoulder height (270 = straight back), paddle up behind the head; free hand points at the ball
     // the upper arm goes 30 → 150 → 270 → 140: the paddle is lifted up over the head to the tray and swung back over it, never across the face
     return [{ d: 320, p: R0, c: cap('對手挑高球越過頭頂', 'The opponents lob the ball over your head') },
-      { d: 200, p: Q(148, 80, 4, -12, arms([150, 175], [120, 130]), [138, 90, 8], [146, 90], { ra: 175, bx: 435, bh: 315, bv: 1 }) },
-      { d: 220, p: Q(146, 80, 2, -14, TRAY, [124, 90, 10], [146, 90], { ra: 190, bx: 400, bh: 320, bv: 1 }), c: cap('側身、右腳往後退，球拍立刻舉起：手肘在肩高、拍面朝上像端托盤', 'Turn side-on and step back with the right foot; the paddle goes up at once — elbow at shoulder height, face open like a tray') },
+      { d: 200, p: Q(148, 80, 4, -12, arms([150, 175], [120, 130]), [138, 75, 8], [146, 90], { ra: 175, bx: 435, bh: 315, bv: 1 }) },
+      { d: 220, p: Q(146, 80, 2, -14, TRAY, [124, 75, 10], [146, 90], { ra: 190, bx: 400, bh: 320, bv: 1 }), c: cap('側身、右腳往後退，球拍立刻舉起：手肘在肩高、拍面朝上像端托盤', 'Turn side-on and step back with the right foot; the paddle goes up at once — elbow at shoulder height, face open like a tray') },
       { d: 260, p: Q(136, 80, -4, -16, TRAY, [118, 90], [146, 90], { ra: 200, bx: 300, bh: 290, bv: 1 }), c: cap('雙腳站穩，另一手指著球，讓球落到頭部前上方', 'Set the feet, point the free hand at the ball and let it drop to just above and in front of the head') },
       { d: 180, p: Q(146, 82, 6, -10, arms([140, 150], [20, 10]), [118, 50], [146, 90], { ra: 150, bat: 1, bx: 200, bh: 230, bv: 1 }), c: cap('重心移到前腳，在頭部前方、略偏右側擊球，拍面稍開，由上往前切', 'Shift the weight forward and hit in front of the head, a little to the right side, with a slightly open face, slicing forward') },
       { d: 300, p: Q(150, 80, 12, -6, arms([70, 60], [-40, -30]), [118, 40], [146, 90], { ra: 70, bx: 540, bh: 112, bv: 1 }), c: cap('收拍朝向目標、停在身前；球低低越過網，不是殺球', 'Finish in front, pointing at the target; the ball goes low over the net — it is not a smash') },
@@ -100,7 +113,7 @@
   var SERVICE_X = 186;                                          // lesson 5: the service line just in front of the front foot
   function serveClip() {
     var N = [132, 90], F = [168, 90];
-    var S0 = Q(150, 82, 6, 0, arms([20, 70], [50, 70]), N, F, { ra: 110, bf: 1, bv: 1, bx: 180, bh: 100 });
+    var S0 = Q(150, 82, 6, 0, arms([20, 70], [50, 70]), N, F, { hsF: 'open', wF: 25, ra: 110, bf: 1, bv: 1, bx: 180, bh: 100 });
     return [{ d: 500, p: S0, c: cap('側身站在發球線後，前腳不可踩線，持球手放在身前', 'Stand side-on behind the service line — the front foot must not touch it — with the ball held out in front') },
       { d: 360, p: Q(146, 80, 10, 4, arms([-50, -40], [60, 80]), N, F, { ra: -80, bx: 182, bh: 4, bv: 1 }), c: cap('讓球在前腳旁、發球線後落地彈起，同時球拍往後低引', 'Let the ball bounce beside the front foot, behind the service line, as the paddle goes back and low') },
       { d: 220, p: Q(150, 77, 14, 4, arms([-10, 0], [60, 70]), N, F, { ra: -10, bx: 186, bh: 50, bv: 1 }), c: cap('球彈起時屈膝，球拍由後往前、由低往高揮', 'As the ball rises, bend the knees and swing the paddle forward from low to high') },
@@ -110,7 +123,7 @@
   }
 
   function clips(id) {
-    return id === 'ready' ? readyClip() : id === 'forehand' ? forehandClip() : id === 'backhand' ? backhandClip() : id === 'bandeja' ? bandejaClip() : serveClip();
+    return hands(id === 'ready' ? readyClip() : id === 'forehand' ? forehandClip() : id === 'backhand' ? backhandClip() : id === 'bandeja' ? bandejaClip() : serveClip());
   }
 
   /* paddle: short handle along `ra`, a solid round head with holes (no strings). FIP limits: length 45.5 cm, width 26 cm —

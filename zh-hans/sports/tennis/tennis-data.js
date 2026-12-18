@@ -11,27 +11,40 @@
   function m() { var o = {}; for (var i = 0; i < arguments.length; i++) for (var k in arguments[i]) o[k] = arguments[i][k]; return o; }
   function legs(n, f) { return { tu: n[0], tl: n[1], bu: f[0], bl: f[1] }; }
   function arms(n, f) { return { su: n[0], sl: n[1], fu: f[0], fl: f[1] }; }
-  function two(a) { return { su: a[0], sl: a[1], fu: a[0] - 4, fl: a[1] + 4 }; }          // both hands on the racket
+  function two(a) { return { su: a[0], sl: a[1], fu: a[0] - 4, fl: a[1] + 4, g2: 1 }; }          // both hands on the racket
 
+  /* hands (the owner's order: the wrist and the hand shape must be detailed). The near hand grips the racket, so the hand
+   * follows the racket handle: wrist bend = racket angle minus forearm angle (kept inside +-65 degrees, a human wrist). A
+   * frame with g2 = 1 has the free hand on the racket as well (two-handed grip). */
+  function wr(a) { while (a > 180) a -= 360; while (a < -180) a += 360; return Math.max(-65, Math.min(65, a)); }
+  function hands(F) {
+    F.forEach(function (f) {
+      var p = f.p, ra = typeof p.ra === 'number' ? p.ra : 120;
+      p.wN = wr(ra - p.sl); p.hsN = 'grip';
+      if (p.g2) { p.wF = wr(ra - p.fl); p.hsF = 'grip'; } else { p.wF = p.wF || 0; p.hsF = p.hsF || 'relaxed'; }
+      delete p.g2;
+    });
+    return F;
+  }
   var NET_X = 470, NET_H = 96;                                    // centre of the net 0.914 m (0.0095 m per unit)
-  var READY = m({ t: 18, h: -8 }, legs([24, -16], [20, -20]), arms([30, 96], [36, 104]), { ra: 120 });
+  var READY = m({ t: 18, h: -8 }, legs([24, -16], [20, -20]), arms([30, 96], [36, 104]), { ra: 120, g2: 1 });   // free hand on the racket throat
 
   /* ---------- 1. ready position and split step ---------- */
   function readyClip() {
     return [{ d: 500, p: m(READY, { x: 150, bv: 0 }), c: cap('準備姿勢：雙腳略寬於肩、屈膝，重心在前腳掌，球拍舉在身前', 'Ready: feet a little wider than the shoulders, knees bent, weight on the balls of the feet, racket up in front') },
-      { d: 220, p: m(READY, { x: 150, t: 8, lift: 10 }, legs([6, -6], [4, -8])), c: cap('對手擊球的瞬間做「分腿小跳」', 'Split step: a small hop just as the opponent hits') },
+      { d: 220, p: m(READY, { x: 150, t: 8, lift: 10 }, legs([6, -6], [4, -8]), { ftN: 69, ftF: 67 }), c: cap('對手擊球的瞬間做「分腿小跳」', 'Split step: a small hop just as the opponent hits') },
       { d: 200, p: m(READY, { x: 150, t: 20 }, legs([30, -22], [26, -26])), c: cap('雙腳同時落地、膝蓋彎曲，準備往任何方向出發', 'Land on both feet with bent knees, ready to go any way') },
-      { d: 220, p: m(READY, { x: 196, t: 22 }, legs([-24, -40], [48, -6])), c: cap('看到來球方向就立刻起步', 'Move off as soon as you read the ball') },
+      { d: 220, p: m(READY, { x: 196, t: 22 }, legs([-24, -40], [48, -6]), { ftN: 25, ftF: 96 }), c: cap('看到來球方向就立刻起步', 'Move off as soon as you read the ball') },
       { d: 500, p: m(READY, { x: 196 }) }];
   }
 
   /* ---------- 2. forehand ---------- */
   function forehandClip() {
     return [{ d: 400, p: m(READY, { x: 150, bx: 440, bh: 150, bv: 1 }), c: cap('準備姿勢，看著來球', 'Ready position, eyes on the ball') },
-      { d: 260, p: m({ x: 150, t: 10, h: -4, ra: -150, bx: 380, bh: 150, bv: 1 }, legs([-10, -30], [24, -6]), arms([-60, -100], [90, 90])), c: cap('轉肩引拍：球拍往後，另一手指向來球', 'Turn and take the racket back; the free hand points at the ball') },
+      { d: 260, p: m({ x: 150, t: 10, h: -4, ra: -150, bx: 380, bh: 150, bv: 1, hsF: 'point' }, legs([-10, -30], [24, -6]), arms([-60, -100], [90, 90])), c: cap('轉肩引拍：球拍往後，另一手指向來球', 'Turn and take the racket back; the free hand points at the ball') },
       { d: 220, p: m({ x: 154, t: 14, h: -4, ra: -30, bx: 290, bh: 96, bv: 1 }, legs([-6, -34], [26, -10]), arms([-40, -60], [80, 70])), c: cap('拍頭降到球的高度以下', 'Drop the racket head below the ball') },
-      { d: 160, p: m({ x: 166, t: 12, h: -6, ra: 90, bat: 1, bv: 1 }, legs([-4, -40], [22, -4]), arms([30, 80], [60, 40])), c: cap('在前腳前方擊球，由低往高刷，拍面朝前', 'Hit in front of the front foot, low to high, racket face to the net') },
-      { d: 260, p: m({ x: 172, t: 10, h: -6, ra: -120, bx: 560, bh: 170, bv: 1 }, legs([-14, -56], [20, -2]), arms([150, -140], [20, 60])), c: cap('隨揮到另一側肩膀上方', 'Follow through over the other shoulder') },
+      { d: 160, p: m({ x: 166, t: 12, h: -6, ra: 90, bat: 1, bv: 1 }, legs([-4, -40], [22, -4]), arms([30, 80], [60, 55])), c: cap('在前腳前方擊球，由低往高刷，拍面朝前', 'Hit in front of the front foot, low to high, racket face to the net') },
+      { d: 260, p: m({ x: 172, t: 10, h: -6, ra: 240, bx: 560, bh: 170, bv: 1 }, legs([-14, -56], [20, -2]), arms([150, 220], [20, 60])), c: cap('隨揮到另一側肩膀上方', 'Follow through over the other shoulder') },
       { d: 500, p: m(READY, { x: 158, bv: 0 }), c: cap('回到準備姿勢', 'Back to the ready position') }];
   }
 
@@ -41,20 +54,21 @@
       { d: 280, p: m({ x: 150, t: 10, h: -4, face: 0.4, ra: -150, bx: 380, bh: 150, bv: 1 }, legs([-10, -30], [24, -6]), two([-50, -90])), c: cap('轉肩到背對網，雙手一起引拍', 'Turn the shoulders until your back half faces the net; both hands take the racket back') },
       { d: 220, p: m({ x: 154, t: 14, h: -4, face: 0.6, ra: -24, bx: 290, bh: 96, bv: 1 }, legs([-6, -34], [26, -10]), two([-30, -50])), c: cap('拍頭降低，前腳向前踏', 'Drop the racket head and step in with the front foot') },
       { d: 160, p: m({ x: 166, t: 12, h: -6, ra: 92, bat: 1, bv: 1 }, legs([-4, -40], [22, -4]), two([40, 70])), c: cap('在身體前方擊球，雙臂一起推送', 'Contact in front of the body, both arms driving through') },
-      { d: 260, p: m({ x: 172, t: 8, h: -6, ra: -120, bx: 560, bh: 170, bv: 1 }, legs([-14, -56], [20, -2]), two([150, -150])), c: cap('高高收拍到肩膀上方', 'Finish high over the shoulder') },
+      { d: 260, p: m({ x: 172, t: 8, h: -6, ra: 240, bx: 560, bh: 170, bv: 1 }, legs([-14, -56], [20, -2]), two([150, 210])), c: cap('高高收拍到肩膀上方', 'Finish high over the shoulder') },
       { d: 500, p: m(READY, { x: 158, bv: 0 }), c: cap('回到準備姿勢', 'Back to the ready position') }];
   }
 
   /* ---------- 4. serve ---------- */
   function serveClip() {
     var X = 150;
-    return [{ d: 500, p: m({ x: X, t: 4, h: 0, ra: 110, bf: 1, bv: 1 }, legs([-12, -12], [16, 6]), arms([40, 80], [40, 80])), c: cap('側身站在底線後，前腳斜對網柱', 'Stand side-on behind the baseline, front foot pointing at the net post') },
-      { d: 360, p: m({ x: X, t: -6, h: -10, ra: -60, bx: X + 26, bh: 290, bv: 1 }, legs([20, -20], [24, -12]), arms([-30, -30], [172, 176])), c: cap('拋球手伸直往上拋，球在前方略偏右', 'Toss with a straight arm, the ball a little in front and to the right') },
-      { d: 300, p: m({ x: X, t: -10, h: -14, ra: -170, bx: X + 26, bh: 320, bv: 1 }, legs([30, -24], [30, -20]), arms([-95, 170], [170, 170])), c: cap('「獎盃姿勢」：屈膝、手肘在肩高、拍頭朝上', 'Trophy position: knees bent, elbow at shoulder height, racket head up') },
-      { d: 160, p: m({ x: X + 6, t: -2, h: -10, ra: -30, bx: X + 26, bh: 304, bv: 1, lift: 10 }, legs([4, -4], [6, 0]), arms([170, -40], [60, 40])), c: cap('蹬地向上，拍頭在背後下垂', 'Drive up with the legs; the racket drops behind the back') },
-      { d: 140, p: m({ x: X + 14, t: 8, h: -6, ra: 172, bat: 1, bv: 1, lift: 18 }, legs([2, -10], [-10, -40]), arms([170, 174], [40, 20])), c: cap('手臂完全伸直，在最高點擊球', 'Reach up with a straight arm and hit at full height') },
-      { d: 360, p: m({ x: X + 36, t: 34, h: -6, ra: -40, bx: 520, bh: 180, bv: 1 }, legs([-30, -56], [20, 10]), arms([30, 10], [-20, 20])), c: cap('前腳落地進場，球拍收到身體另一側', 'Land on the front foot inside the court; the racket finishes across the body') },
-      { d: 500, p: m({ x: X + 36, t: 34, h: -6, ra: -40, bv: 0 }, legs([-30, -56], [20, 10]), arms([30, 10], [-20, 20])) }];
+    return [{ d: 500, p: m({ x: X, t: 4, h: 0, ra: 110, bf: 1, bv: 1 }, legs([-12, -12], [16, 6]), arms([40, 80], [40, 80]), { hsF: 'open', wF: 25 }), c: cap('側身站在底線後，前腳斜對網柱', 'Stand side-on behind the baseline, front foot pointing at the net post') },
+      { d: 360, p: m({ x: X, t: -6, h: -10, ra: -60, bx: X + 26, bh: 290, bv: 1 }, legs([20, -20], [24, -12]), arms([-30, -30], [172, 176]), { hsF: 'open', wF: 20 }), c: cap('拋球手伸直往上拋，球在前方略偏右', 'Toss with a straight arm, the ball a little in front and to the right') },
+      { d: 300, p: m({ x: X, t: -10, h: -14, ra: -170, bx: X + 26, bh: 320, bv: 1 }, legs([30, -24], [30, -20]), arms([-95, -190], [170, 170]), { hsF: 'open', wF: 10 }), c: cap('「獎盃姿勢」：屈膝、手肘在肩高、拍頭朝上', 'Trophy position: knees bent, elbow at shoulder height, racket head up') },
+      { d: 0.001, p: m({ x: X + 6, t: -2, h: -10, ra: -30, bx: X + 26, bh: 304, bv: 1, lift: 10, ftN: 61, ftF: 65 }, legs([4, -4], [6, 0]), arms([-190, -40], [60, 55])) },   // the arm comes up behind the head (same pose as 170 / 320, renumbered so it does not swing round the front)
+      { d: 160, p: m({ x: X + 6, t: -2, h: -10, ra: -30, bx: X + 26, bh: 304, bv: 1, lift: 10, ftN: 61, ftF: 65 }, legs([4, -4], [6, 0]), arms([170, 320], [60, 55])), c: cap('蹬地向上，拍頭在背後下垂', 'Drive up with the legs; the racket drops behind the back') },
+      { d: 140, p: m({ x: X + 14, t: 8, h: -6, ra: 172, bat: 1, bv: 1, lift: 18, ftN: 45, ftF: 25 }, legs([2, -10], [-10, -40]), arms([170, 174], [40, 45])), c: cap('手臂完全伸直，在最高點擊球', 'Reach up with a straight arm and hit at full height') },
+      { d: 360, p: m({ x: X + 36, t: 34, h: -6, ra: -40, bx: 520, bh: 180, bv: 1 }, legs([-30, -56], [20, 10]), arms([30, 30], [-20, 0])), c: cap('前腳落地進場，球拍收到身體另一側', 'Land on the front foot inside the court; the racket finishes across the body') },
+      { d: 500, p: m({ x: X + 36, t: 34, h: -6, ra: -40, bv: 0 }, legs([-30, -56], [20, 10]), arms([30, 30], [-20, 0])) }];
   }
 
   /* ---------- 5. forehand volley at the net ---------- */
@@ -68,7 +82,7 @@
   }
 
   function clips(id) {
-    return id === 'ready' ? readyClip() : id === 'forehand' ? forehandClip() : id === 'backhand' ? backhandClip() : id === 'serve' ? serveClip() : volleyClip();
+    return hands(id === 'ready' ? readyClip() : id === 'forehand' ? forehandClip() : id === 'backhand' ? backhandClip() : id === 'serve' ? serveClip() : volleyClip());
   }
 
   /* racket: grip + throat along `ra`, oval head (a tennis racket is about 72 units long) */

@@ -128,11 +128,21 @@
     F.forEach(function (f) { if (typeof f.p.bx !== 'number') { f.p.bx = 0; f.p.bh = 0; } });
     return F;
   }
+  /* hands (the owner's order: wrist and hand shape must be detailed). The paddle hand grips the handle, so the hand follows the
+   * paddle: wrist bend = paddle angle minus forearm angle, kept inside +-65 degrees. The ball hand is open while it holds the ball. */
+  function wr(a) { a = ((a % 360) + 540) % 360 - 180; return Math.max(-65, Math.min(65, a)); }
+  function hands(F) {
+    F.forEach(function (f) {
+      var p = f.p; p.wN = wr(p.ra - p.sl); p.hsN = 'grip';
+      if (p.bf > 0.5) { p.hsF = 'open'; p.wF = 20; } else { p.hsF = 'relaxed'; p.wF = 0; }
+    });
+    return F;
+  }
   var PREV_HAND = { x: 0, y: 0 };
   var BASEPOSE = { x: 150, y: 128, t: 0, h: 0, su: 8, sl: 14, fu: -8, fl: -2, ra: 150, ftN: 90, ftF: 90, kbN: 1, kbF: 1,
     fN: { x: 140, y: GA }, fF: { x: 146, y: GA }, face: 1, lift: 0, bv: 0, bf: 0, bat: 0, bx: 0, bh: 0 };
   var CACHE = {};
-  function frames(id) { return CACHE[id] || (CACHE[id] = snapBall((CLIPS[id] || volleyClip)())); }
+  function frames(id) { return CACHE[id] || (CACHE[id] = hands(snapBall((CLIPS[id] || volleyClip)()))); }
 
   function makeClip(s, view, level, lang) {
     var F = frames(s.id).map(function (f) { return { d: f.d, e: f.e, c: f.c, p: m(f.p) }; });

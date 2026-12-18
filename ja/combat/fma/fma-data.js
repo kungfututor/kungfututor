@@ -22,11 +22,11 @@
 
   var CHAMBER_F = { su: 110, sl: 243, sk: -125 };          // stick cocked over the weapon-side shoulder: hand by the ear, elbow forward
   var HIT_F = { su: 98, sl: 96, sk: 104, t: 12 };          // contact high, stick level with the target
-  var FOLLOW_F = { su: 30, sl: 8, sk: -70, skz: 45, t: 14, hzN: -2.2 };   // follow-through low, across the body past the opposite hip
+  var FOLLOW_F = { su: 14, sl: 10, sk: -62, skz: 45, t: 14, hzN: -2.2 };   // follow-through low, across the body past the opposite hip
   var CHAMBER_B = { su: 90, sl: 210, sk: -165, skz: 55, laN: 0.7, hzN: -1.3 };   // hand in front of the opposite shoulder, clear of the face // stick by the opposite shoulder
   var HIT_B = { su: 100, sl: 88, sk: 78, t: 10, laN: 1 };
-  var FOLLOW_B = { su: 55, sl: 35, sk: 25, t: 10, laN: 1 };
-  var ROOF = { su: 162, sl: 172, sk: -55 };                // hand high, stick sloping down behind: strikes slide off
+  var FOLLOW_B = { su: 45, sl: 42, sk: 28, t: 10, laN: 1 };
+  var ROOF = { su: 160, sl: 210, sk: -75 };                // hand high, stick sloping down behind: strikes slide off
 
   var CLIPS = {
     stance: { frames: [
@@ -73,7 +73,7 @@
       { d: 200, p: P({ ox: 214, oa1: 160, oa2: 200, osk: -150 }), c: cap('對方舉棍打來', 'They swing down') },
       { d: 220, p: P(ROOF, { ox: 214, oa1: 110, oa2: 110, osk: 110 }), e: 'out', c: cap('先用棍子擋住', 'Block with your stick first') },
       { d: 260, p: P(ROOF, { fu: 92, fl: 96, ox: 214, oa1: 105, oa2: 100, osk: 100, hit: 1 }), c: cap('活手立刻按住對方持棍的手（檢查）', 'The live hand immediately checks their weapon hand') },
-      { d: 300, p: P({ su: 70, sl: 40, sk: 20, fu: 88, fl: 60, ox: 214, oa1: 70, oa2: 40, osk: 40, odrop: 1, t: 10 }), e: 'out', c: cap('用你的棍子把對方的棍子往下剝離手中', 'Use your stick to strip theirs downward out of their hand') },
+      { d: 300, p: P({ su: 70, sl: 62, sk: 20, fu: 88, fl: 60, ox: 214, oa1: 70, oa2: 40, osk: 40, odrop: 1, t: 10 }), e: 'out', c: cap('用你的棍子把對方的棍子往下剝離手中', 'Use your stick to strip theirs downward out of their hand') },
       { d: 700, p: P({ x: X0 - 20, ox: 214, oa1: 40, oa2: 60, odrop: 1 }), c: cap('後退、保持距離', 'Step back to a safe distance') }
     ] },
     empty: { hit: 'hN', trail: 'hN', frames: [
@@ -83,6 +83,20 @@
       { d: 600, p: P({ sv: 0, ox: 222 }), c: cap('武器與空手用同一套角度', 'Weapon and empty hand share the same angles') }
     ] }
   };
+
+  // hand shape and wrist per key frame (18 Dec 2026): setHands(id, {frame: {hsN, hsF, wN, wF}}) - a value holds until the next one given
+  function setHands(id, spec) { var cur = {}; CLIPS[id].frames.forEach(function (fr, i) { var s = spec[i]; if (s) for (var k in s) cur[k] = s[k]; fr.p = m(fr.p, cur); }); }
+  function wrap(a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
+  var FISTS = { hsN: 'fist', hsF: 'fist' }, CUP = { hsN: 'claw', hsF: 'claw' }, OPEN = { hsN: 'open', hsF: 'open' };
+  // The weapon hand grips the stick, the live hand is open. The stick is held in the hand, so the wrist is the angle between the forearm and the stick
+  // (the stick angle is also made continuous with the forearm, so the stick follows the arm through a swing instead of cutting across the body).
+  Object.keys(CLIPS).forEach(function (id) {
+    if (id === 'empty') setHands(id, { 0: { hsN: 'relaxed', hsF: 'open' }, 1: { hsN: 'fist' }, 3: { hsN: 'relaxed' } });
+    else if (id === 'disarm') setHands(id, { 0: { hsN: 'grip', hsF: 'open' }, 3: { wF: 30 }, 4: { hsF: 'claw', wF: 0 }, 5: { hsF: 'open' } });
+    else setHands(id, { 0: { hsN: 'grip', hsF: 'open' } });
+    CLIPS[id].frames.forEach(function (fr) { var p = fr.p; if (p.sv === 0) return; var rel = Math.max(-75, Math.min(75, wrap(p.sk - p.sl))); p.sk = p.sl + rel; p.wN = rel; });
+  });
+
 
   function tipOf(h, deg, len) { return { x: h.x + len * Math.sin(deg * D2R), y: h.y + len * Math.cos(deg * D2R) }; }
 

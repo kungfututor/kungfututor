@@ -26,7 +26,7 @@
   function sh(hip, t) { return { x: hip.x + 58 * sin(t), y: hip.y - 58 * cos(t) }; }
   function hipFrom(s, t) { return { x: s.x - 58 * sin(t), y: s.y + 58 * cos(t) }; }
   function armsTo(s, hand, side, hand2) {                   // both arms reaching hand (and hand2 for the far arm); side 'up' = elbow above
-    var pick = function (a, b) { if (side !== 'up') return mid(a, b, 30, 28, side); var e1 = mid(a, b, 30, 28, 1), e2 = mid(a, b, 30, 28, -1); return e1.y < e2.y ? e1 : e2; };
+    var pick = function (a, b) { if (side !== 'up' && side !== 'down') return mid(a, b, 30, 28, side); var e1 = mid(a, b, 30, 28, 1), e2 = mid(a, b, 30, 28, -1); return (e1.y < e2.y) === (side === 'up') ? e1 : e2; };
     var e = pick(s, hand), h2 = hand2 || { x: hand.x - 2, y: hand.y }, e2 = pick(s, h2);
     return { su: A(s, e), sl: A(e, hand), fu: A(s, e2), fl: A(e2, h2) };
   }
@@ -55,8 +55,8 @@
       armsTo(s, { x: s.x + 52, y: GA - 8 }, -1)));
   }
   function candleUp() {            // hips stacked over the shoulders, legs straight up, hands on the lower back
-    var s = { x: X - 78, y: LY }, t = -180, hip = hipFrom(s, t);
-    return P(m({ x: hip.x, y: hip.y, t: t, h: 110, fN: { x: hip.x + 2, y: hip.y - 88 }, fF: { x: hip.x, y: hip.y - 88 }, ftN: 180, ftF: 180 },
+    var s = { x: X - 78, y: LY }, t = -145, hip = hipFrom(s, t);
+    return P(m({ x: hip.x, y: hip.y, t: t, h: 55, fN: { x: hip.x + 2, y: hip.y - 88 }, fF: { x: hip.x, y: hip.y - 88 }, ftN: 180, ftF: 180 },
       armsTo(s, { x: hip.x + 6, y: hip.y + 14 }, 1)));
   }
 
@@ -69,6 +69,12 @@
     var hand = { x: (knee.x * 0.6 + ank.x * 0.4), y: (knee.y * 0.6 + ank.y * 0.4) };
     return P(m({ x: hip.x, y: hip.y, t: t, h: h || 0, tu: thighA, tl: shinA, bu: thighA - 2, bl: shinA - 2, ftN: shinA + 90, ftF: shinA + 90 },
       armsTo(s, hand, 'up')));
+  }
+  // backward roll, half-way over: the hips are above the head, the hands are planted on the mat beside the ears (behind the head, never in front of it)
+  function rollMid(t, up, h) {
+    t = t || -236; up = typeof up === 'number' ? up : 22;
+    var s = { x: X - 50 + (t + 152) * 12 / 84 * 1, y: LY - up }, q = tuck(s, t, h || 40);
+    return m(q, armsTo(s, { x: s.x - 22, y: GA }, 'up'));
   }
   // squat with the hands on the mat in front of the feet
   function squatHands(fx, handX, t, depth) {
@@ -112,26 +118,40 @@
       armsTo(s, { x: s.x - 10, y: GA - 3 }, 1)));
   }
   function bridgeTop() {           // hips high, arms straight, shoulders over the hands
-    var ft = { x: X + 40, y: GA }, hip = { x: X + 2, y: GA - 70 }, hand = { x: X - 68, y: GA };
-    var sGoal = { x: hand.x + 8, y: GA - 57 }, t = Math.atan2(sGoal.x - hip.x, -(sGoal.y - hip.y)) / D2R, s = sh(hip, t);
+    var ft = { x: X + 40, y: GA }, hip = { x: X + 2, y: GA - 70 }, hand = { x: X - 56, y: GA };
+    var sGoal = { x: hand.x, y: GA - 57 }, t = Math.atan2(sGoal.x - hip.x, -(sGoal.y - hip.y)) / D2R, s = sh(hip, t);
     var knee = mid(hip, ft, 44, 44, -1);
     return P(m({ x: hip.x, y: hip.y, t: t, h: 40, tu: A(hip, knee), tl: A(knee, ft), bu: A(hip, knee) - 1, bl: A(knee, ft) - 1, ftN: 90, ftF: 90 },
       armsTo(s, hand, -1)));
   }
 
+  function bridgeMid(side) {       // half-way up: shoulders and hips half lifted, the hands have not moved
+    var ft = { x: X + 52, y: GA }, hip = { x: X + 1, y: GA - 42 }, hand = { x: X - 58, y: GA };
+    var s = { x: hip.x - 57, y: hip.y - 14 }, t = Math.atan2(s.x - hip.x, -(s.y - hip.y)) / D2R;
+    var knee = mid(hip, ft, 44, 44, -1);
+    return P(m({ x: hip.x, y: hip.y, t: t, h: 30, tu: A(hip, knee), tl: A(knee, ft), bu: A(hip, knee) - 1, bl: A(knee, ft) - 1, ftN: 90, ftF: 90 },
+      armsTo(s, hand, side)));
+  }
+
+  // the tuck jump at the top: knees pulled up to the chest, both hands reaching to the knees (forearm folded the right way)
+  function tuckAir() {
+    var hip = { x: X, y: GA - 87.9 - 50 }, t = 6, s = sh(hip, t), fN = { x: X + 10, y: hip.y + 26 }, fF = { x: X + 8, y: hip.y + 27 };
+    var knee = mid(hip, fN, 44, 44, -1);
+    return P(m({ x: hip.x, y: hip.y, t: t, fN: fN, fF: fF, kbN: 1, kbF: 1, ftN: 20, ftF: 20 }, armsTo(s, { x: knee.x - 4, y: knee.y - 4 }, 1)));
+  }
   /* ---------- L-sit on parallettes, pike ---------- */
   var PAR = 26;                    // parallette bar height: the hands hold it beside the hips
   function lsit(k) {               // k: 0 sitting between the parallettes → 1 pushed up, legs straight and level
     var hand = { x: X - 16, y: GA - PAR }, sTop = { x: hand.x + 2, y: hand.y - 57.5 };
     var hip = k < 0.5 ? { x: X - 18, y: LY } : hipFrom(sTop, 0), s = sh(hip, 0);
     var ft = k < 0.5 ? { x: hip.x + 87, y: GA - 1 } : { x: hip.x + 87.9, y: hip.y - 2 };
-    return P(m({ x: hip.x, y: hip.y, t: 0, fN: ft, fF: { x: ft.x - 2, y: ft.y + 1 }, ftN: 168, ftF: 168 }, armsTo(s, hand, -1)));
+    return P(m({ x: hip.x, y: hip.y, t: 0, fN: ft, fF: { x: ft.x - 2, y: ft.y + 1 }, ftN: 168, ftF: 168 }, armsTo(s, hand, 1)));
   }
   function pike(k) {               // k: 0 sitting tall, arms up → 1 folded forward over straight legs, hands to the toes
-    var hip = { x: X - 20, y: LY }, t = 4 + 52 * k, s = sh(hip, t), toe = { x: hip.x + 92, y: GA - 6 };
+    var hip = { x: X - 20, y: LY }, t = 4 + 46 * k, s = sh(hip, t), toe = { x: hip.x + 92, y: GA - 6 };
     var reach = { x: s.x + (toe.x - s.x) * 0.95, y: s.y + (toe.y - s.y) * 0.95 };
-    var arms = k > 0.01 ? armsTo(s, reach, 'up') : UP;
-    return P(m({ x: hip.x, y: hip.y, t: t, h: 12 * k, fN: { x: hip.x + 87, y: GA }, fF: { x: hip.x + 85, y: GA }, ftN: 175, ftF: 175 }, arms));
+    var arms = k > 0.01 ? armsTo(s, reach, 'down') : UP;
+    return P(m({ x: hip.x, y: hip.y, t: t, h: 12 * k, fN: { x: hip.x + 87, y: GA }, fF: { x: hip.x + 86.5, y: GA }, ftN: 175, ftF: 175 }, arms));
   }
 
   var CLIPS = {
@@ -151,12 +171,13 @@
     froll: [
       { d: 600, p: stand(X - 60, UP), c: cap('站直，手臂上舉', 'Stand tall, arms up') },
       { d: 500, p: squatHands(X - 60, X - 18, 50), c: cap('蹲下，雙手放在腳前的墊子上', 'Squat and put both hands on the mat in front of your feet') },
-      { d: 380, p: tuck({ x: X - 26, y: LY - 16 }, 140, 60), c: cap('腿推地，髖部抬高，下巴收', 'Push with the legs to raise the hips; chin in') },
-      { d: 450, p: tuck({ x: X - 14, y: LY }, 192, 90), c: cap('下巴收到胸口，後腦不碰地，用肩膀往前滾', 'Tuck the chin to the chest — the back of the head stays off the mat — and roll over the shoulders') },
+      { d: 190, p: tuck({ x: X - 26, y: LY - 16 }, 140, 55), c: cap('腿推地，髖部抬高，下巴收', 'Push with the legs to raise the hips; chin in') },
+      { d: 190, p: tuck({ x: X - 20, y: LY - 8 }, 178, 55) },
+      { d: 450, p: tuck({ x: X - 14, y: LY }, 215, 55), c: cap('下巴收到胸口，後腦不碰地，用肩膀往前滾', 'Tuck the chin to the chest — the back of the head stays off the mat — and roll over the shoulders') },
       { d: 450, p: tuck({ x: X - 10, y: LY }, 260, 32), c: cap('身體縮成球，背部圓弧一節一節滾過', 'Stay round like a ball; the back rolls over one bit at a time') },
       { d: 450, p: squatArms(X + 60, 390, null, 46), c: cap('雙手前伸，順勢蹲站起來', 'Reach the arms forward and come up to a squat') },
       { d: 600, p: stand(X + 60, UP, { t: 360 }), c: cap('站起來，手臂上舉結束', 'Stand up and finish with arms up') },
-      { d: 400, p: stand(X + 60, null, { t: 360 }), c: cap('走回開始的位置', 'Walk back to the start') },
+      { d: 400, p: stand(X + 60, { su: 4, sl: 6, fu: -2, fl: 0 }, { t: 360 }), c: cap('走回開始的位置', 'Walk back to the start') },
       { d: 200, p: P({ x: 240, y: GA - 86.5, t: 360, fN: { x: 232, y: GA - 14 }, fF: { x: 248, y: GA }, su: 4, sl: 6, fu: -4, fl: -2 }) },
       { d: 180, p: P({ x: 230, y: GA - 85, t: 360, fN: { x: 212, y: GA }, fF: { x: 248, y: GA }, su: 4, sl: 6, fu: -4, fl: -2 }) },
       { d: 200, p: P({ x: 220, y: GA - 86.5, t: 360, fN: { x: 212, y: GA }, fF: { x: 228, y: GA - 14 }, su: 4, sl: 6, fu: -4, fl: -2 }) },
@@ -175,7 +196,10 @@
     broll: [
       { d: 600, p: squatArms(X + 40, 20), c: cap('背對墊子蹲下，手臂前伸', 'Squat with your back to the mat, arms forward') },
       { d: 450, p: tuck({ x: X - 30, y: LY }, -100, 32), c: cap('坐下往後滾，雙手翻到耳朵旁，手掌朝後', 'Sit back and roll; turn the hands back by the ears, palms down') },
-      { d: 450, p: tuck({ x: X - 50, y: LY }, -168, 90), c: cap('雙手推地，讓頭從旁邊通過', 'Push the mat with both hands so the head comes through') },
+      { d: 225, p: tuck({ x: X - 50, y: LY }, -152, 55), c: cap('雙手推地，讓頭從旁邊通過', 'Push the mat with both hands so the head comes through') },
+      { d: 110, p: rollMid(-192, 8, 40) },
+      { d: 115, p: rollMid(-214, 16, 40) },
+      { d: 110, p: rollMid() },
       { d: 450, p: squatHands(X - 82, X - 60, 40 - 360), c: cap('腳落在頭後方，蹲著落地', 'The feet land behind your head; land in a squat') },
       { d: 600, p: stand(X - 82, UP, { t: -360 }), c: cap('站起來，手臂上舉結束', 'Stand up and finish with arms up') },
       { d: 400, p: stand(X - 82, null, { t: -360 }), c: cap('走回開始的位置', 'Walk back to the start') },
@@ -210,9 +234,11 @@
     ],
     bridge: [
       { d: 700, p: bridgeLie(), c: cap('仰躺，膝蓋彎曲，雙手放在耳朵旁、手指朝肩膀', 'Lie on your back, knees bent, hands by the ears with fingers towards the shoulders') },
-      { d: 800, p: bridgeTop(), c: cap('手腳同時推地，把髖部推高，手臂伸直', 'Push through hands and feet, lift the hips high, straighten the arms') },
-      { d: 900, p: bridgeTop(), c: cap('肩膀推到手的上方，保持呼吸', 'Push the shoulders over the hands and keep breathing') },
-      { d: 700, p: bridgeLie(), c: cap('收下巴，慢慢把背放回地上', 'Tuck the chin and lower the back slowly') }
+      { d: 400, p: bridgeMid(1), c: cap('手腳同時推地，把髖部推高，手臂伸直', 'Push through hands and feet, lift the hips high, straighten the arms') },
+      { d: 800, p: bridgeTop(), c: cap('肩膀推到手的上方，保持呼吸', 'Push the shoulders over the hands and keep breathing') },
+      { d: 450, p: bridgeTop() },
+      { d: 450, p: bridgeMid(1), c: cap('收下巴，慢慢把背放回地上', 'Tuck the chin and lower the back slowly') },
+      { d: 700, p: bridgeLie() }
     ],
     jump: [
       { d: 600, p: stand(X, UP), c: cap('站直，手臂上舉', 'Stand tall, arms up') },
@@ -226,7 +252,7 @@
       { d: 600, p: stand(X, UP), c: cap('站直，手臂上舉', 'Stand tall, arms up') },
       { d: 350, p: squatArms(X, 26, { su: -40, sl: -40, fu: -42, fl: -42 }, 70), c: cap('彎膝，手臂往後擺', 'Bend the knees, arms swing back') },
       { d: 220, p: stand(X, UP, { y: GA - 87.9 - 44, fN: { x: X + 2, y: GA - 44 }, fF: { x: X - 2, y: GA - 44 }, ftN: 20, ftF: 20 }), e: 'out' },
-      { d: 260, p: P({ x: X, y: GA - 87.9 - 50, t: 6, su: 70, sl: 30, fu: 68, fl: 28, fN: { x: X + 10, y: GA - 87.9 - 50 + 26 }, fF: { x: X + 8, y: GA - 87.9 - 50 + 27 }, kbN: 1, kbF: 1, ftN: 20, ftF: 20 }), c: cap('在空中把膝蓋拉到胸前，手碰膝蓋', 'In the air, pull the knees to the chest and touch them') },
+      { d: 260, p: tuckAir(), c: cap('在空中把膝蓋拉到胸前，手碰膝蓋', 'In the air, pull the knees to the chest and touch them') },
       { d: 240, p: stand(X, UP, { y: GA - 87.9 - 30, fN: { x: X + 2, y: GA - 30 }, fF: { x: X - 2, y: GA - 30 }, ftN: 20, ftF: 20 }) },
       { d: 600, p: squatArms(X, 18, { su: 85, sl: 85, fu: 83, fl: 83 }, 72), c: cap('腳先伸直，再彎膝落地', 'Straighten the legs again, then land on soft knees') },
       { d: 600, p: stand(X, UP) }
@@ -238,12 +264,46 @@
       { d: 600, p: lsit(0) }
     ],
     pike: [
-      { d: 700, p: pike(0), c: cap('坐直，腿伸直併攏，手臂上舉', 'Sit tall, legs straight together, arms up') },
+      { d: 350, p: pike(0), c: cap('坐直，腿伸直併攏，手臂上舉', 'Sit tall, legs straight together, arms up') },
+      { d: 350, p: pike(0.5) },
       { d: 900, p: pike(1), c: cap('從髖部往前折，胸口貼近大腿，手往腳尖伸', 'Fold forward from the hips, chest towards the thighs, hands reaching for the toes') },
-      { d: 1300, p: pike(1), c: cap('膝蓋保持伸直，慢慢呼吸放鬆 20–30 秒', 'Keep the knees straight and breathe slowly for 20–30 seconds') },
+      { d: 650, p: pike(1), c: cap('膝蓋保持伸直，慢慢呼吸放鬆 20–30 秒', 'Keep the knees straight and breathe slowly for 20–30 seconds') },
+      { d: 650, p: pike(0.5) },
       { d: 700, p: pike(0) }
     ]
   };
+
+  /* ---------- wrist, hand shape and foot detail (owner's orders 18 Dec 2026) ----------
+   * hs 'blade' = fingers together and straight (gymnastics hands, arms overhead or by the sides); 'open' = fingers spread, the
+   * palm pressing the mat or bar; 'grip' = hand closed round something (the shins in a tuck). flat = the direction the fingers
+   * point when the palm is flat on the mat or bar (90 = forward, +x); the wrist then bends by whatever is needed from the
+   * forearm's own angle (a vertical forearm on the mat gives about 75 degrees of wrist extension, the human limit is about 80). */
+  function wClamp(v) { v = ((v + 540) % 360) - 180; return Math.max(-70, Math.min(75, v)); }
+  function dtl(id, i, o) {
+    var f = CLIPS[id][i]; if (!f || !o) return; var q = {}, k;
+    if (o.hs) { q.hsN = o.hs; q.hsF = o.hs; }
+    if (o.flat !== undefined) { q.wN = wClamp(o.flat - f.p.sl); q.wF = wClamp(o.flat - f.p.fl); }
+    if (typeof o.ftAdd === 'number') { q.ftN = f.p.ftN + o.ftAdd; q.ftF = f.p.ftF + o.ftAdd; }
+    for (k in q) f.p = m(f.p, q);
+  }
+  function dtlAll(id, o) { CLIPS[id].forEach(function (f, i) { dtl(id, i, o); }); }
+  var PALM = { hs: 'open', flat: 90 };
+  dtlAll('hollow', { hs: 'blade' });                         // caption: arms straight beside the ears, body in one line (assumption: hands in line with the arms, wrist 0)
+  dtlAll('candle', { hs: 'blade' }); dtl('candle', 1, PALM); dtl('candle', 3, PALM);       // legs-up frames: hands flat on the mat beside the body
+  [0, 6, 7].forEach(function (i) { dtl('froll', i, { hs: 'blade' }); });          // arms up or reaching forward: fingers together
+  dtl('froll', 1, PALM);                                     // caption: "put both hands on the mat in front of your feet"
+  [2, 3, 4, 5].forEach(function (i) { dtl('froll', i, { hs: 'grip', ftAdd: -20 }); });   // the tuck: hands hold the shins; toes relaxed-pointed (assumption)
+  [0, 7, CLIPS.broll.length - 2, CLIPS.broll.length - 1].forEach(function (i) { dtl('broll', i, { hs: 'blade' }); });
+  [1, 2].forEach(function (i) { dtl('broll', i, { hs: 'grip', ftAdd: -20 }); });
+  [3, 4, 5].forEach(function (i) { dtl('broll', i, m(PALM, { ftAdd: -20 })); });          // caption: "turn the hands back by the ears, palms down" and push the mat
+  dtl('broll', 6, PALM);
+  dtlAll('handstand', { hs: 'blade' });
+  [2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(function (i) { dtl('handstand', i, PALM); });      // hands down: fingers forward, palm flat, wrist bent back (Pocket Anatomy: the wrist is a hinge)
+  dtlAll('bridge', PALM);                                    // caption: "hands by the ears with fingers towards the shoulders": palms flat on the mat
+  dtlAll('jump', { hs: 'blade' });                           // caption: swing the arms, whole body straight, toes pointed (feet already pointed in the air)
+  dtlAll('tuck', { hs: 'blade' }); dtl('tuck', 3, { hs: 'open' });                          // caption: "pull the knees to the chest and touch them"
+  dtlAll('lsit', PALM);                                      // caption: "hands flat beside the hips", pushing the bar away
+  dtlAll('pike', { hs: 'blade' });                           // caption: arms up, then hands reaching for the toes
 
   // every pose gives its feet as positions: a frame with leg angles next to one with foot positions would be blended with the
   // other frame's feet from the very start (the crouch before a jump floated at the height of the jump)
@@ -258,11 +318,15 @@
   // every angle turns the short way from one frame to the next (a roll's full turn then shows up only in the 1 ms closing
   // frame, where the pose is the same either way)
   var ANG = ['t', 'h', 'su', 'sl', 'fu', 'fl', 'tu', 'tl', 'bu', 'bl', 'ftN', 'ftF'];
+  var ARM = { su: 1, sl: 1, fu: 1, fl: 1 };
   Object.keys(CLIPS).forEach(function (id) {
     var F = CLIPS[id];
     for (var i = 1; i < F.length; i++) ANG.forEach(function (k) {
       var a = F[i - 1].p[k], b = F[i].p[k];
       if (typeof a !== 'number' || typeof b !== 'number') return;
+      // an arm between overhead (about 180) and down by the side (about 0) always travels through the front, never round
+      // the back of the shoulder (that way the arm would bend 200+ degrees back, which no shoulder can do)
+      if (ARM[k] && id !== 'broll' && id !== 'froll' && a >= -100 && a <= 195 && b >= -100 && b <= 195) return;
       while (b - a > 180) b -= 360;
       while (b - a < -180) b += 360;
       F[i].p[k] = b;

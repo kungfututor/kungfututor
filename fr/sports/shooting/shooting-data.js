@@ -131,7 +131,7 @@
   /* ---------- 4. rifle kneeling ---------- */
   // sitting on the right heel (instep on the kneeling roll), right knee on the floor, left foot forward with the shin
   // about upright, left elbow just in front of the point of the left knee
-  var KST = m({ x: 150, gun: 2, kv: 1, ftN: -60 }, legs([66, -110], [126, 5]));
+  var KST = m({ x: 150, gun: 2, kv: 1, ftN: -60 }, legs([66, -92], [126, 5]));
   var K_LOW = long(m(KST, { t: 12, h: 4, ra: 130, mt: 0, f: 40 }));
   var K_AIM = long(m(KST, { t: 20, h: 5, ra: 90, mt: 1, e: { x: 37, y: -28 } }));
   function kneelingClip() {
@@ -177,9 +177,24 @@
       { d: 20, p: m(S_FT, { qx: 460, qh: 158, qv: 1, qb: 1 }) }];
   }
 
+  /* hands (the owner's order: wrist and hand shape must be detailed). The right hand grips the pistol / rifle / shotgun grip, so
+   * the hand follows the gun: wrist bend = barrel angle minus forearm angle, kept inside +-65 degrees (caption: "wrist locked,
+   * arm and pistol in one straight line" = about 0 for the pistol). The left hand is in the pocket / on the belt for the
+   * pistol (relaxed), open under the fore-end for the rifle (the ISSF way; assumption) and gripping the fore-end of the shotgun. */
+  function wr(a) { a = ((a % 360) + 540) % 360 - 180; return Math.max(-65, Math.min(65, a)); }
+  function hands(id, F) {
+    F.forEach(function (f) {
+      var p = f.p, ra = typeof p.ra === 'number' ? p.ra : 90;
+      p.hsN = 'grip'; p.wN = wr(ra - p.sl); p.wF = 0; p.hsF = 'relaxed';
+      if (id === 'standing' || id === 'kneeling' || id === 'prone') { p.hsF = 'open'; p.wF = wr(ra - p.fl); }
+      else if (id === 'shotgun') { p.hsF = 'grip'; p.wF = wr(ra - p.fl); }
+    });
+    return F;
+  }
+
   function clips(id) {
-    return id === 'pistol' ? pistolClip() : id === 'trigger' ? triggerClip() : id === 'standing' ? standingClip() :
-      id === 'kneeling' ? kneelingClip() : id === 'prone' ? proneClip() : shotgunClip();
+    return hands(id, id === 'pistol' ? pistolClip() : id === 'trigger' ? triggerClip() : id === 'standing' ? standingClip() :
+      id === 'kneeling' ? kneelingClip() : id === 'prone' ? proneClip() : shotgunClip());
   }
 
   /* ---------- drawing ---------- */

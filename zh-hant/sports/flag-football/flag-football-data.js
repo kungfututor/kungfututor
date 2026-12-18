@@ -56,7 +56,7 @@
     return hold([{ d: 460, p: m({ x: 140, t: 4, h: -2, b2: 1, ba: 90, bv: 1 }, legs([-8, -10], [14, 6]), arms([22, 128], [30, 120])), c: cap('側身、前肩對準目標；雙手持球在胸前，手指按在縫線上', 'Side-on, front shoulder pointing at the target; ball at the chest in both hands, fingers on the laces') },
       { d: 340, p: m({ x: 146, t: 0, h: -2, face: 0.8, bn: 1, ba: 110, bv: 1 }, legs([-16, -22], [36, 12]), arms([-94, 176], [90, 92])), c: cap('前腳朝目標跨一小步，球拉到耳朵旁，手肘高於肩膀', 'Short step at the target with the front foot; bring the ball up by the ear with the elbow above the shoulder') },
       { d: 160, p: m({ x: 160, t: 20, h: -6, face: 1, bn: 1, ba: 100, bv: 1 }, legs([-26, -46], [30, 6]), arms([150, 116], [24, 140])), c: cap('髖部先轉，手肘帶動，在頭的前上方出手；食指最後離球，讓球旋轉', 'Hips turn first, the elbow leads and the ball leaves high in front of the head; the index finger is last off the ball, spinning it') },
-      { d: 300, p: m({ x: 168, t: 30, h: -8, bx: 420, bh: 200, ba: 100, bv: 1 }, legs([-34, -60], [26, 0]), arms([40, 10], [-10, 30])), c: cap('手臂順勢往下收到對側髖部，拇指朝下', 'Follow through down towards the opposite hip, thumb pointing down') },
+      { d: 300, p: m({ x: 168, t: 30, h: -8, bx: 420, bh: 200, ba: 100, bv: 1 }, legs([-34, -60], [26, 0]), arms([40, 44], [-10, 30])), c: cap('手臂順勢往下收到對側髖部，拇指朝下', 'Follow through down towards the opposite hip, thumb pointing down') },
       { d: 700, p: m({ x: 168, t: 12, h: -4, bx: 560, bh: 180, ba: 100, bv: 0 }, legs([-24, -44], [20, 0]), arms([10, 20], [-6, 0])), c: cap('身體站穩，看著球飛向接球員', 'Settle and watch the ball to the receiver') }]);
   }
 
@@ -92,8 +92,29 @@
     return F;
   }
 
+  /* dress(id, F): wrist, hand-shape and foot detail for every move (added 18 Dec 2026). Tables are per frame (index = frame):
+   * w = [near, far] wrist bend in degrees from the forearm line (plus = hand cocked back / fingers up, minus = hand snapped forward / down);
+   * ft = [near, far] foot turned from flat to the shin (minus = toes pointed: a back foot or a foot in the air; 0 = flat on the floor);
+   * hs = [near, far] hand shape. Every frame gets every key so values roll smoothly between frames. */
+  var R_ = ['relaxed', 'relaxed'], O_ = ['open', 'open'], G_ = ['grip', 'grip'], C_ = ['claw', 'claw'];
+  var DETAIL = {
+    stance: { hs: [R_, O_, O_, R_, R_, R_, R_], w: [], ft: [[0, 0], [0, 0], [0, 0], [0, -25], [-25, 0], [0, -25], [0, 0]] },
+    route: { hs: [O_, R_, R_, R_, R_, O_, O_], w: [0, 0, 0, 0, 0, [30, 30], [30, 30]], ft: [[0, 0], [0, -25], [-25, 0], [0, -20], [0, 0], [0, 0], [0, 0]] },
+    throw: { hs: [G_, ['grip', 'point'], ['point', 'relaxed'], R_, R_], w: [[0, 0], [35, 0], [-30, 0], [-25, 0], [-10, 0]], ft: [[0, 0], [0, -15], [-25, 0], [-30, 0], [-25, 0]] },
+    catch: { hs: [R_, C_, C_, G_, G_], w: [[0, 0], [25, 25], [25, 25], [10, 10], [0, 0]], ft: [] },
+    pull: { hs: [R_, R_, O_, O_, ['claw', 'relaxed'], ['grip', 'relaxed']], w: [], ft: [[0, -25], [-25, 0], [0, 0], [0, 0], [0, -20], [0, 0]] }
+  };
+  function dress(id, F) {
+    var T = DETAIL[id] || {}, n = F.length;
+    F.forEach(function (fr, i) {
+      var p = fr.p, j = i === n - 1 ? i - 1 : i, hs = (T.hs && T.hs[j]) || R_, w = (T.w && T.w[j]) || [0, 0], d = (T.ft && T.ft[j]) || [0, 0];
+      p.hsN = hs[0]; p.hsF = hs[1]; p.wN = w[0]; p.wF = w[1];
+      p.ftN = (p.tl || 0) + 90 + d[0]; p.ftF = (p.bl || 0) + 90 + d[1];
+    });
+    return F;
+  }
   function clips(id) {
-    return id === 'stance' ? stanceClip() : id === 'route' ? routeClip() : id === 'throw' ? throwClip() : id === 'catch' ? catchClip() : pullClip();
+    return dress(id, id === 'stance' ? stanceClip() : id === 'route' ? routeClip() : id === 'throw' ? throwClip() : id === 'catch' ? catchClip() : pullClip());
   }
 
   /* the oval football, long axis along `ba` */

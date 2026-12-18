@@ -89,7 +89,7 @@
     gnp: { hit: 'hNF', trail: 'hF', frames: [
       { d: 800, p: P(DOWN, { x: X0 + 26, t: 14, h: 0, fN: { x: -34, y: 44 }, fF: { x: -38, y: 44 }, ftN: -90, ftF: -90, su: 30, sl: 150, fu: 25, fl: 155, ox: X0 }), c: cap('騎乘位：雙膝在對方身體兩側，重心壓低', 'Mount: knees either side of their body, weight low') },
       { d: 220, p: P(DOWN, { x: X0 + 26, t: 8, h: 0, fN: { x: -34, y: 44 }, fF: { x: -38, y: 44 }, ftN: -90, ftF: -90, su: 30, sl: 150, fu: 70, fl: 175, ox: X0 }), c: cap('坐直一點，後手舉起', 'Posture up a little and raise the rear hand') },
-      { d: 200, p: P(DOWN, { x: X0 + 26, t: 42, h: 0, fN: { x: -34, y: 44 }, fF: { x: -38, y: 44 }, ftN: -90, ftF: -90, su: 30, sl: 150, fu: 38, fl: 14, ox: X0, hit: 1 }), e: 'out', c: cap('短而快地往下打，打完收回', 'Short, fast strikes downward, then bring the hand back') },
+      { d: 200, p: P(DOWN, { x: X0 + 26, t: 42, h: 0, fN: { x: -34, y: 44 }, fF: { x: -38, y: 44 }, ftN: -90, ftF: -90, su: 30, sl: 150, fu: 38, fl: 40, ox: X0, hit: 1 }), e: 'out', c: cap('短而快地往下打，打完收回', 'Short, fast strikes downward, then bring the hand back') },
       { d: 600, p: P(DOWN, { x: X0 + 26, t: 14, h: 0, fN: { x: -34, y: 44 }, fF: { x: -38, y: 44 }, ftN: -90, ftF: -90, su: 30, sl: 150, fu: 25, fl: 155, ox: X0 }), c: cap('保持平衡，不要被翻過去', 'Stay balanced so they can\'t roll you') }
     ] },
     standup: { hit: null, trail: 'hip', frames: [
@@ -108,6 +108,26 @@
   // one-legged moments (kicks, knees, shin blocks): the hips move over the standing foot so the figure never tips over;
   // the standing foot stays put and the partner keeps the distance the lesson drew (see KTFigure.balanceClip)
   ['lowkick'].forEach(function (k) { w.KTFigure.balanceClip(CLIPS[k].frames, { base: { x: X0 } }); });
+
+  // Wrist (wN/wF), foot (ftN/ftF) and hand-shape (hsN/hsF) detail, added 18 Dec 2026. `base` goes on every frame of the move (so a hand shape
+  // never starts changing a segment early); a value already written in the frame wins; `list` gives the key-frame changes, one entry per frame.
+  function detail(id, base, list) {
+    var fr = CLIPS[id].frames;
+    for (var i = 0; i < fr.length; i++) fr[i].p = m(base, fr[i].p, (list && list[i]) || {});
+  }
+  var BR = { hsN: 'relaxed', hsF: 'relaxed', wN: 0, wF: 0 };
+  var GR = { hsN: 'grip', hsF: 'grip' }, OP = { hsN: 'open', hsF: 'open' }, FI = { hsN: 'fist', hsF: 'fist' };
+  // MMA: hands are closed fists in the guard and in every strike, wrist straight (captions "jab", "cross", "overhand")
+  detail('stance', BR, [FI, FI, FI]);
+  detail('onetwo', BR, [FI, FI, FI, FI, FI]);
+  detail('overhand', BR, [FI, FI, FI, FI, FI]);
+  // low kick: the kicking foot is pointed back so the shin lands (caption "land the shin"; angle = assumption)
+  detail('lowkick', FI, [null, { ftF: 19 }, { ftF: 80 }, { ftF: 25 }, null]);
+  detail('double', BR, [FI, OP, OP, GR, null]);
+  detail('sprawl', BR, [FI, FI, { hsN: 'open', hsF: 'open', wN: 40, wF: 40 }, { hsN: 'open', hsF: 'open', wN: 40, wF: 40 }, FI]);
+  detail('gnp', FI, [null, null, null, null]);
+  // technical stand-up: the posted hand is flat on the mat behind you (caption "one hand posted behind"), wrist bent right back; the front hand guards the face as a fist
+  detail('standup', FI, [{ hsF: 'open', wF: -65 }, { hsF: 'open', wF: -65 }, { hsF: 'open', wF: -65 }, null, null, null, null, { hsF: 'open', wF: -65 }]);
 
   function makeClip(s, view, level, lang) {
     var src = CLIPS[s.id], pace = level < 1 ? 1.8 : 1;

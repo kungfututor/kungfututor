@@ -12,7 +12,7 @@
 
   var X0 = 140;
   var LEGS = { x: X0, t: 10, h: 4, fN: { x: 22, y: 82 }, fF: { x: -24, y: 82 }, ftN: 90, ftF: 70, kbN: 1, kbF: 1, lift: 0 };
-  var GUARD = { su: 55, sl: 160, fu: 40, fl: 165, hz: 1 };   // hz: how far apart the hands are in the 3D view
+  var GUARD = { su: 55, sl: 160, fu: 40, fl: 165, hz: 1, hsN: 'open', hsF: 'open' };   // open-hand guard (lesson 1: "open or closed", open looks less aggressive)   // hz: how far apart the hands are in the 3D view
   var BASE = m(KP.base, { hit: 0, g: 0, ox: 262 });
   function P() { return m.apply(null, [BASE, LEGS, GUARD].concat([].slice.call(arguments))); }
   var PUNCH = { oa1: 90, oa2: 90, ot: 6 };          // attacker's straight punch
@@ -29,48 +29,48 @@
     // with stepping back out of range
     burst: { hit: 'hNF', trail: 'hF', frames: [
       { d: 600, p: P({ ox: 220 }), c: cap('戒備姿勢', 'Fighting stance') },
-      { d: 200, p: P({ x: X0 + 10, t: 12, su: 90, sl: 90, ox: 228, ot: -5, hit: 1 }), e: 'out', c: cap('前手直拳', 'Lead straight punch') },
+      { d: 200, p: P({ x: X0 + 10, t: 12, su: 90, sl: 90, hsN: 'fist', ox: 228, ot: -5, hit: 1 }), e: 'out', c: cap('前手直拳', 'Lead straight punch') },
       { d: 100, p: P({ x: X0 + 10, ox: 230 }) },
-      { d: 200, p: P({ x: X0 + 22, t: 22, fu: 92, fl: 90, fF: { x: -20, y: 81 }, ftF: 35, ox: 240, ot: -9, oh: -10, hit: 1 }), e: 'out', c: cap('後手直拳，一邊往前壓', 'Rear straight punch while you keep moving forward') },
+      { d: 200, p: P({ x: X0 + 22, t: 22, fu: 92, fl: 90, hsF: 'fist', fF: { x: -20, y: 81 }, ftF: 35, ox: 240, ot: -9, oh: -10, hit: 1 }), e: 'out', c: cap('後手直拳，一邊往前壓', 'Rear straight punch while you keep moving forward') },
       { d: 100, p: P({ x: X0 + 22, ox: 244 }) },
-      { d: 200, p: P({ x: X0 + 34, t: 12, su: 90, sl: 90, ox: 252, ot: -6, hit: 1 }), e: 'out', c: cap('不停頓地連續出拳，直到創造離開的機會', 'Keep firing without pausing until you have a chance to get away') },
+      { d: 200, p: P({ x: X0 + 34, t: 12, su: 90, sl: 90, hsN: 'fist', ox: 252, ot: -6, hit: 1 }), e: 'out', c: cap('不停頓地連續出拳，直到創造離開的機會', 'Keep firing without pausing until you have a chance to get away') },
       { d: 450, p: P({ x: X0 + 34, ox: 256 }) },
       { d: 600, p: P({ ox: 252 }) }
     ] },
     inside: { hit: 'hF', trail: 'hN', frames: [
       { d: 700, p: P({ ox: 222 }), c: cap('戒備姿勢', 'Fighting stance') },
       { d: 180, p: P(PUNCH, { ox: 222, oa1: 70, oa2: 110 }), c: cap('對方直拳打來', 'A straight punch comes in') },
-      { d: 220, p: P(PUNCH, { t: 16, su: 72, sl: 112, hz: 0.35, fu: 92, fl: 90, fF: { x: -20, y: 81 }, ftF: 35, ox: 222, oh: -12, hit: 1 }), e: 'out', c: cap('前手掌把拳撥開，同時後手直拳反擊', 'The lead palm redirects the punch while the rear hand punches back at the same time') },
+      { d: 220, p: P(PUNCH, { t: 16, su: 72, sl: 112, hz: 0.35, fu: 92, fl: 90, hsF: 'fist', fF: { x: -20, y: 81 }, ftF: 35, ox: 222, oh: -12, hit: 1 }), e: 'out', c: cap('前手掌把拳撥開，同時後手直拳反擊', 'The lead palm redirects the punch while the rear hand punches back at the same time') },
       { d: 300, p: P({ ox: 230 }), c: cap('繼續反擊或脫離', 'Keep countering or break away') },
       { d: 500, p: P({ ox: 232 }) }
     ] },
     outside: { hit: 'hF', trail: 'hN', frames: [
       { d: 700, p: P({ ox: 214 }), c: cap('戒備姿勢', 'Fighting stance') },
       { d: 180, p: P({ ox: 214, oa1: 40, oa2: 120, ot: 2 }), c: cap('對方揮拳從側面打來', 'A swinging punch comes from the side') },
-      { d: 220, p: P(HOOK, { su: 100, sl: 185, t: 16, fu: 92, fl: 90, fF: { x: -20, y: 81 }, ftF: 35, ox: 214, oh: -12, hit: 1 }), e: 'out', c: cap('前臂立起擋在頭側（手肘約 90°），同時後手反擊', 'Raise the forearm to block at the side of the head (elbow about 90°) while the rear hand counters') },
+      { d: 220, p: P(HOOK, { su: 100, sl: 185, t: 16, fu: 92, fl: 90, hsF: 'fist', fF: { x: -20, y: 81 }, ftF: 35, ox: 214, oh: -12, hit: 1 }), e: 'out', c: cap('前臂立起擋在頭側（手肘約 90°），同時後手反擊', 'Raise the forearm to block at the side of the head (elbow about 90°) while the rear hand counters') },
       { d: 300, p: P({ ox: 222 }), c: cap('連續反擊，然後離開', 'Keep striking, then get away') },
       { d: 500, p: P({ ox: 226 }) }
     ] },
     choke: { hit: 'kF', trail: 'hN', grab: 'sh', frames: [
       { d: 800, p: P(CHOKE, { ox: 204, su: 25, sl: 120, fu: 20, fl: 125 }), c: cap('對方雙手從正面掐住你的脖子', 'They choke you from the front with both hands') },
-      { d: 260, p: P(CHOKE, { ox: 204, su: 25, sl: 172, fu: 22, fl: 175 }), c: cap('雙手立刻舉高，手指勾住對方的拇指', 'Immediately bring both hands up and hook your fingers over their thumbs') },
-      { d: 220, p: P({ ox: 204, oa1: 40, oa2: 30, ot: 4, g: 0, su: 45, sl: 60, fu: 40, fl: 62, t: 14 }), e: 'out', c: cap('用力往下往外拉開，同時下巴收、頭往前', 'Pluck them down and out hard, chin tucked, head forward') },
-      { d: 240, p: P({ ox: 204, oa1: 40, oa2: 30, ot: 14, oh: 10, su: 70, sl: 110, fu: 65, fl: 112, fF: { x: 30, y: 30 }, ftF: 10, t: -6, hit: 1 }), e: 'out', c: cap('抓住對方，膝擊反擊', 'Grab hold and counter with a knee') },
+      { d: 260, p: P(CHOKE, { ox: 204, su: 25, sl: 172, fu: 22, fl: 175, hsN: 'claw', hsF: 'claw' }), c: cap('雙手立刻舉高，手指勾住對方的拇指', 'Immediately bring both hands up and hook your fingers over their thumbs') },
+      { d: 220, p: P({ ox: 204, oa1: 40, oa2: 30, ot: 4, g: 0, su: 45, sl: 60, fu: 40, fl: 62, t: 14, hsN: 'claw', hsF: 'claw' }), e: 'out', c: cap('用力往下往外拉開，同時下巴收、頭往前', 'Pluck them down and out hard, chin tucked, head forward') },
+      { d: 240, p: P({ ox: 204, oa1: 40, oa2: 30, ot: 14, oh: 10, su: 70, sl: 110, fu: 65, fl: 112, hsN: 'grip', hsF: 'grip', fF: { x: 30, y: 30 }, ftF: 10, t: -6, hit: 1 }), e: 'out', c: cap('抓住對方，膝擊反擊', 'Grab hold and counter with a knee') },
       { d: 700, p: P({ x: X0 - 26, ox: 214 }), c: cap('推開、後退、離開', 'Shove away, step back, leave') }
     ] },
     kick: { hit: 'tF', trail: 'aF', frames: [
       { d: 700, p: P({ ox: 232 }), c: cap('戒備姿勢，對方在一腿距離', 'Fighting stance, a leg\'s length away') },
-      { d: 170, p: P({ t: 4, fF: { x: 24, y: 36 }, ftF: 60, ox: 232 }), c: cap('後腿提膝', 'Lift the rear knee') },
-      { d: 170, p: P({ t: -4, fF: { x: 66, y: 14 }, ftF: 120, ox: 232, ot: 18, oh: 10, hit: 1 }), e: 'out', c: cap('小腿向上彈出，用腳背或脛骨踢向鼠蹊部', 'Snap the lower leg up, striking the groin with the instep or shin') },
-      { d: 220, p: P({ t: 4, fF: { x: 24, y: 36 }, ftF: 60, ox: 236, ot: 22 }), c: cap('快速收腿', 'Snap the leg back') },
+      { d: 170, p: P({ t: 4, fF: { x: 24, y: 36 }, ftF: 45, ox: 232 }), c: cap('後腿提膝', 'Lift the rear knee') },
+      { d: 170, p: P({ t: -4, fF: { x: 66, y: 14 }, ftF: 80, ox: 232, ot: 18, oh: 10, hit: 1 }), e: 'out', c: cap('小腿向上彈出，用腳背或脛骨踢向鼠蹊部', 'Snap the lower leg up, striking the groin with the instep or shin') },
+      { d: 220, p: P({ t: 4, fF: { x: 24, y: 36 }, ftF: 45, ox: 236, ot: 22 }), c: cap('快速收腿', 'Snap the leg back') },
       { d: 380, p: P({ ox: 238, ot: 16 }) },                                     // the foot comes down in the stance first, then both feet step back
       { d: 600, p: P({ x: X0 - 22, ox: 238, ot: 10 }), c: cap('落地後退、離開', 'Plant, step back and leave') }
     ] },
     knee: { hit: 'kF', trail: 'kF', frames: [
       { d: 700, p: P({ ox: 204 }), c: cap('對方靠得太近', 'They are too close') },
-      { d: 220, p: P({ ox: 204, su: 75, sl: 120, fu: 70, fl: 122, ot: 6 }), c: cap('雙手抓住對方的肩膀或後頸', 'Grab their shoulders or the back of the neck') },
-      { d: 220, p: P({ ox: 204, su: 72, sl: 105, fu: 68, fl: 108, fF: { x: 28, y: 32 }, ftF: 10, t: -6, ot: 18, oh: 12, hit: 1 }), e: 'out', c: cap('把對方往下拉，同時膝蓋往上頂', 'Pull them down while driving the knee up') },
-      { d: 240, p: P({ ox: 204, su: 75, sl: 120, fu: 70, fl: 122, ot: 12 }), c: cap('可以連續膝擊', 'Repeat the knee if needed') },
+      { d: 220, p: P({ ox: 204, su: 75, sl: 120, fu: 70, fl: 122, hsN: 'grip', hsF: 'grip', ot: 6 }), c: cap('雙手抓住對方的肩膀或後頸', 'Grab their shoulders or the back of the neck') },
+      { d: 220, p: P({ ox: 204, su: 72, sl: 105, fu: 68, fl: 108, hsN: 'grip', hsF: 'grip', fF: { x: 28, y: 32 }, ftF: 10, t: -6, ot: 18, oh: 12, hit: 1 }), e: 'out', c: cap('把對方往下拉，同時膝蓋往上頂', 'Pull them down while driving the knee up') },
+      { d: 240, p: P({ ox: 204, su: 75, sl: 120, fu: 70, fl: 122, hsN: 'grip', hsF: 'grip', ot: 12 }), c: cap('可以連續膝擊', 'Repeat the knee if needed') },
       { d: 700, p: P({ x: X0 - 26, ox: 214, ot: 8 }), c: cap('推開、後退、離開', 'Shove away, step back, leave') }
     ] },
     escape: { hit: null, trail: 'hip', frames: [

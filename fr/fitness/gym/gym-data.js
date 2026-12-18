@@ -295,6 +295,30 @@
         { d: 900, p: bridge(BTOP), c: cap('肩膀到膝蓋成一直線，臀部夾緊 1–2 秒', 'Shoulders to knees in one line; squeeze the glutes for 1–2 seconds') },
         { d: 700, p: bridge(BTOP) }, { d: 700, p: bridge(14), c: cap('慢慢放下', 'Lower slowly') }];
     }
+    return detail(id, F, beginner);
+  }
+  /* ---------- wrist, hand shape and foot detail (owner's orders 18 Dec 2026) ----------
+   * Barbell lifts: the hands grip the bar ('grip'). Wrist: straight (0) where the bar hangs or sits over the forearm; bent back where the
+   * bar rests on the palm over the wrist (the rack and the lockout of the press). Floor work: the palm is flat on the floor ('open'),
+   * fingers forward, wrist bent back by what the forearm needs (about 75 degrees in the push-up, the human limit is about 80).
+   * Caption sources: press "bar on the front of the shoulders", pull-up "palms forward, hang with straight arms", push-up "hands under the
+   * shoulders", plank "forearms down", bridge "arms flat beside the body". Wrist values themselves are assumptions (standard coaching, not stated).
+   * Feet were already set in this file (plank toes tucked, lunge back foot on its toes, bridge heels flat). */
+  function wClamp(v) { v = ((v + 540) % 360) - 180; return Math.max(-70, Math.min(75, v)); }
+  function detail(id, F, beginner) {
+    var barbell = !beginner && (id === 'squat' || id === 'deadlift' || id === 'bench' || id === 'press' || id === 'row');
+    F.forEach(function (f, i) {
+      var p = f.p, q = {};
+      if (barbell) {
+        q.hsN = 'grip'; q.hsF = 'grip'; q.wN = 0; q.wF = 0;
+        if (id === 'press') { var k = ((p.sl + 540) % 360) - 180, w = Math.abs(k) > 150 ? 50 : 35; q.wN = w; q.wF = w; }
+      } else if (id === 'pullup') { q.hsN = 'grip'; q.hsF = 'grip'; q.wN = 0; q.wF = 0; }
+      else if (id === 'pushup' || id === 'plank' || id === 'bridge') {
+        q.hsN = 'open'; q.hsF = 'open';
+        if (typeof p.sl === 'number') { q.wN = wClamp(90 - p.sl); q.wF = wClamp(90 - p.fl); }
+      }
+      f.p = m(p, q);
+    });
     return F;
   }
 

@@ -171,7 +171,20 @@
     } else if (id === 'jerk') {
       F = jerk(true);
     }
-    return unwrap(F);
+    return unwrap(detail(F));
+  }
+  /* ---------- wrist and hand detail (owner's orders 18 Dec 2026) ----------
+   * Every hand holds the bar in a hook grip (lesson 1 caption: "Hook grip (thumb trapped under the fingers)"), so the shape is 'grip'.
+   * The wrist follows where the bar is: hanging at arm's length = straight (0); overhead = bent back about 55 degrees, the bar sits on
+   * the heel of the palm over the wrist (assumption: standard lifting technique, not stated in the captions); in the rack = bent back
+   * about 40 (assumption). The feet are already set in this file (heels up = toes down, back foot on its ball in the split). */
+  function detail(F) {
+    F.forEach(function (f) {
+      var p = f.p, sl = ((p.sl + 540) % 360) - 180, w = 0;
+      if (Math.abs(sl) > 160) w = 55; else if (sl < -90 && sl > -150) w = 40;
+      f.p = m(p, { hsN: 'grip', hsF: 'grip', wN: w, wF: w });
+    });
+    return F;
   }
   // split jerk from the rack: dip, drive, split under the bar, bring the feet back together
   function jerk(withStart) {

@@ -101,7 +101,7 @@
     var HOLDA = { su: 60, sl: 62, fu: -10, fl: 8, luF: 0.55, laF: 0.55 };
     var hold = Q(L - 34, 127, 8, 8, HOLDA, back, stand);
     return [{ d: 700, p: hold, ball: { at: 'hn' }, c: cap('站在發球線後方，球靜止放在攤平的手掌上', 'Stand behind the service line with the ball resting still on an open palm') },
-      { d: 260, p: Q(L - 28, 127, 6, 4, { su: 44, sl: 30, fu: 90, fl: 110, luF: 0.55, laF: 0.55 }, ank(L - 54, 196, 40), stand), ball: { at: 'hn' }, fly: 9, c: cap('從手上把球拋起或放下 — 之後手臂絕對不能再碰球', 'Toss or drop the ball from the hand — from then on the arms must never touch it') },
+      { d: 260, p: Q(L - 28, 127, 6, 4, { su: 44, sl: 40, fu: 90, fl: 110, luF: 0.55, laF: 0.55 }, ank(L - 54, 196, 40), stand), ball: { at: 'hn' }, fly: 9, c: cap('從手上把球拋起或放下 — 之後手臂絕對不能再碰球', 'Toss or drop the ball from the hand — from then on the arms must never touch it') },
       { d: 260, p: Q(L - 22, 128, 2, 6, KICKA, legA(-14, -74, 22), stand), ball: undefined, c: cap('踢球腳往後擺，支撐腳踩穩在發球線後', 'Swing the kicking leg back, the standing foot set behind the line') },
       { d: 200, p: Q(L - 18, 128, -6, 14, KICKA, legA(60, 34, 70), stand), ball: { at: 'ft' }, fly: 86, c: cap('球在空中時，用腳背（鞋帶部位）踢球，腳踝鎖緊；支撐腳不離地', 'Kick the ball out of the air with the instep (laces), ankle locked; the standing foot stays on the ground') },
       { d: 640, p: Q(L - 14, 127, -12, 4, FOLLOWA, legA(96, 84, 112), stand), ball: undefined, c: cap('向前上方順勢送出，球要越過球網', 'Follow through forwards and up so the ball clears the net') },
@@ -152,6 +152,19 @@
       { d: 400, p: ready(H), ball: null }];
   }
 
+  /* hands (the owner's order: wrist and hand shape must be detailed). Serve: the ball rests on a flat, open palm (caption; the
+   * palm is level, so the hand bends back about 28 degrees from the forearm: assumption). Arms held out wide for balance
+   * (receive, header, the free arm of a kick) have open hands (caption: arms out wide / up for balance). Everything else is
+   * relaxed. The feet and ankles of the kicks were already set pose by pose in this file (instep pointed, ankle locked). */
+  function hands(id, K) {
+    K.forEach(function (f, i) {
+      var p = f.p; p.wN = 0; p.wF = 0; p.hsN = 'relaxed'; p.hsF = 'relaxed';
+      if (p.su === -42 || p.su === 80) { p.hsN = 'open'; p.hsF = 'open'; }
+      if (p.fu === 100) p.hsF = 'open';
+      if (id === 'serve' && i <= 1) { p.hsN = 'open'; p.wN = 28; }
+    });
+    return K;
+  }
   var CLIPS = { ready: readyClip, serve: serveClip, receive: receiveClip, instep: instepClip, header: headerClip };
 
   /* ---------- the ball against the body: where each touch holds it (world units) ---------- */
@@ -318,7 +331,7 @@
   }
 
   function makeClip(s, view, level, lang) {
-    var id = s.id, F0 = CACHE[id] || (CACHE[id] = refine(id, CLIPS[id]())), sc = SCALE[id], cx = CX[id];
+    var id = s.id, F0 = CACHE[id] || (CACHE[id] = refine(id, hands(id, CLIPS[id]()))), sc = SCALE[id], cx = CX[id];
     return {
       scale: sc, cx: cx, ticks: false, advance: 0, labelAt: [110, 34], still: 0.3, frames: F0,
       base: { x: 150, y: 128, t: 0, h: 0, su: 4, sl: 6, fu: -4, fl: -2, ftN: 90, ftF: 90, kbN: 1, kbF: 1, luN: 1, laN: 1, luF: 1, laF: 1, face: 1, lift: 0,

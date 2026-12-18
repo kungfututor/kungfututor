@@ -91,6 +91,18 @@
     ] }
   };
 
+  // hand shape and wrist per key frame (18 Dec 2026): setHands(id, {frame: {hsN, hsF, wN, wF}}) - a value holds until the next one given
+  function setHands(id, spec) { var cur = {}; CLIPS[id].frames.forEach(function (fr, i) { var s = spec[i]; if (s) for (var k in s) cur[k] = s[k]; fr.p = m(fr.p, cur); }); }
+  function wrap(a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
+  var FISTS = { hsN: 'fist', hsF: 'fist' }, CUP = { hsN: 'claw', hsF: 'claw' }, OPEN = { hsN: 'open', hsF: 'open' };
+  // bare fists; hands grip the back of the neck in the head-butt; open hands reach out in the flying knee and scoop in the catch
+  setHands('stance', { 0: FISTS }); setHands('straight', { 0: FISTS }); setHands('hook', { 0: FISTS }); setHands('elbow', { 0: FISTS });
+  setHands('kick', { 0: FISTS }); setHands('push', { 0: FISTS }); setHands('cover', { 0: FISTS });
+  setHands('headbutt', { 0: FISTS, 1: CUP, 3: FISTS });
+  setHands('flyknee', { 0: FISTS, 2: OPEN, 3: FISTS });
+  setHands('catch', { 0: FISTS, 2: { hsN: 'open' }, 4: { hsN: 'fist' } });
+
+
   // one-legged moments (kicks, knees, shin blocks): the hips move over the standing foot so the figure never tips over;
   // the standing foot stays put and the partner keeps the distance the lesson drew (see KTFigure.balanceClip)
   ['kick', 'push'].forEach(function (k) { w.KTFigure.balanceClip(CLIPS[k].frames, { base: { x: X0 } }); });

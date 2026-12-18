@@ -55,13 +55,12 @@
 
   /* ---------- 4. instep drive (shooting with the laces) ---------- */
   function shotClip() {
-    /* the kicking foot is drawn pointed (toes down) with `ftN`, set in every frame of this clip */
+    /* the kicking foot is drawn pointed (toes down): see DETAIL.shot (foot angle per frame) */
     var F = hold([{ d: 360, p: m({ x: 104, t: 12, h: -14, bx: 197, bh: R, bv: 1 }, legs([-24, -60], [26, -4]), arms([24, 60], [-30, -10])), c: cap('斜著助跑，最後一步稍微加大', 'Run in at a slight angle; make the last stride a little longer') },
       { d: 300, p: m({ x: 148, t: 10, h: -18, bx: 197, bh: R, bv: 1 }, legs([-30, -110], [18, 16]), arms([-30, -10], [70, 100])), c: cap('支撐腳踏在球旁邊，踢球腳往後高高擺起，另一手打開保持平衡', 'Plant the standing foot beside the ball; swing the kicking leg back high, the other arm out for balance') },
-      { d: 150, p: m({ x: 160, t: 12, h: -18, ftN: 62, bft: 1, bv: 1 }, legs([30, 4], [10, 8]), arms([-40, -20], [80, 100])), c: cap('腳尖往下、腳踝鎖緊，用鞋帶部位踢球的中間，膝蓋在球的上方', 'Toes down and ankle locked: strike the middle of the ball with the laces, knee over the ball') },
-      { d: 300, p: m({ x: 180, t: 14, h: -12, ftN: 150, bx: 450, bh: 120, bv: 1 }, legs([80, 70], [-4, -4]), arms([-30, 10], [40, 70])), c: cap('踢球腳順勢往前上方送出，上身不要後仰', 'Follow through forwards and up — do not lean back') },
+      { d: 150, p: m({ x: 160, t: 12, h: -18, bft: 1, bv: 1 }, legs([30, 4], [10, 8]), arms([-40, -20], [80, 100])), c: cap('腳尖往下、腳踝鎖緊，用鞋帶部位踢球的中間，膝蓋在球的上方', 'Toes down and ankle locked: strike the middle of the ball with the laces, knee over the ball') },
+      { d: 300, p: m({ x: 180, t: 14, h: -12, bx: 450, bh: 120, bv: 1 }, legs([80, 70], [-4, -4]), arms([-30, 10], [40, 70])), c: cap('踢球腳順勢往前上方送出，上身不要後仰', 'Follow through forwards and up — do not lean back') },
       { d: 700, p: m({ x: 214, t: 6, h: -6, bx: 520, bh: 60, bv: 1 }, legs([6, -2], [-14, -30]), arms([8, 14], [-8, -2])), c: cap('踢球腳落地，身體保持平衡', 'Land on the kicking foot, balanced') }]);
-    F.forEach(function (f) { if (typeof f.p.ftN !== 'number') f.p.ftN = f.p.tl + 90; });
     return F;
   }
 
@@ -77,7 +76,7 @@
   /* ---------- 6. goalkeeper: ready stance and a low scoop save (the goal is behind, on the left) ---------- */
   function keeperClip() {
     var READY = m({ t: 22, h: -20 }, legs([22, -18], [18, -22]), two([40, 80]));
-    var SCOOP = m({ x: 199, t: 100, h: -58 }, legs([40, -10], [36, -14]), two([-20, -10]));
+    var SCOOP = m({ x: 199, t: 100, h: -48 }, legs([40, -10], [36, -14]), two([-20, -10]));
     var HUG = m({ x: 216, t: 14, h: -8 }, legs([14, -8], [10, -12]), two([10, 130]));
     return hold([{ d: 500, p: m(READY, { x: 220, bx: 480, bh: R, bv: 1 }), c: cap('準備姿勢：雙腳與肩同寬、屈膝，重心在前腳掌，雙手放在腰前、掌心朝前', 'Ready stance: feet shoulder-width apart, knees bent, weight on the balls of the feet, hands out at waist height, palms forward') },
       { d: 300, p: m(READY, { x: 220, t: 26, bx: 420, bh: R, bv: 1 }, legs([28, -22], [24, -26])), c: cap('對手射門的一刻站定，保持平衡', 'Be set and balanced as the shot is struck') },
@@ -96,9 +95,30 @@
     return F;
   }
 
+  /* dress(id, F): wrist, hand-shape and foot detail for every move (added 18 Dec 2026). Tables are per frame (index = frame):
+   * ft = [near, far] foot turned from flat to the shin (minus = toes pointed, plus = toes pulled up / ankle locked at a right angle or a little more);
+   * w = [near, far] wrist bend in degrees from the forearm line; hs = [near, far] hand shape. Every frame gets every key so values roll smoothly. */
+  var R_ = ['relaxed', 'relaxed'], O_ = ['open', 'open'], G_ = ['grip', 'grip'], C_ = ['claw', 'claw'];
+  var DETAIL = {
+    pass: { ft: [[0, 0], [0, 0], [10, 0], [5, 0], [0, 0]], hs: [R_, O_, O_, R_, R_] },
+    control: { ft: [[0, 0], [10, 0], [10, 0], [5, 0], [0, 0]], hs: [R_, R_, R_, R_, R_] },
+    dribble: { ft: [[0, 0], [-35, 0], [0, -10], [-35, 0], [0, -10], [-35, 0], [0, 0]], hs: [R_, R_, R_, R_, R_, R_, R_] },
+    shot: { ft: [[-25, 0], [-30, 0], [-40, 0], [-25, 0], [0, -20]], hs: [R_, ['open', 'open'], ['open', 'open'], R_, R_] },
+    header: { ft: [], hs: [R_, O_, O_, R_, R_] },
+    goalkeeper: { ft: [], hs: [O_, O_, C_, C_, G_], w: [[20, 20], [20, 20], [40, 40], [40, 40], [0, 0]] }
+  };
+  function dress(id, F) {
+    var T = DETAIL[id] || {}, n = F.length;
+    F.forEach(function (fr, i) {
+      var p = fr.p, j = i === n - 1 ? i - 1 : i, hs = (T.hs && T.hs[j]) || R_, w = (T.w && T.w[j]) || [0, 0];
+      p.hsN = hs[0]; p.hsF = hs[1]; p.wN = w[0]; p.wF = w[1];
+      if (T.ft && T.ft.length) { var d = T.ft[j] || [0, 0]; p.ftN = (p.tl || 0) + 90 + d[0]; p.ftF = (p.bl || 0) + 90 + d[1]; }
+    });
+    return F;
+  }
   function clips(id) {
-    return id === 'pass' ? passClip() : id === 'control' ? controlClip() : id === 'dribble' ? dribbleClip() :
-      id === 'shot' ? shotClip() : id === 'header' ? headerClip() : keeperClip();
+    return dress(id, id === 'pass' ? passClip() : id === 'control' ? controlClip() : id === 'dribble' ? dribbleClip() :
+      id === 'shot' ? shotClip() : id === 'header' ? headerClip() : keeperClip());
   }
 
   /* where a ball resting on the ground touches the front of the near foot / lower shin (screen units) */

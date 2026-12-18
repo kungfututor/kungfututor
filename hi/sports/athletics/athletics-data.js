@@ -58,8 +58,8 @@
     var T = { h: -4 };
     return [{ d: 150, p: m(T, { x: 70, t: 10 }, legs(MID, DRIVE), arms(ARM_B, ARM_F)), c: cap('最後一步在欄前約 2 公尺起跨', 'Take off about 2 m before the hurdle') },
       { d: 130, p: m(T, { x: 112, t: 14 }, legs([86, -40], OFF), arms([-40, 40], [96, 96]), { lift: 8 }), c: cap('擺動腿屈膝向前上方帶，對側手臂前伸', 'Lead knee drives up first; the opposite arm reaches forward') },
-      { d: 150, p: m(T, { x: 170, t: 34 }, legs([92, 82], [-62, 18]), arms([-36, 30], [100, 104]), { lift: 30 }), c: cap('擺動腿伸直過欄、上身前壓，起跨腿屈膝側開', 'Lead leg extends over the hurdle, chest dips forward, trail leg folds out to the side') },
-      { d: 140, p: m(T, { x: 226, t: 26 }, legs([62, 30], [-20, 60]), arms([-20, 30], [70, 100]), { lift: 30 }), c: cap('起跨腿膝蓋從側面高拉過欄', 'Trail knee is pulled through high and to the side') },
+      { d: 150, p: m(T, { x: 170, t: 34 }, legs([92, 82], [-30, -110]), arms([-36, 30], [100, 104]), { lift: 30 }), c: cap('擺動腿伸直過欄、上身前壓，起跨腿屈膝側開', 'Lead leg extends over the hurdle, chest dips forward, trail leg folds out to the side') },
+      { d: 140, p: m(T, { x: 226, t: 26 }, legs([62, 30], [40, -40]), arms([-20, 30], [70, 100]), { lift: 30 }), c: cap('起跨腿膝蓋從側面高拉過欄', 'Trail knee is pulled through high and to the side') },
       { d: 130, p: m(T, { x: 278, t: 14 }, legs([2, 0], [76, -30]), arms(ARM_B, ARM_F), { lift: 4 }), c: cap('擺動腿快速下壓，在臀部下方落地，立刻繼續跑', 'Lead leg snaps down under the hips; run straight on') },
       { d: 150, p: m(T, { x: 330, t: 10 }, legs(OFF, DRIVE), arms(ARM_F, ARM_B)) },
       { d: 500, p: m(T, { x: 352, t: 8 }, legs(MID, [20, -60]), arms([-8, 70], [10, 90])) }];
@@ -107,19 +107,19 @@
       { d: 120, p: m({ x: 150, t: -14, h: 4 }, legs([26, 20], [-20, -40]), arms([-40, 20], [-40, 20])), c: cap('遠離橫桿的那隻腳踏地起跳', 'Plant the foot further from the bar') },
       { d: 140, p: m({ x: 168, t: -8, h: 0 }, legs([0, 0], [96, -6]), arms([150, 150], [146, 146]), { lift: 16 }), c: cap('擺動腿屈膝上抬、雙臂上舉，身體轉成背對橫桿', 'Drive the free knee and arms up; the body turns its back to the bar') },
       { d: 170, p: m({ x: 196, t: 40, h: -20 }, legs([-10, -20], [-4, -16]), arms([-10, 10], [-14, 6]), { lift: 70 }), c: cap('頭與肩先過桿', 'Head and shoulders go over first') },
-      { d: 170, p: m({ x: 214, t: 108, h: -40 }, legs([-40, 0], [-36, 4]), arms([-30, -20], [-34, -24]), { lift: 126 }), c: cap('背弓：臀部推高、頭與雙腳垂下', 'Arch: hips pushed up, head and feet hang down') },
-      { d: 170, p: m({ x: 232, t: 120, h: -20 }, legs([-150, -140], [-146, -136]), arms([-30, -20], [-34, -24]), { lift: 124 }), c: cap('收下巴、雙腿往上踢過桿', 'Tuck the chin and kick the legs up over the bar') },
-      { d: 200, p: m({ x: 262, t: 96, h: 10 }, legs([-170, -150], [-166, -146]), arms([-60, -40], [-64, -44]), { lift: MAT_H }), c: cap('用上背落在軟墊上', 'Land on the upper back on the mat') },
-      { d: 600, p: m({ x: 266, t: 94, h: 10 }, legs([-176, -160], [-172, -156]), arms([-60, -40], [-64, -44]), { lift: MAT_H }) }];
+      { d: 170, p: m({ x: 214, t: 108, h: -40 }, legs([-40, -75], [-36, -71]), arms([-30, -20], [-34, -24]), { lift: 126 }), c: cap('背弓：臀部推高、頭與雙腳垂下', 'Arch: hips pushed up, head and feet hang down') },
+      { d: 170, p: m({ x: 232, t: 120, h: -20 }, legs([-150, -152], [-146, -148]), arms([-30, -20], [-34, -24]), { lift: 124 }), c: cap('收下巴、雙腿往上踢過桿', 'Tuck the chin and kick the legs up over the bar') },
+      { d: 200, p: m({ x: 262, t: 96, h: 10 }, legs([-170, -174], [-166, -170]), arms([-60, -40], [-64, -44]), { lift: MAT_H }), c: cap('用上背落在軟墊上', 'Land on the upper back on the mat') },
+      { d: 600, p: m({ x: 266, t: 94, h: 10 }, legs([-176, -180], [-172, -176]), arms([-60, -40], [-64, -44]), { lift: MAT_H }) }];
   }
 
   /* ---------- 8. shot put: the glide (throws towards +x) ---------- */
   function shotClip() {
-    var NECK = [-24, 162];                                  // the shot pressed into the neck, elbow out
+    var NECK = [-20, 135];                                  // the shot pressed into the neck, elbow out
     return [{ d: 700, p: m({ x: 150, face: -1, t: 6, h: 0 }, legs([2, 0], [-2, 0]), arms(NECK, [60, 70])), c: cap('背對投擲方向站在圈後，鉛球貼在頸部', 'Stand at the back of the circle facing away from the throw, the shot pressed into the neck') },
-      { d: 500, p: m({ x: 150, face: -1, t: 62, h: -20 }, legs([40, -20], [-40, -40]), arms(NECK, [70, 0])), c: cap('上身前傾、支撐腿屈膝，另一腳向後', 'Bend forward over the bent supporting leg, the other leg reaching back') },
-      { d: 260, p: m({ x: 176, face: -1, t: 56, h: -16 }, legs([60, -40], [-80, -76]), arms(NECK, [70, 0]), { lift: 6 }), c: cap('滑步：支撐腳低低地向後滑到圈中央', 'Glide: the supporting foot drives low and fast back to the centre') },
-      { d: 300, p: m({ x: 196, face: -1, t: 34, h: -10 }, legs([40, -30], [-52, -46]), arms(NECK, [80, 30])), c: cap('發力位置：雙腳著地、髖與肩扭轉、重心在後腳', 'Power position: both feet down, hips and shoulders wound up, weight over the back foot') },
+      { d: 500, p: m({ x: 150, face: -1, t: 62, h: -20 }, legs([40, -20], [-40, -40]), arms(NECK, [70, 105])), c: cap('上身前傾、支撐腿屈膝，另一腳向後', 'Bend forward over the bent supporting leg, the other leg reaching back') },
+      { d: 260, p: m({ x: 176, face: -1, t: 56, h: -16 }, legs([60, -40], [-80, -76]), arms(NECK, [70, 105]), { lift: 6 }), c: cap('滑步：支撐腳低低地向後滑到圈中央', 'Glide: the supporting foot drives low and fast back to the centre') },
+      { d: 300, p: m({ x: 196, face: -1, t: 34, h: -10 }, legs([40, -30], [-52, -46]), arms(NECK, [80, 112])), c: cap('發力位置：雙腳著地、髖與肩扭轉、重心在後腳', 'Power position: both feet down, hips and shoulders wound up, weight over the back foot') },
       { d: 160, p: m({ x: 206, face: 0.2, t: 4, h: -10 }, legs([8, 4], [30, 26]), arms([110, 150], [-30, 10])), c: cap('蹬腿、轉髖、挺胸，再把手臂推出', 'Drive the legs, turn the hips, lift the chest — then the arm punches') },
       { d: 160, p: m({ x: 214, face: 1, t: -8, h: -12 }, legs([-6, -2], [26, 22]), arms([142, 142], [-40, -20]), { lift: 4 }), c: cap('約 40° 角推出，手腕最後一撥', 'Push out at about 40°, flicking the wrist last') },
       { d: 600, p: m({ x: 222, face: 1, t: 20, h: -6 }, legs([10, -10], [-30, -40]), arms([110, 120], [20, 40])), c: cap('換腳緩衝，留在圈內，從圈後半離開', 'Switch feet to stop, stay in the circle and leave from the back half') }];
@@ -127,21 +127,69 @@
 
   /* ---------- 9. javelin (throws towards +x) ---------- */
   function javelinClip() {
-    var CARRY = [150, 170], BACK = [-96, -94];
+    var CARRY = [150, 170], BACK = [-82, -80];
     return [{ d: 220, p: m({ x: 40, t: 6, h: -2, ja: 10 }, legs(MID, DRIVE), arms(CARRY, ARM_B)), c: cap('標槍舉在頭旁，槍尖略向下，加速助跑', 'Carry the javelin above the shoulder, tip slightly down, and accelerate') },
       { d: 200, p: m({ x: 96, t: -6, h: 0, ja: 34 }, legs(OFF, DRIVE), arms(BACK, [60, 100])), c: cap('引槍：手臂向後伸直，肩膀側轉', 'Withdrawal: take the arm straight back and turn the shoulders side-on') },
       { d: 180, p: m({ x: 148, t: -18, h: 4, ja: 34 }, legs([40, 20], [-40, -50]), arms(BACK, [80, 90]), { lift: 10 }), c: cap('交叉步：後腳從前面跨過，上身後仰', 'Crossover step: the back leg crosses in front, the body leans back') },
       { d: 150, p: m({ x: 186, t: -24, h: 6, ja: 34 }, legs([-30, -30], [34, 34]), arms(BACK, [90, 80])), c: cap('前腳伸直有力地「制動」', 'Plant the front leg straight and firm — the block') },
-      { d: 130, p: m({ x: 204, t: 4, h: 0, ja: 38 }, legs([-30, -60], [30, 30]), arms([176, 120], [-30, -10])), c: cap('髖、胸、肩依序向前，手肘高過肩', 'Hips, chest and shoulder come through in turn; the elbow passes high above the shoulder') },
-      { d: 130, p: m({ x: 216, t: 26, h: -4, ja: 38, jo: 1 }, legs([-10, -40], [26, 20]), arms([120, 110], [-40, -20])), c: cap('沿槍身方向直線出手', 'Release straight along the line of the javelin') },
+      { d: 130, p: m({ x: 204, t: 4, h: 0, ja: 38 }, legs([-30, -60], [30, 30]), arms([172, 178], [-30, -10])), c: cap('髖、胸、肩依序向前，手肘高過肩', 'Hips, chest and shoulder come through in turn; the elbow passes high above the shoulder') },
+      { d: 130, p: m({ x: 216, t: 26, h: -4, ja: 38, jo: 1 }, legs([-10, -40], [26, 20]), arms([120, 128], [-40, -20])), c: cap('沿槍身方向直線出手', 'Release straight along the line of the javelin') },
       { d: 600, p: m({ x: 232, t: 30, h: -6, jo: 1 }, legs([40, 0], [-30, -40]), arms([60, 70], [-30, -10])), c: cap('後腳跨前緩衝，不可越過投擲弧線', 'The back leg comes through to stop you — never over the arc') }];
   }
 
   /* ---------- clips ---------- */
+  /* ---------- wrist, hand shape and foot detail (owner's orders 18 Dec 2026) ----------
+   * ft rel = the foot against the shin's right angle: negative = toes pointed (on the ball or toes), positive = toes pulled up (heel first).
+   * hs = hand shape; flat = the way the fingers point with the palm flat on the track (90 = forward). Sources are the lesson captions;
+   * "assumption" marks values the caption does not state. */
+  function wClamp(v) { v = ((v + 540) % 360) - 180; return Math.max(-70, Math.min(75, v)); }
+  function armAng(p) {                                      // forearm angles of a pose whose hands sit on targets
+    var J = w.KTFigure.solve(m({ su: 4, sl: 6, fu: -4, fl: -2, ftN: 90, ftF: 90, kbN: 1, kbF: 1, t: 0 }, p), { groundY: 214, scale: 1, cx: 0 });
+    return { sl: Math.atan2(J.hN.x - J.eN.x, J.hN.y - J.eN.y) / D2R, fl: Math.atan2(J.hF.x - J.eF.x, J.hF.y - J.eF.y) / D2R };
+  }
+  function dtl(F, i, o) {
+    var f = F[i]; if (!f || !o) return; var q = {}, a;
+    if (o.hs) { q.hsN = o.hs; q.hsF = o.hs; }
+    if (o.hsN) q.hsN = o.hsN;
+    if (o.hsF) q.hsF = o.hsF;
+    if (typeof o.wN === 'number') q.wN = o.wN;
+    if (typeof o.wF === 'number') q.wF = o.wF;
+    if (o.flat !== undefined) { a = f.p.hN ? armAng(f.p) : { sl: f.p.sl, fl: f.p.fl }; q.wN = wClamp(o.flat - a.sl); q.wF = wClamp(o.flat - a.fl); }
+    if (typeof o.fN === 'number' && typeof f.p.tl === 'number') q.ftN = f.p.tl + 90 + o.fN;
+    if (typeof o.fF === 'number' && typeof f.p.bl === 'number') q.ftF = f.p.bl + 90 + o.fF;
+    f.p = m(f.p, q);
+  }
+  var DETAIL = {
+    start: function (F) {                                   // hands on the track: fingers forward, the hand arched on its fingertips
+      [0, 1, 2].forEach(function (i) { dtl(F, i, { hs: 'claw', flat: 90 }); });                 // caption: "hands behind the line" (finger arch: assumption)
+      dtl(F, 3, { hs: 'relaxed' }); dtl(F, 4, { hs: 'relaxed' }); dtl(F, 5, { hs: 'relaxed' }); dtl(F, 6, { hs: 'relaxed' }); },
+    sprint: function (F) {
+      F.forEach(function (f, i) { dtl(F, i, { hs: 'relaxed' }); });                              // relaxed hands, elbows about 90 (caption: arms swing from the shoulders)
+      dtl(F, 0, { fN: -25, fF: 15 });                                                            // caption: lands "on the ball of the foot"; the heel tucking under the seat: foot pulled up (assumption)
+      dtl(F, 1, { fF: 15 }); dtl(F, 2, { fN: -45, fF: 10 });                                     // caption: "the push-off leg extends fully": toes pointed
+      dtl(F, 3, { fN: 15, fF: -25 }); dtl(F, 4, { fN: 10 }); dtl(F, 5, { fF: -45 }); },
+    hurdles: function (F) { F.forEach(function (f, i) { dtl(F, i, { hs: 'relaxed' }); }); dtl(F, 2, { fN: 20 }); dtl(F, 3, { fN: 15 }); },   // lead foot toes pulled up over the hurdle (assumption)
+    walk: function (F) {
+      F.forEach(function (f, i) { dtl(F, i, { hs: 'relaxed' }); });
+      dtl(F, 0, { fN: 25, fF: -35 }); dtl(F, 2, { fN: -35, fF: 25 }); },                         // caption: "lands heel first" (toes up); the back foot pushes off on its toes
+    longjump: function (F) { dtl(F, 5, { fN: 25, fF: 25 }); dtl(F, 6, { fN: 25, fF: 25 }); dtl(F, 7, { fN: 25, fF: 25 }); },   // caption: "heels touch first" in the sand
+    triplejump: function (F) { dtl(F, 6, { fN: 25, fF: 25 }); dtl(F, 7, { fN: 25, fF: 25 }); dtl(F, 8, { fN: 25, fF: 25 }); },
+    highjump: function (F) { F.forEach(function (f, i) { dtl(F, i, { hs: 'relaxed' }); }); },
+    shot: function (F) {
+      [0, 1, 2, 3, 4].forEach(function (i) { dtl(F, i, { hsN: 'claw', wN: 35 }); });             // caption: "the shot pressed into the neck": fingers spread under it, wrist cocked back
+      dtl(F, 5, { hsN: 'open', wN: -35 }); dtl(F, 6, { hsN: 'open', wN: -10 });                  // caption: "push out at about 40 degrees, flicking the wrist last"
+      [0, 1, 2, 3, 4, 5, 6].forEach(function (i) { dtl(F, i, { hsF: 'open' }); }); },           // free arm balances (assumption)
+    javelin: function (F) {
+      [0, 1, 2, 3, 4].forEach(function (i) { dtl(F, i, { hsN: 'grip', wN: 0 }); });              // the throwing hand grips the javelin (caption: "carry the javelin above the shoulder")
+      dtl(F, 5, { hsN: 'open', wN: -20 }); dtl(F, 6, { hsN: 'relaxed', wN: 0 });                 // release: fingers let go, small wrist flick (assumption)
+      F.forEach(function (f, i) { dtl(F, i, { hsF: 'relaxed' }); }); }
+  };
   function clips(id) {
-    return id === 'start' ? startClip() : id === 'sprint' ? sprintClip() : id === 'hurdles' ? hurdlesClip() : id === 'walk' ? walkClip() :
+    var F = id === 'start' ? startClip() : id === 'sprint' ? sprintClip() : id === 'hurdles' ? hurdlesClip() : id === 'walk' ? walkClip() :
       id === 'longjump' ? longjumpClip() : id === 'triplejump' ? triplejumpClip() : id === 'highjump' ? highjumpClip() :
       id === 'shot' ? shotClip() : javelinClip();
+    if (DETAIL[id]) DETAIL[id](F);
+    return F;
   }
 
   function makeClip(s, view, level, lang) {

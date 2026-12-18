@@ -73,8 +73,22 @@
       { d: 500, p: m(FRONT, FR_ARMS, { x: 196 }, feet(22, -22)), c: cap('回到反手位的準備姿勢', 'Back to ready on the backhand side') }];
   }
 
+  /* hands (the owner's order: wrist and hand shape must be detailed). The near hand grips the paddle handle, so the hand follows
+   * the paddle: wrist bend = paddle angle minus forearm angle, kept inside +-65 degrees. The serve's free hand is a flat, open
+   * palm (caption) until the toss is over. The footwork lesson is a view from behind, where a wrist angle in the side-view
+   * scheme means nothing, so only the grip shape is set there. */
+  function wr(a) { a = ((a % 360) + 540) % 360 - 180; return Math.max(-65, Math.min(65, a)); }
+  function hands(id, F) {
+    F.forEach(function (f, i) {
+      var p = f.p, ra = typeof p.ra === 'number' ? p.ra : 100;
+      p.hsN = 'grip'; p.wN = id === 'footwork' ? 0 : wr(ra - p.sl); p.wF = 0; p.hsF = 'relaxed';
+      if (id === 'serve' && i <= 2) p.hsF = 'open';
+    });
+    return F;
+  }
+
   function clips(id) {
-    return id === 'ready' ? readyClip() : id === 'forehand' ? forehandClip() : id === 'backhand' ? backhandClip() : id === 'serve' ? serveClip() : footworkClip();
+    return hands(id, id === 'ready' ? readyClip() : id === 'forehand' ? forehandClip() : id === 'backhand' ? backhandClip() : id === 'serve' ? serveClip() : footworkClip());
   }
 
   /* paddle: short handle along `ra`, round blade (about 26 cm long in all: 0.0095 m per unit) */

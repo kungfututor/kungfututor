@@ -52,20 +52,23 @@
     ] },
     hipbump: { hit: 'hip', trail: 'hip', frames: [
       { d: 800, p: ab(KNEEL, GUARD, { ot: 0, oa1: 40, oa2: 60 }), c: cap('對方在你的防守裡坐直', 'They sit up straight in your guard') },
-      { d: 500, p: ab(KNEEL, { x: 230, y: 204, t: -36, fN: { x: 264, y: 211 }, fF: { x: 270, y: 206 }, ftN: 90, ftF: 60, kbN: 1, kbF: 1, su: 140, sl: 110, fu: -150, fl: -170, ot: 0, oa1: 40, oa2: 60 }), c: cap('打開雙腿坐起來，一手在身後撐地，另一手伸過對方肩膀', 'Open your legs and sit up, posting one hand behind you and reaching the other over their shoulder') },
-      { d: 300, p: ab(KNEEL, { x: 246, y: 184, t: -8, fN: { x: 268, y: 211 }, fF: { x: 274, y: 206 }, ftN: 90, ftF: 60, kbN: 1, kbF: 1, su: 150, sl: 120, fu: -170, fl: -175, ox: 258, ot: -30, oh: -6, ola: 30, olb: -60, olf: -70, olift: 6, hit: 1 }), e: 'out', c: cap('抬起臀部，用臀部撞進對方胸口', 'Lift your hips and drive them into their chest') },
+      { d: 500, p: ab(KNEEL, { x: 230, y: 204, t: -36, fN: { x: 264, y: 211 }, fF: { x: 270, y: 206 }, ftN: 90, ftF: 60, kbN: 1, kbF: 1, su: 140, sl: 110, fu: -12, fl: -6, wF: -70, ot: 0, oa1: 40, oa2: 60 }), c: cap('打開雙腿坐起來，一手在身後撐地，另一手伸過對方肩膀', 'Open your legs and sit up, posting one hand behind you and reaching the other over their shoulder') },
+      { d: 300, p: ab(KNEEL, { x: 246, y: 192, t: -48, fN: { x: 268, y: 211 }, fF: { x: 274, y: 206 }, ftN: 90, ftF: 60, kbN: 1, kbF: 1, su: 150, sl: 120, fu: -12, fl: -8, wF: -70, ox: 258, ot: -30, oh: -6, ola: 30, olb: -60, olf: -70, olift: 6, hit: 1 }), e: 'out', c: cap('抬起臀部，用臀部撞進對方胸口', 'Lift your hips and drive them into their chest') },
       { d: 350, p: ab(DOWN, { ox: 284, x: 250, y: 176, t: 20, fN: { x: 228, y: 209 }, fF: { x: 222, y: 209 }, ftN: -90, ftF: -90, kbN: 1, kbF: 1, su: 60, sl: 90, fu: 40, fl: 60, ot: -60, ola: 60, olb: 60, ol: -60, olf: -60, olift: 8 }), c: cap('對方往後倒，你跟著往前', 'They fall back and you come forward with them') },
-      { d: 900, p: ab(DOWN, MOUNT, { ox: 250, x: 270, fN: { x: 236, y: 209 }, fF: { x: 232, y: 209 } }), c: cap('直接坐上騎乘位 —— 掃倒 2 分，騎乘再得 4 分', 'Land straight in the mount — 2 points for the sweep, then 4 for the mount') }
+      { d: 700, p: ab(DOWN, MOUNT, { ox: 250, x: 270, fN: { x: 236, y: 209 }, fF: { x: 232, y: 209 } }), c: cap('直接坐上騎乘位 —— 掃倒 2 分，騎乘再得 4 分', 'Land straight in the mount — 2 points for the sweep, then 4 for the mount') },
+      // loop reset: the feet come round under the raised hips (never folded up into the seat) before you lie back to the guard again
+      { d: 350, p: ab(DOWN, MOUNT, { ox: 250, x: 262, y: 174, t: 10, fN: { x: 268, y: 211 }, fF: { x: 262, y: 211 }, ftN: -90, ftF: -90 }), c: cap('直接坐上騎乘位 —— 掃倒 2 分，騎乘再得 4 分', 'Land straight in the mount — 2 points for the sweep, then 4 for the mount') },
+      { d: 350, p: ab(KNEEL, { ox: 250, x: 248, y: 196, t: -50, fN: { x: 292, y: 200 }, fF: { x: 286, y: 204 }, ftN: 60, ftF: 60, kbN: 1, kbF: 1, su: 60, sl: 90, fu: 50, fl: 80 }), c: cap('直接坐上騎乘位 —— 掃倒 2 分，騎乘再得 4 分', 'Land straight in the mount — 2 points for the sweep, then 4 for the mount') }
     ] },
     kneecut: { hit: 'kN', trail: 'kN', frames: [
-      { d: 800, p: ab(DOWN, { ox: 236, x: 168, y: 152, t: 16, fN: { x: 196, y: 210 }, fF: { x: 132, y: 210 }, ftN: 90, ftF: -90, kbN: 1, kbF: 1, su: 70, sl: 60, fu: 60, fl: 50, ola: 120, olb: 70, ol: -100, olf: -60 }), c: cap('對方仰躺、雙腿抬起；你單膝跪在前方，控制衣領與褲管', 'They are on their back with legs up; you kneel in front, controlling the collar and trouser leg') },
-      { d: 500, p: ab(DOWN, { ox: 236, x: 188, y: 160, t: 30, fN: { x: 222, y: 194 }, fF: { x: 140, y: 210 }, ftN: 60, ftF: -90, kbN: 1, kbF: 1, su: 70, sl: 50, fu: 60, fl: 40, ola: 90, olb: 60, ol: -70, olf: -40, hit: 1 }), e: 'out', c: cap('膝蓋斜切過對方的大腿，壓到地面', 'Slice your knee across their thigh to the mat') },
-      { d: 500, p: ab(DOWN, { ox: 236, x: 206, y: 172, t: 56, fN: { x: 238, y: 206 }, fF: { x: 150, y: 210 }, ftN: 60, ftF: -90, kbN: 1, kbF: 1, su: 40, sl: 40, fu: 30, fl: 30, ola: 80, olb: 80, ol: -84, olf: -88 }), c: cap('胸口壓下，手臂繞過對方的頭', 'Drop your chest and put your arm round their head') },
+      { d: 800, p: ab(DOWN, { ox: 236, x: 168, y: 152, t: 16, fN: { x: 196, y: 210 }, fF: { x: 132, y: 210 }, ftN: 90, ftF: -90, kbN: 1, kbF: 1, su: 70, sl: 75, fu: 60, fl: 65, ola: 120, olb: 70, ol: -100, olf: -60 }), c: cap('對方仰躺、雙腿抬起；你單膝跪在前方，控制衣領與褲管', 'They are on their back with legs up; you kneel in front, controlling the collar and trouser leg') },
+      { d: 500, p: ab(DOWN, { ox: 236, x: 188, y: 160, t: 30, fN: { x: 222, y: 194 }, fF: { x: 140, y: 210 }, ftN: 60, ftF: -90, kbN: 1, kbF: 1, su: 70, sl: 75, fu: 60, fl: 65, ola: 90, olb: 60, ol: -70, olf: -40, hit: 1 }), e: 'out', c: cap('膝蓋斜切過對方的大腿，壓到地面', 'Slice your knee across their thigh to the mat') },
+      { d: 500, p: ab(DOWN, { ox: 236, x: 206, y: 172, t: 46, fN: { x: 244, y: 208 }, fF: { x: 150, y: 210 }, ftN: 60, ftF: -90, kbN: 1, kbF: 1, su: 40, sl: 45, fu: 30, fl: 35, ola: 80, olb: 80, ol: -84, olf: -88 }), c: cap('胸口壓下，手臂繞過對方的頭', 'Drop your chest and put your arm round their head') },
       { d: 1000, p: ab(DOWN, SIDE), c: cap('抽出後腿，胸貼胸進入側壓 —— 過腿得 3 分', 'Free your back leg and settle chest to chest in side control — 3 points for the pass') }
     ] },
     mount: { hit: null, trail: 'kN', frames: [
       { d: 900, p: ab(DOWN, SIDE), c: cap('側壓：胸貼胸，臀部壓低', 'Side control: chest on chest, hips low') },
-      { d: 600, p: ab(DOWN, { ox: 236, x: 232, y: 176, t: 56, fN: { x: 246, y: 194 }, fF: { x: 150, y: 209 }, ftN: 0, ftF: -90, kbN: 1, kbF: 1, su: 30, sl: 50, fu: 20, fl: 40 }), c: cap('膝蓋從對方肚子上滑過去，胸口繼續壓著', 'Slide your knee across their belly while your chest stays heavy') },
+      { d: 600, p: ab(DOWN, { ox: 236, x: 232, y: 176, t: 38, fN: { x: 264, y: 204 }, fF: { x: 150, y: 209 }, ftN: 0, ftF: -90, kbN: 1, kbF: 1, su: 30, sl: 50, fu: 20, fl: 40 }), c: cap('膝蓋從對方肚子上滑過去，胸口繼續壓著', 'Slide your knee across their belly while your chest stays heavy') },
       { d: 600, p: ab(DOWN, MOUNT, { t: 30, su: 30, sl: 50, fu: 20, fl: 40 }), c: cap('跨過去，雙膝貼著對方身體兩側', 'Step over, knees tight to both sides of their body') },
       { d: 1000, p: ab(DOWN, MOUNT), c: cap('坐穩騎乘位，重心壓低 —— 4 分', 'Settle into the mount with your weight low — 4 points') }
     ] },
@@ -76,10 +79,10 @@
       { d: 800, p: ab(KNEEL, GUARD, { fN: { x: 276, y: 140 }, fF: { x: 270, y: 146 }, su: 150, sl: 150, fu: 140, fl: 160, ot: 34, oh: 10, oa1: 20, oa2: 10 }), c: cap('對方拍地認輸 —— 立刻放開', 'They tap — let go at once') }
     ] },
     rnc: { hit: 'neck', trail: 'hN', frames: [
-      { d: 900, p: ab(SIT, { face: -1, ox: 176, x: 214, y: 200, t: 6, fN: { x: 276, y: 196 }, fF: { x: 270, y: 200 }, ftN: 60, ftF: 60, kbN: 1, kbF: 1, su: 60, sl: 90, fu: 50, fl: 80 }), c: cap('背後控制：胸貼對方背，雙腳腳跟勾在對方大腿內側', 'Back control: chest to their back, both heels hooked inside their thighs') },
-      { d: 600, p: ab(SIT, { face: -1, ox: 176, x: 214, y: 200, t: 10, fN: { x: 276, y: 196 }, fF: { x: 270, y: 200 }, ftN: 60, ftF: 60, kbN: 1, kbF: 1, su: 100, sl: 128, fu: 50, fl: 80 }), c: cap('鎖頸的手臂從下巴下方穿過，手肘對準對方喉嚨正前方', 'Slide your choking arm under their chin, elbow in front of their throat') },
-      { d: 700, p: ab(SIT, { face: -1, ox: 176, x: 214, y: 200, t: 14, fN: { x: 276, y: 196 }, fF: { x: 270, y: 200 }, ftN: 60, ftF: 60, kbN: 1, kbF: 1, su: 100, sl: 156, fu: 140, fl: 60, oh: 8, hit: 1 }), c: cap('手抓另一隻手的二頭肌，那隻手放到對方頭後，慢慢夾緊', 'Grab your other biceps, put that hand behind their head, and squeeze slowly') },
-      { d: 800, p: ab(SIT, { face: -1, ox: 176, x: 214, y: 200, t: 6, fN: { x: 276, y: 196 }, fF: { x: 270, y: 200 }, ftN: 60, ftF: 60, kbN: 1, kbF: 1, su: 60, sl: 90, fu: 50, fl: 80 }), c: cap('對方拍地認輸 —— 立刻放開', 'They tap — let go at once') }
+      { d: 900, p: ab(SIT, { face: -1, ox: 176, x: 214, y: 200, t: 6, fN: { x: 284, y: 196 }, fF: { x: 278, y: 200 }, ftN: 60, ftF: 60, kbN: 1, kbF: 1, su: 60, sl: 90, fu: 50, fl: 80 }), c: cap('背後控制：胸貼對方背，雙腳腳跟勾在對方大腿內側', 'Back control: chest to their back, both heels hooked inside their thighs') },
+      { d: 600, p: ab(SIT, { face: -1, ox: 176, x: 214, y: 200, t: 10, fN: { x: 284, y: 196 }, fF: { x: 278, y: 200 }, ftN: 60, ftF: 60, kbN: 1, kbF: 1, su: 100, sl: 128, fu: 50, fl: 80 }), c: cap('鎖頸的手臂從下巴下方穿過，手肘對準對方喉嚨正前方', 'Slide your choking arm under their chin, elbow in front of their throat') },
+      { d: 700, p: ab(SIT, { face: -1, ox: 176, x: 214, y: 200, t: 14, fN: { x: 284, y: 196 }, fF: { x: 278, y: 200 }, ftN: 60, ftF: 60, kbN: 1, kbF: 1, su: 100, sl: 156, fu: 140, fl: 60, oh: 8, hit: 1 }), c: cap('手抓另一隻手的二頭肌，那隻手放到對方頭後，慢慢夾緊', 'Grab your other biceps, put that hand behind their head, and squeeze slowly') },
+      { d: 800, p: ab(SIT, { face: -1, ox: 176, x: 214, y: 200, t: 6, fN: { x: 284, y: 196 }, fF: { x: 278, y: 200 }, ftN: 60, ftF: 60, kbN: 1, kbF: 1, su: 60, sl: 90, fu: 50, fl: 80 }), c: cap('對方拍地認輸 —— 立刻放開', 'They tap — let go at once') }
     ] }
   };
 
@@ -89,6 +92,29 @@
     if (edge) out += S.poly([J.hip, J.sh], edge, 12 * sc) + S.poly([J.shN, J.eN], edge, 10 * sc);
     return out + S.poly([J.hip, J.sh], col, 9.5 * sc) + S.poly([J.shN, J.eN], col, 7.5 * sc) + S.circle(J.hip, 4.2 * sc, C.ink, '#fff', 1.2);
   }
+
+  // Wrist (wN/wF), foot (ftN/ftF) and hand-shape (hsN/hsF) detail, added 18 Dec 2026. `base` goes on every frame of the move (so a hand shape
+  // never starts changing a segment early); a value already written in the frame wins; `list` gives the key-frame changes, one entry per frame.
+  function detail(id, base, list) {
+    var fr = CLIPS[id].frames;
+    for (var i = 0; i < fr.length; i++) fr[i].p = m(base, fr[i].p, (list && list[i]) || {});
+  }
+  var BR = { hsN: 'relaxed', hsF: 'relaxed', wN: 0, wF: 0 };
+  var GR = { hsN: 'grip', hsF: 'grip' }, OP = { hsN: 'open', hsF: 'open' }, FI = { hsN: 'fist', hsF: 'fist' };
+  // closed guard: collar and sleeve grips (caption); both hands curl in as they pull the partner down (wrist curl = assumption from "pull")
+  detail('guard', BR, [null, GR, { hsN: 'grip', hsF: 'grip', wN: 20, wF: 20 }, { hsN: 'grip', hsF: 'grip', wN: 20, wF: 20 }]);
+  // shrimp: hands up open to keep the partner off (assumption); the pushing foot rises onto its ball as the hips lift (caption "push off one foot"; heel lift = assumption)
+  detail('shrimp', BR, [OP, { hsN: 'open', hsF: 'open', fN: { x: 250, y: 204 }, ftN: 60 }, { hsN: 'open', hsF: 'open', fN: { x: 238, y: 206 }, ftN: 60 }, OP]);
+  // bridge and roll: hands up, then both clamp the trapped arm (caption "trap one of their arms to your chest"); the bridge is driven off the balls of both feet (assumption)
+  detail('upa', BR, [OP, GR, { hsN: 'grip', hsF: 'grip', fN: { x: 262, y: 205 }, fF: { x: 256, y: 205 }, ftN: 55, ftF: 55 }, null, null]);
+  // hip bump: the near hand reaches over their shoulder and holds (caption); the far hand is posted flat on the mat behind (wrist bent right back, set above)
+  detail('hipbump', BR, [null, { hsN: 'grip', hsF: 'open' }, { hsN: 'grip', hsF: 'open' }, null, null, null, null]);
+  // knee cut: collar and trouser-leg grips, then the arm round their head (caption)
+  detail('kneecut', BR, [GR, GR, GR, null]);
+  // armbar: hugging their arm (caption "hug that arm with both hands"); the tap frame lets go
+  detail('armbar', BR, [GR, GR, GR, null]);
+  // rear naked choke: both heels hooked inside the thighs = toes pulled up (caption "heels hooked"); the choking arm slides in flat, then grabs the other biceps (caption)
+  detail('rnc', BR, [{ ftN: 164, ftF: 155 }, { hsN: 'blade', ftN: 164, ftF: 155 }, { hsN: 'grip', hsF: 'open', ftN: 164, ftF: 155 }, { ftN: 164, ftF: 155 }]);
 
   function makeClip(s, view, level, lang) {
     var src = CLIPS[s.id], pace = level < 1 ? 1.8 : 1;

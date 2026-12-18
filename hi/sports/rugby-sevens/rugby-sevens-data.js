@@ -79,8 +79,23 @@
       { d: 700, p: m(DOWN), c: cap('保持向下壓，直到裁判判定達陣', 'Keep the downward pressure until the referee awards the try') }], 40);
   }
 
+  /* hands (the owner's order: wrist and hand shape must be detailed), set from the captions. A hand holding the ball (b2) is a
+   * 'claw' (fingers spread round the ball). Pass: the top hand rolls over the ball (wrist curled), the finish points the
+   * fingers at the receiver. Catch: target hands open, fingers up (wrist back). Tackle: arms open at contact, hands locked
+   * in the ring of steel, open again on release. Try: flat hands pressing the ball down (wrist back). Indexes = key frames. */
+  function hands(id, F) {
+    function set(a, b, o) { for (var i = a; i <= b; i++) if (F[i]) for (var k in o) F[i].p[k] = o[k]; }
+    F.forEach(function (f) { var p = f.p; p.wN = 0; p.wF = 0; p.hsN = 'relaxed'; p.hsF = 'relaxed';
+      if (p.b2 > 0.5) { p.hsN = 'claw'; p.hsF = 'claw'; } });
+    if (id === 'pass') { set(2, 3, { hsN: 'open', hsF: 'open', wN: -30, wF: -10 }); set(4, 9, { hsN: 'blade', hsF: 'blade' }); }
+    else if (id === 'catch') { set(0, 0, { hsN: 'open', hsF: 'open' }); set(1, 1, { hsN: 'open', hsF: 'open', wN: 30, wF: 30 }); set(2, 2, { wN: 20, wF: 20 }); }
+    else if (id === 'tackle') { set(2, 2, { hsN: 'open', hsF: 'open' }); set(3, 4, { hsN: 'grip', hsF: 'grip' }); set(5, 9, { hsN: 'open', hsF: 'open' }); }
+    else if (id === 'try') { set(3, 9, { hsN: 'open', hsF: 'open', wN: 55, wF: 55 }); }
+    return F;
+  }
+
   function clips(id) {
-    return id === 'pass' ? passClip() : id === 'catch' ? catchClip() : id === 'sidestep' ? sidestepClip() : id === 'tackle' ? tackleClip() : tryClip();
+    return hands(id, id === 'pass' ? passClip() : id === 'catch' ? catchClip() : id === 'sidestep' ? sidestepClip() : id === 'tackle' ? tackleClip() : tryClip());
   }
 
   function ballSvg(c, rx, ry, ang) {

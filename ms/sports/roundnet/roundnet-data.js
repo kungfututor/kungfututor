@@ -85,8 +85,8 @@
       { d: 220, p: Q(198, 80, 10, -24, [30, 40, 60, 80], [214, 0], [184, 0, 60], ball(296, 240)), c: cap('右腳先往前跨一步', 'Step in with the right foot') },
       { d: 240, p: Q(214, 82, 8, -26, [140, 150, 120, 150], [214, 0, 70], [216, 12, 70], ball(295, 230)) },
       { d: 220, p: Q(236, 82, 4, -28, [180, 300, 150, 158], N, F, ball(294, 218)), c: cap('左腳再往前，擊球手肘高抬到後方，左手指向球', 'Then the left foot; draw the hitting elbow up and back, left hand pointing at the ball') },
-      { d: 180, p: Q(244, 82, 14, -22, [150, 152, 60, 40], N, F, ball(290, 200)), c: cap('手臂伸直，在擊球肩前上方用張開的手掌擊球，手腕往下壓', 'Reach up and hit the ball with an open hand in front of the hitting shoulder, snapping the wrist down') },
-      { d: 180, p: Q(246, 78, 22, -18, [48, 30, 30, 20], N, F, ball(NET.c + 4, ON)), e: 'out', c: cap('瞄準網的中間、遠離邊框 — 打到邊框就失分', 'Aim for the middle of the net, well away from the rim — a ball that hits the rim is a fault') },
+      { d: 180, p: Q(244, 82, 14, -22, [150, 152, 60, 52], N, F, ball(290, 200)), c: cap('手臂伸直，在擊球肩前上方用張開的手掌擊球，手腕往下壓', 'Reach up and hit the ball with an open hand in front of the hitting shoulder, snapping the wrist down') },
+      { d: 180, p: Q(246, 78, 22, -18, [48, 38, 30, 20], N, F, ball(NET.c + 4, ON)), e: 'out', c: cap('瞄準網的中間、遠離邊框 — 打到邊框就失分', 'Aim for the middle of the net, well away from the rim — a ball that hits the rim is a fault') },
       { d: 300, p: Q(216, 78, 12, -16, [20, 40, 16, 30], [214, 0], [222, 12, 70], ball(520, 160)) },
       { d: 300, p: Q(202, 76, 16, -18, HANDS, [214, 0], [192, 0], m(NOBALL, { bx: 600, bh: 180 })), c: cap('打完往後退一步，讓出空間給對方防守', 'Then step back from the net and give the other team room to play the ball') },
       { d: 800, p: Q(202, 74, 20, -18, HANDS, [214, 0], [192, 0], NOBALL), c: cap('準備下一球', 'Ready for the next ball') }]);
@@ -106,6 +106,26 @@
       { d: 800, p: m(low, NOBALL), c: cap('穩住，準備下一次觸球', 'Settle, ready for the next touch') }]);
   }
 
+  /* hands (the owner's order: wrist and hand shape must be detailed). Shapes and wrist bends follow the lesson captions: ready =
+   * hands up and open; serve = the ball rests on the open left hand, the right hand hits with an open palm; set = open hand
+   * under the ball, palm up (wrist cocked back); spike = open hand, the wrist snaps down after contact; dig = open hand or
+   * forearm low, palm up. Indexes are the key frames of each clip. */
+  function hands(id, F) {
+    F.forEach(function (f) { var p = f.p; p.wN = 0; p.wF = 0; p.hsN = 'relaxed'; p.hsF = 'relaxed';
+      if (p.su === 34 && p.sl === 96) { p.hsN = 'open'; p.hsF = 'open'; } });
+    function set(i, o) { if (F[i]) for (var k in o) F[i].p[k] = o[k]; }
+    if (id === 'serve') {
+      for (var i = 0; i <= 5; i++) set(i, { hsN: 'open' });
+      for (i = 0; i <= 3; i++) set(i, { hsF: 'open', wF: 20 });
+    } else if (id === 'set') {
+      for (i = 1; i <= 6; i++) set(i, { hsN: 'open', wN: 30 });
+    } else if (id === 'spike') {
+      set(4, { hsN: 'open', hsF: 'point' }); set(5, { hsN: 'open', hsF: 'point', wN: -10 }); set(6, { hsN: 'open', wN: -50 }); set(7, { hsN: 'open', wN: -20 });
+    } else if (id === 'dig') {
+      for (i = 2; i <= 6; i++) set(i, { hsN: 'open', wN: 25 });
+    }
+    return F;
+  }
   var CLIPS = { ready: readyClip, serve: serveClip, set: setClip, spike: spikeClip, dig: digClip };
   var SCALES = { ready: 0.8, serve: 0.8, set: 0.78, spike: 0.78, dig: 0.8 };
   var CX = 240;
@@ -147,7 +167,7 @@
   function makeClip(s, view, level, lang) {
     var sc = SCALES[s.id];
     return {
-      scale: sc, base: m(BASE), cx: CX, advance: 0, labelAt: [104, 30], still: 0.3, frames: CLIPS[s.id](),
+      scale: sc, base: m(BASE), cx: CX, advance: 0, labelAt: [104, 30], still: 0.3, frames: hands(s.id, CLIPS[s.id]()),
       props: function (J, c) {
         var gy = c.gy, p = c.pose, r = BALL_R * sc;
         var sx = function (x) { return CX + (x - CX) * sc; }, sh = function (h) { return gy - h * sc; };

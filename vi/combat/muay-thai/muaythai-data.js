@@ -71,7 +71,7 @@
     elbow: { hit: 'eN', trail: 'eN', frames: [
       { d: 700, p: P({ ox: 194 }), c: cap('近距離，對方在手臂範圍內', 'Close range — the opponent is inside punching distance') },
       { d: 230, p: P({ su: 35, sl: 195, ox: 194 }), c: cap('前手手肘往後收、準備轉身', 'Draw the lead elbow back and load the hips') },
-      { d: 250, p: P({ su: 96, sl: -70, t: 18, ftF: 50, ox: 194, ot: -7, oh: -18, hit: 1 }), e: 'out', c: cap('轉髖，手肘水平劃過對方臉側', 'Turn the hips and slice the elbow level across the side of the face') },
+      { d: 250, p: P({ su: 96, sl: 246, t: 18, ftF: 50, ox: 194, ot: -7, oh: -18, hit: 1 }), e: 'out', c: cap('轉髖，手肘水平劃過對方臉側', 'Turn the hips and slice the elbow level across the side of the face') },
       { d: 600, p: P({ ox: 198 }), c: cap('回到護頭', 'Back to the guard') }
     ] },
     clinch: { hit: null, trail: 'hN', frames: [
@@ -94,6 +94,14 @@
       { d: 600, p: P({ ox: 236 }), c: cap('落腳，準備反擊', 'Plant the foot, ready to fire back') }
     ] }
   };
+
+  // hand shape and wrist per key frame (18 Dec 2026): setHands(id, {frame: {hsN, hsF, wN, wF}}) - a value holds until the next one given
+  function setHands(id, spec) { var cur = {}; CLIPS[id].frames.forEach(function (fr, i) { var s = spec[i]; if (s) for (var k in s) cur[k] = s[k]; fr.p = m(fr.p, cur); }); }
+  function wrap(a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
+  var FISTS = { hsN: 'fist', hsF: 'fist' }, CUP = { hsN: 'claw', hsF: 'claw' }, OPEN = { hsN: 'open', hsF: 'open' };
+  // gloved fists everywhere; in the clinch both hands cup the back of the opponent's head (caption: "cup them ... behind their head")
+  Object.keys(CLIPS).forEach(function (id) { setHands(id, id === 'clinch' ? { 0: FISTS, 1: CUP } : id === 'knee' ? { 0: CUP } : { 0: FISTS }); });
+
 
   // one-legged moments (kicks, knees, shin blocks): the hips move over the standing foot so the figure never tips over;
   // the standing foot stays put and the partner keeps the distance the lesson drew (see KTFigure.balanceClip)

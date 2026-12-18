@@ -64,7 +64,7 @@
       { d: 240, p: m({ x: 418, t: 30, h: -14, bx: 545, bh: 334, bv: 1 }, L(68, 36, -40), both(-112, -100)), c: cap('第 3 步（右腳）：最長的一步，腳跟先著地，雙臂往後擺', 'Step 3 (right): the longest step, heel first, both arms swing back') },
       { d: 180, p: m({ x: 440, t: 34, h: -16, bx: 548, bh: 328, bv: 1 }, L(60, 20, 28), both(-118, -104)), c: cap('第 4 步（左腳）：踏在右腳旁，屈膝煞車，把衝力轉向上', 'Step 4 (left): plant beside the right foot, knees bent, turning the run into a jump') },
       { d: 160, p: m({ x: 456, t: 14, h: -12, lift: 12, bx: 550, bh: 320, bv: 1, tu: 6, tl: -4, bu: 2, bl: -8 }, both(160, 170)), c: cap('雙臂用力往前上擺，雙腳蹬地起跳', 'Swing both arms up hard and jump off both feet') },
-      { d: 220, p: m({ x: 480, t: 4, h: -18, lift: 85, bx: 545, bh: 318, bv: 1, tu: 30, tl: -16, bu: 20, bl: -24 }, arms([200, 290], [160, 166])), c: cap('空中拉弓：擊球手肘高抬到後方，左手指向球', 'In the air, draw the bow: hitting elbow high and back, left hand pointing at the ball') },
+      { d: 220, p: m({ x: 480, t: 4, h: -18, lift: 85, bx: 545, bh: 318, bv: 1, tu: 30, tl: -16, bu: 20, bl: -24 }, arms([190, 290], [160, 166])), c: cap('空中拉弓：擊球手肘高抬到後方，左手指向球', 'In the air, draw the bow: hitting elbow high and back, left hand pointing at the ball') },
       { d: 140, p: m({ x: 490, t: 14, h: -12, lift: 85, bn: 1, bv: 1, tu: 24, tl: -10, bu: 14, bl: -20 }, arms([168, 175], [30, 70])), c: cap('手臂伸直，在擊球肩前上方的最高點擊球，手腕下壓包住球', 'Reach up and hit at full stretch in front of the hitting shoulder; snap the wrist over the ball') },
       { d: 220, p: m({ x: 496, t: 22, h: -10, lift: 40, bx: 650, bh: 120, bv: 1, tu: 20, tl: -10, bu: 14, bl: -16 }, arms([40, 40], [10, 50])), c: cap('手臂順勢往下收到身體旁，不可碰網', 'Follow through down past the hip — never touch the net') },
       { d: 700, p: m({ x: 500, t: 30, h: -14, bv: 0 }, L(64, 12, 8), arms([30, 64], [26, 60])), c: cap('雙腳落地、屈膝緩衝，保護膝蓋', 'Land on both feet with bent knees to protect them') }], 40);
@@ -84,17 +84,34 @@
   /* ---------- 6. overhand float serve ---------- */
   function serveClip() {
     var X = 150, LG = L(84, -12, 14);
-    return hold([{ d: 500, p: m({ x: X, t: 6, h: -6, bf: 1, bv: 1 }, LG, arms([-150, 172], [76, 100])), c: cap('站在底線後，左腳在前；左手把球托在擊球肩前方', 'Behind the end line, left foot forward; the left hand holds the ball out in front of the hitting shoulder') },
-      { d: 300, p: m({ x: X, t: 2, h: -16, bx: 186, bh: 250, bv: 1 }, LG, arms([-112, 172], [150, 156])), c: cap('低低拋球，只比頭高一點、在擊球肩前方；擊球手肘拉高到後方', 'A low toss, just above head height in front of the hitting shoulder; draw the hitting elbow back and high') },
-      { d: 220, p: m({ x: X + 12, t: 4, h: -16, bx: 196, bh: 258, bv: 1 }, L(84, -22, 18), arms([-118, 172], [90, 100])), c: cap('球到最高點時左腳往前踏', 'Step onto the left foot as the ball peaks') },
+    return hold([{ d: 500, p: m({ x: X, t: 6, h: -6, bf: 1, bv: 1 }, LG, arms([-105, 172], [76, 100])), c: cap('站在底線後，左腳在前；左手把球托在擊球肩前方', 'Behind the end line, left foot forward; the left hand holds the ball out in front of the hitting shoulder') },
+      { d: 300, p: m({ x: X, t: 2, h: -16, bx: 186, bh: 250, bv: 1 }, LG, arms([-105, 172], [150, 156])), c: cap('低低拋球，只比頭高一點、在擊球肩前方；擊球手肘拉高到後方', 'A low toss, just above head height in front of the hitting shoulder; draw the hitting elbow back and high') },
+      { d: 220, p: m({ x: X + 12, t: 4, h: -16, bx: 196, bh: 258, bv: 1 }, L(84, -22, 18), arms([-105, 172], [90, 100])), c: cap('球到最高點時左腳往前踏', 'Step onto the left foot as the ball peaks') },
       { d: 150, p: m({ x: X + 16, t: 10, h: -12, bn: 1, bv: 1 }, L(84, -24, 16), arms([160, 166], [30, 40])), c: cap('手掌張開、手腕鎖住，用掌根打球的正中央', 'Hit the middle of the ball with a firm open palm (the heel of the hand), wrist locked') },
       { d: 300, p: m({ x: X + 16, t: 10, h: -10, bx: 420, bh: 280, bv: 1 }, L(84, -24, 16), arms([120, 120], [20, 40])), c: cap('手臂短促停住、指向目標；不壓手腕，球才會「飄」', 'Stop the arm short, pointing at the target — no wrist snap, so the ball floats') },
       { d: 700, p: m({ x: X + 16, t: 10, h: -10, bv: 0 }, L(84, -24, 16), arms([120, 120], [20, 40])), c: cap('定住，再進場準備防守', 'Hold it, then move into the court to defend') }], 40);
   }
 
+  /* hands and feet (the owner's order: wrist, hand shape and foot angle must be detailed). From the captions: dig = hands
+   * clasped, arms straight (a flat platform); set = fingers spread round the ball above the forehead (wrist back); spike =
+   * the far hand points at the ball, the hitting hand is open and the wrist snaps over the ball; block = fingers spread,
+   * wrists firm, pressed forward over the net; serve = open ball hand, firm open palm with the wrist locked. A foot that is
+   * in the air (lift > 0) is relaxed and pointed (assumption: toes down in a jump, 20-30 degrees below the flat foot). */
+  function hands(id, F) {
+    function set(a, b, o) { for (var i = a; i <= b; i++) if (F[i]) for (var k in o) F[i].p[k] = o[k]; }
+    F.forEach(function (f) { var p = f.p; p.wN = 0; p.wF = 0; p.hsN = 'relaxed'; p.hsF = 'relaxed';
+      if (p.lift > 0 && typeof p.tl === 'number') { var pt = p.lift >= 20 ? 30 : 20; p.ftN = p.tl + 90 - pt; p.ftF = p.bl + 90 - pt; } });
+    if (id === 'dig') set(1, 5, { hsN: 'grip', hsF: 'grip' });
+    else if (id === 'set') set(1, 6, { hsN: 'claw', hsF: 'claw', wN: 40, wF: 40 });
+    else if (id === 'spike') { set(6, 6, { hsN: 'open', hsF: 'point' }); set(7, 7, { hsN: 'open', hsF: 'point', wN: -35 }); set(8, 8, { hsN: 'open', wN: -55 }); }
+    else if (id === 'block') { set(0, 5, { hsN: 'open', hsF: 'open' }); set(3, 3, { wN: -30, wF: -30 }); }
+    else if (id === 'serve') { set(0, 1, { hsF: 'open', wF: 20 }); set(0, 2, { hsN: 'open' }); set(3, 7, { hsN: 'open', wN: 0 }); }
+    return F;
+  }
+
   function clips(id) {
-    return id === 'ready' ? readyClip() : id === 'dig' ? digClip() : id === 'set' ? setClip() :
-      id === 'spike' ? spikeClip() : id === 'block' ? blockClip() : serveClip();
+    return hands(id, id === 'ready' ? readyClip() : id === 'dig' ? digClip() : id === 'set' ? setClip() :
+      id === 'spike' ? spikeClip() : id === 'block' ? blockClip() : serveClip());
   }
 
   /* the ball: white with a blue and a yellow panel */

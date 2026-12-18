@@ -154,9 +154,20 @@
       700, '放鬆，準備下一箭', 'Relax, ready for the next arrow');
   }
 
+  /* hands (the owner's order: wrist and hand shape must be detailed). The string hand hooks the string with three fingers
+   * while the string is hooked (hk = 1; caption: "hook three fingers"), then relaxes at the release (caption: "just relax
+   * the three fingers"). The bow hand stays relaxed, the bow resting on the base of the thumb (caption), so the wrist is
+   * cocked back a little once the bow is raised (assumption: 12 degrees). Feet: standing flat, so no foot angle is needed. */
+  function hands(F) {
+    F.forEach(function (f) {
+      var p = f.p; p.hsN = p.hk > 0.5 ? 'claw' : 'relaxed'; p.hsF = 'relaxed'; p.wN = 0; p.wF = p.fu > 30 ? 12 : 0;
+    });
+    return F;
+  }
+
   function clips(id) {
-    return id === 'stance' ? stanceClip() : id === 'draw' ? drawClip() : id === 'anchor' ? anchorClip() :
-      id === 'release' ? releaseClip() : cycleClip();
+    return hands(id === 'stance' ? stanceClip() : id === 'draw' ? drawClip() : id === 'anchor' ? anchorClip() :
+      id === 'release' ? releaseClip() : cycleClip());
   }
 
   /* ---------- drawing ---------- */
