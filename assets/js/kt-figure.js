@@ -272,10 +272,10 @@
   var HAND = {
     open:    { fan: 9, c: [0, 0, 0],      th: [40, 0] },
     relaxed: { fan: 5, c: [16, 26, 16],   th: [26, 12] },
-    fist:    { fan: 0, c: [88, 100, 62],  th: [72, 38], mass: 1 },
-    grip:    { fan: 0, c: [64, 74, 50],   th: [58, 28], mass: 1 },
+    fist:    { fan: 0, c: [88, 100, 62],  th: [26, 12], mass: 1 },
+    grip:    { fan: 0, c: [64, 74, 50],   th: [34, 14], mass: 1 },
     blade:   { fan: 0, c: [0, 0, 0],      th: [8, 0] },
-    point:   { fan: 0, c: [88, 100, 62],  th: [72, 38], mass: 1, idx: [0, 0, 0] },
+    point:   { fan: 0, c: [88, 100, 62],  th: [26, 12], mass: 1, idx: [0, 0, 0] },
     claw:    { fan: 12, c: [40, 42, 32],  th: [32, 22] }
   };
   var FING = [{ l: 0.95, o: -1.5 }, { l: 1, o: -0.5 }, { l: 0.95, o: 0.5 }, { l: 0.78, o: 1.5 }];
@@ -301,9 +301,24 @@
     var tp = [tb], ta = H.th[0], tv = rotv(d, ta * ks), tm = { x: tb.x + tv.x * 3 * L, y: tb.y + tv.y * 3 * L }; tp.push(tm);
     var tv2 = rotv(d, (ta + H.th[1]) * ks); tp.push({ x: tm.x + tv2.x * 2.4 * L, y: tm.y + tv2.y * 2.4 * L }); fines.push(tp); jts.push(tp.slice(0, 2));
     var pw = 6.6 * sc, fw = 2.3 * sc, o = '', fl = '', b = '';
-    o += S.line(wr, pe, pal.line, pw + 2.2); if (H.mass) o += S.circle({ x: pe.x + d.x * 0.6 * L, y: pe.y + d.y * 0.6 * L }, 4.4 * sc + 1.1, pal.line);
+    function Q(u, v) { return { x: wr.x + d.x * u * L + n.x * v * L, y: wr.y + d.y * u * L + n.y * v * L }; }
+    if (H.mass) {
+      /* A closed hand (fist, grip, point): one rounded block = the back of the hand with the three folded fingers; on it the FRONT
+       * finger (the index: knuckle, then its first bone running down the front, its second folded back along the bottom) and the thumb
+       * lying across the folded fingers, each with a joint disc. Seen from the thumb side, as in the owner's picture of the mannequin fist. */
+      var block = [Q(0.3, -1.9), Q(6.8, -2.1), Q(8.4, -1.3), Q(8.7, 0.8), Q(8.3, 3.0), Q(6.6, 3.6), Q(4.2, 3.0), Q(2.4, 2.2), Q(0.3, 1.9), Q(0.3, -1.9)];
+      var idx = shape === 'point' ? fines[1] : [Q(7.7, -1.0), Q(8.3, 1.5), Q(5.9, 2.7)];
+      var th = shape === 'grip' ? [Q(2.4, 1.4), Q(4.3, 3.0), Q(6.2, 3.7)] : [Q(2.4, 1.4), Q(4.9, 2.9), Q(7.3, 3.4)];
+      var cw = 2.3 * sc;
+      o += S.line(wr, pe, pal.line, pw + 2.2) + S.poly(block, pal.line, 2.4 * sc + 1.8, pal.line);
+      fl += S.line(wr, pe, pal.fill, pw) + S.poly(block, pal.fill, 2.4 * sc, pal.fill);
+      [idx, th].forEach(function (pts) { fl += S.poly(pts, pal.line, cw + 1.4) + S.poly(pts, pal.fill, cw); });   // outlined on top of the block fill
+      if (balls) [idx[0], idx[1], th[0], th[1]].forEach(function (c) { b += S.circle(c, 0.95 * sc, pal.ball, pal.line, 0.7); });
+      return { line: o, fill: fl, balls: b };
+    }
+    o += S.line(wr, pe, pal.line, pw + 2.2);
     fines.forEach(function (pts) { o += S.poly(pts, pal.line, fw + 1.8); });
-    fl += S.line(wr, pe, pal.fill, pw); if (H.mass) fl += S.circle({ x: pe.x + d.x * 0.6 * L, y: pe.y + d.y * 0.6 * L }, 4.4 * sc, pal.fill);
+    fl += S.line(wr, pe, pal.fill, pw);
     fines.forEach(function (pts) { fl += S.poly(pts, pal.fill, fw); });
     if (balls) jts.forEach(function (arr) { arr.forEach(function (c, i) { b += S.circle(c, (i === 0 ? 1.15 : 0.95) * sc, pal.ball, pal.line, 0.7); }); });
     return { line: o, fill: fl, balls: b };

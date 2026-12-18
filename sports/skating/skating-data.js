@@ -141,7 +141,7 @@
     out += S.poly(boot, bc[1], 1.6, bc[0]);
     if (kind !== 'speed') out += S.poly([A(top - 2, 5.4), A(top - 2, -5.2)], bc[1], 0.8);
     if (kind === 'curl') {                                                        // the far foot is the sliding shoe (a light slider sole), the near foot the gripper (dark rubber sole)
-      var sl = sd === 'F';
+      var sl = sd === 'F' && !(p.gf > 0.5);
       out += S.poly([Q(-6.2, 3.8), Q(16.6, 3.8), Q(16.6, ANKH), Q(-6.2, ANKH), Q(-6.2, 3.8)], sl ? '#7FA7C4' : '#12141A', 1, sl ? '#CFE3F1' : '#2A2E38');
     } else if (kind === 'fig') {
       out += S.line(Q(0, 3.9), Q(0, 7.2), col, 1.4 * sc + 0.3) + S.line(Q(12, 3.9), Q(12, 7.2), col, 1.4 * sc + 0.3);

@@ -88,10 +88,14 @@
   /* ---- drawing helpers (props() works in the scaled picture: pt() maps figure space to it) ---- */
   function ptf(c) { var sc = c.scale, gy = c.gy; return function (q) { return V(CX + (q.x - CX) * sc, gy + (q.y - gy) * sc); }; }
   function snowSvg(K, c, s, opt) {
-    opt = opt || {}; var pt = ptf(c), out = '', off = (((s || 0) % 26) + 26) % 26, xb;
+    opt = opt || {}; var pt = ptf(c), out = '', off = (((s || 0) % 26) + 26) % 26, xb, xa;
     var x0 = opt.x0 == null ? -900 : opt.x0, x1 = opt.x1 == null ? 900 : opt.x1;
+    function ok(x) { return pt(W(K, x, 0)).y <= 224; }          // keep the snow line above the caption strip
+    for (xa = x0; xa < x1 && !ok(xa); xa += 10) { }
+    for (; x1 > xa && !ok(x1); x1 -= 10) { }
+    x0 = xa;
     out += S.line(pt(W(K, x0, 0)), pt(W(K, x1, 0)), INK, 2.5, ' stroke-linecap="butt"');
-    if (!opt.noTicks) for (xb = x0 - off; xb < x1; xb += 26) out += S.line(pt(W(K, xb, -5)), pt(W(K, xb - 6, -12)), '#B9BCC4', 1.5);
+    if (!opt.noTicks) for (xb = x0 - off; xb < x1; xb += 26) if (ok(xb) && pt(W(K, xb - 6, -12)).y <= 232) out += S.line(pt(W(K, xb, -5)), pt(W(K, xb - 6, -12)), '#B9BCC4', 1.5);
     return out;
   }
   function skiSvg(B, a, eq, col, pt, fs, o) {
@@ -283,8 +287,8 @@
     return { K: K, eq: eq, frames: F, advance: 0, base: BASEB, mat: true, scale: 0.8, hud: function (p) { return targetsHud(p) + proneHud(p); }, front: function (J, c) { return ringSvg(J, c, Math.round(c.pose.hi)); }, gear: { poles: false } };
   }
   function proneHud() {
-    var ox = 12, oy = 56, s = S.rect(ox - 4, oy - 2, 96, 78, 'rgba(255,255,255,0.88)', '#B9BCC4', 1), cx = ox + 44, cy = oy + 46;
-    s += S.line(V(ox + 4, cy + 8), V(ox + 86, cy + 8), '#B9BCC4', 1.5) + S.text(ox + 48, oy + 68, pick('俯視：約 30–40°', 'FROM ABOVE'), { size: 7.5, anchor: 'middle', weight: 600 });
+    var ox = 12, oy = 56, s = S.rect(ox - 4, oy - 2, 96, 78, 'rgba(255,255,255,0.88)', '#B9BCC4', 1), cx = ox + 44, cy = oy + 50;
+    s += S.line(V(ox + 4, cy + 8), V(ox + 86, cy + 8), '#B9BCC4', 1.5) + S.text(ox + 48, oy + 11, pick('俯視：約 30–40°', 'FROM ABOVE'), { size: 7.5, anchor: 'middle', weight: 600 });
     var a = 35 * D2R, ux = Math.cos(a), uy = Math.sin(a);
     s += S.line(V(cx - 34 * ux, cy + 8 + 34 * uy), V(cx + 34 * ux, cy + 8 - 34 * uy), INK, 6);
     s += S.text(ox + 84, cy + 4, pick('靶', 'T'), { size: 8, anchor: 'end', weight: 700 });
@@ -336,7 +340,7 @@
   }
   var LIST = [
     E('carry', 1, '背槍滑雪', 'Skiing with the Rifle', ['技術', 'Technique'], ['腿、臀、核心、背、手臂', 'Legs, glutes, core, back, arms'], ['越野雪板、雪杖、步槍（背在背上）', 'Cross-country skis, poles, rifle on the back'], ['先不帶槍把步法練順，再帶槍練習，槍要乖乖留在背上', 'Learn the step without a rifle first, then add it, keeping the rifle still on your back'],
-      [['槍背在背上', 'Rifle on the back'], ['淺淺收腹', 'Shallow crunch']], ['槍口朝上 · 兩臂穿過背帶 · 收腹要淺 · 雪杖離雪後手往前甩', 'BARREL UP · BOTH ARMS IN THE HARNESS · SHALLOW CRUNCH · POLES LEAVE THE SNOW'],
+      [['槍背在背上', 'Rifle on the back'], ['淺淺收腹', 'Shallow crunch']], ['槍口朝上 · 兩臂穿過背帶 · 收腹要淺', 'BARREL UP · ARMS IN THE HARNESS · SHALLOW CRUNCH'],
       ['冬季兩項選手用滑冰式滑雪，步法和越野滑雪的單滑一次一樣（見滑雪頁）。不同的是背上有一支步槍：依 IBU 規則第 7.1.2 條，滑雪時步槍要背在背上，兩隻手臂都穿過背帶，槍口朝上。槍會跟著背部一起傾斜，所以收腹的幅度要小，不要在腰部折成兩段，才不會讓槍晃動、也不會頂到頭。腿的蹬力、雙杖的節奏與沒有槍時相同；槍留在背上不亂晃，才不會影響之後的射擊。畫面中的步槍約畫成 1 公尺長，只是示意（IBU 規則只規定了槍的重量，不是長度）。', 'Biathletes ski in the skating technique, and the step is the same one-skate as on the skiing page. The difference is the rifle on the back: IBU Event and Competition Rules (2026) art. 7.1.2 says it is carried on the back with both arms through the harness and the barrel pointing up. The rifle tilts with the back, so keep the crunch shallow and do not jackknife at the waist, otherwise the rifle swings and can hit the head. The leg push and the double-pole rhythm are the same as without a rifle, and a rifle that stays still on your back will not upset your shooting afterwards. The rifle in the picture is drawn about 1 m long as a sketch (the IBU rules fix the weight, not the length).'],
       ['把槍從一邊肩膀甩來甩去；腰部折得太深；背帶太鬆讓槍往下滑；雪杖點得太晚。', 'Letting the rifle swing from one shoulder; folding too deep at the waist; a loose harness that lets the rifle slide down; planting the poles too late.'],
       ['先在平坦雪道上不帶槍，練到順再背上教練給的練習用具（不是真槍），確認它不會晃動。', 'On a flat trail without a rifle first; then add a practice dummy from the coach (not a real rifle) and check it stays still.'],
@@ -344,7 +348,7 @@
       [['效率', 'Efficiency', 80], ['協調', 'Coordination', 80], ['穩定', 'Stability', 85], ['力量', 'Power', 75]]),
 
     E('arrive', 2, '進射擊場', 'Arriving on the Range', ['程序', 'Procedure'], ['腿、背、手臂', 'Legs, back, arms'], ['雪板、雪杖、步槍', 'Skis, poles, rifle'], ['先慢慢走完整個程序，再加快', 'Walk through the whole procedure slowly first, then speed up'],
-      [['先停下來', 'Stop first'], ['雪杖放地上', 'Poles on the ground']], ['停在墊上 · 雪杖放地 · 取槍 · 開槍機 · 裝彈匣', 'STOP ON THE MAT · POLES DOWN · RIFLE OFF · OPEN BOLT · MAGAZINE IN'],
+      [['先停下來', 'Stop first'], ['雪杖放地上', 'Poles on the ground']], ['停在墊上 · 雪杖放地 · 取槍 · 裝彈匣', 'STOP ON MAT · POLES DOWN · RIFLE OFF · MAGAZINE IN'],
       ['選手滑進射擊墊，對準自己的靶位，放慢速度後停在墊上。依 IBU 規則第 8.5.2 條，只有停在射擊墊上才可以打開槍機、取下彈匣。接著把雪杖放在地上（趴射時放在右側身旁，立射時放在兩腳之間，這是畫面示意，不是官方規定），雙手伸到背後握住步槍，把槍取下來拿到身體前面，打開槍機、裝上彈匣（一個彈匣最多 5 發，第 8.2.2 條）。射擊墊長 200 公分、寬 150 公分。', 'The athlete glides into the shooting mat towards their own lane, slows down and stops on the mat. IBU rule 8.5.2: the bolt may only be opened and the magazine removed when stopped on the mat. Next the poles go on the ground (along the right side for prone, between the feet for standing — a sketch in the picture, not an official rule), both hands reach back for the rifle, which comes off the back and is held in front of the body, then the bolt is opened and the magazine put in (a magazine holds at most 5 rounds, art. 8.2.2). The mat is 200 cm long and 150 cm wide.'],
       ['還在滑行時就開槍機；雪杖隨手亂丟；取槍時槍口朝向別人；匆忙中卡住彈匣。', 'Opening the bolt while still moving; throwing the poles away; swinging the muzzle towards other people while taking the rifle off; jamming the magazine in a rush.'],
       ['不帶槍先練「停、放杖、手往後」的順序；有教練與合格的射擊場時，再加上練習用步槍。', 'Rehearse stop, poles down, hands back without a rifle; with a coach and an approved range, add a practice rifle.'],
@@ -352,7 +356,7 @@
       [['順序', 'Order', 90], ['安全', 'Safety', 95], ['速度', 'Speed', 70], ['穩定', 'Stability', 80]]),
 
     E('prone', 3, '趴射姿勢', 'The Prone Position', ['技術', 'Technique'], ['背、肩、手臂、核心', 'Back, shoulders, arms, core'], ['步槍、槍背帶、射擊墊', 'Rifle, sling, shooting mat'], ['在合格射擊場由教練帶領，先練姿勢再練射擊', 'Only on an approved range with a coach; positions before shooting'],
-      [['左手肘在槍下', 'Left elbow under the rifle'], ['身體偏 30–40 度', 'Body 30-40° off the line']], ['身體偏 30–40° · 腳平放 · 左肘在槍下 · 臉貼槍托', 'BODY 30-40° OFF · FEET FLAT · LEFT ELBOW UNDER THE RIFLE · CHEEK ON THE STOCK'],
+      [['左手肘在槍下', 'Left elbow under the rifle'], ['身體偏 30–40 度', 'Body 30-40° off the line']], ['身體偏 30–40° · 左肘在槍下 · 臉貼槍托', 'BODY 30-40° OFF · ELBOW UNDER RIFLE · CHEEK ON STOCK'],
       ['趴射時選手趴在墊上。依美國冬季兩項協會的教練教材：身體的中心線和通往靶的線約成 30 到 40 度；雙腳平放、腳尖朝外分開；左手肘撐在槍的正下方當支點，用槍背帶讓肘的角度約 100 度；槍托穩穩靠在右肩，臉貼著槍托；只有最下面的一兩根肋骨輕碰地面。依 IBU 規則第 8.3.1 條，槍只可以接觸手、肩和臉頰，撐槍那隻手腕靠雪面那一側要明顯抬離雪面。從側面看不到身體的 30 到 40 度，所以右上角的小圖是從上方畫的。', 'In the prone position the athlete lies on the mat. Following the US Biathlon Association coaching material: the body centre line is about 30 to 40 degrees to the line to the target; the feet lie flat with the toes out to the sides; the left elbow sits directly under the rifle as the pivot, and with the sling the elbow angle is about 100 degrees; the butt sits snug in the right shoulder with the cheek on the stock; only the lowest one or two ribs touch the ground. IBU rule 8.3.1: the rifle may touch only the hands, shoulder and cheek, and the side of the supporting wrist towards the snow must be clearly off it. The 30-40 degrees cannot be seen from the side, so the small picture at the top right is drawn from above.'],
       ['左手肘不在槍下面；整個胸口壓在地上；腳尖朝內；槍背帶太鬆；頭離槍托太遠。', 'The left elbow not under the rifle; the whole chest flat on the ground; toes pointing inwards; a slack sling; the head too far from the stock.'],
       ['先不帶槍：趴下、找到左手肘的位置、感覺只有下面一兩根肋骨碰地；再請教練檢查身體角度。', 'First without a rifle: lie down, find the left elbow position and feel only the lowest rib or two touching; then ask the coach to check the body angle.'],
@@ -360,7 +364,7 @@
       [['穩定', 'Stability', 90], ['放鬆', 'Relaxation', 85], ['精準', 'Accuracy', 88], ['安全', 'Safety', 95]]),
 
     E('stand', 4, '立射姿勢', 'The Standing Position', ['技術', 'Technique'], ['腿、核心、肩、手臂', 'Legs, core, shoulders, arms'], ['步槍、槍背帶、手臂護套', 'Rifle, sling, arm cuff'], ['在合格射擊場由教練帶領，先練姿勢再練射擊', 'Only on an approved range with a coach; positions before shooting'],
-      [['雙腳在線上', 'Feet on the line'], ['左肘靠身體', 'Left elbow on the body']], ['雙腳與肩同寬 · 膝不鎖死 · 左肘靠髖或肋 · 右臂抬起', 'FEET SHOULDER WIDTH · KNEES NOT LOCKED · LEFT ELBOW ON THE HIP · RIGHT ARM UP'],
+      [['雙腳在線上', 'Feet on the line'], ['左肘靠身體', 'Left elbow on the body']], ['雙腳與肩同寬 · 膝不鎖死 · 左肘靠髖', 'FEET SHOULDER WIDTH · KNEES SOFT · LEFT ELBOW ON HIP'],
       ['立射時選手站在墊上。依美國冬季兩項協會教材：雙腳在通往靶的線上、與肩同寬；膝蓋站直但不鎖死；髖部稍微往前推；左手肘靠在髖骨或肋骨上，前臂接近垂直，槍架在左手上；槍托高高抵在右肩窩，右手臂抬起、接近與地面平行，頭往前低、臉貼槍托。依 IBU 規則第 8.3.2 條，立射不可以有支撐，槍只可以接觸手、肩、臉頰與靠近肩的胸口；站在墊上不可以脫雪板（第 8.3.2.1 條）。立射的命中區是 11.5 公分。真實選手會側身面對靶，這裡為了看得清楚畫成側面。', 'In the standing position the athlete stands on the mat. Following the US Biathlon Association material: the feet are on the line to the target, shoulder width apart; the knees are straight but not locked; the hips are pushed slightly forward; the left elbow rests on the hip or ribs with the forearm nearly upright and the rifle resting on the left hand; the butt sits high in the right shoulder pocket, the right arm is lifted nearly parallel to the ground and the head is lowered forward with the cheek on the stock. IBU rule 8.3.2: no support is allowed, the rifle may touch only the hands, shoulder, cheek and the chest near the shoulder; the skis stay on while standing on the mat (art. 8.3.2.1). The standing hit zone is 11.5 cm. A real athlete stands side-on to the target; here the side view is drawn so it can be seen clearly.'],
       ['膝蓋鎖死；左手肘懸在空中沒有靠住身體；右手臂放得太低；身體前後晃動。', 'Locked knees; the left elbow floating instead of resting on the body; the right arm too low; swaying back and forth.'],
       ['不帶槍先站出姿勢，感覺重量平均分在兩腳；再請教練檢查左肘與右臂的位置。', 'Stand into the position without a rifle and feel the weight spread over both feet; then have the coach check the left elbow and the right arm.'],
@@ -368,7 +372,7 @@
       [['平衡', 'Balance', 90], ['穩定', 'Stability', 88], ['放鬆', 'Relaxation', 82], ['精準', 'Accuracy', 85]]),
 
     E('fire', 5, '開槍與離開', 'Firing and Leaving', ['程序', 'Procedure'], ['背、肩、手臂、腿', 'Back, shoulders, arms, legs'], ['步槍、射擊墊、雪杖、雪板', 'Rifle, mat, poles, skis'], ['先練呼吸與扣板機的順序，再練速度', 'Practise the breathing and trigger sequence first, speed later'],
-      [['屏氣後扣板機', 'Hold the breath, then fire'], ['打完立刻離開', 'Leave straight away']], ['吐氣 · 屏氣 · 扣板機 · 五發 · 收槍 · 離開', 'BREATHE OUT · HOLD · FIRE · FIVE SHOTS · RIFLE ON THE BACK · GO'],
+      [['屏氣後扣板機', 'Hold the breath, then fire'], ['打完立刻離開', 'Leave straight away']], ['吐氣 · 屏氣 · 扣板機 · 五發 · 離開', 'BREATHE OUT · HOLD · FIRE · FIVE SHOTS · GO'],
       ['趴好以後：吐氣，扣到板機的第一段，粗略瞄準後再吐一半氣並屏住（美國冬季兩項協會教材）；在屏氣的一兩秒內扣下扳機。打中時，黑色的靶片會翻成白色。每個靶打一次，五發打完後馬上離開射擊姿勢，站起來、關好槍機的蓋子，把步槍背回背上、槍口朝上，撿起雪杖，用腿用力蹬出射擊墊。沒打中的處罰：衝刺、追逐、集體出發與接力每個漏靶滑一圈約 150 公尺的罰圈；個人賽每個漏靶加 1 分鐘（IBU 規則）。5 發子彈是一個彈匣的量；接力賽有 3 發備用彈，要一發一發用手裝。靶的距離為 50 公尺，畫面只是示意。', 'Once in position: breathe out, take up the first stage of the trigger, find a rough aim, then breathe out half again and hold it (US Biathlon Association material); fire within a second or two of holding the breath. A hit turns the black plate white. Each target is shot once; after the five shots leave the position at once, stand up, close the covers, put the rifle back on the back with the barrel up, pick up the poles and ski away hard. The price of a miss: in the Sprint, Pursuit, Mass Start and Relay a penalty loop of about 150 m for each missed target; in the Individual one minute added for each miss (IBU rules). Five rounds is one magazine; in relays there are 3 spare rounds loaded by hand one at a time. The targets are 50 m away; the picture only sketches that.'],
       ['急著扣板機、沒有先吐氣；打完後還趴在槍上；槍背回去時槍口朝別人；忘了撿雪杖。', 'Pulling the trigger in a hurry without breathing out first; staying on the rifle after the last shot; putting the rifle on the back with the muzzle towards someone; forgetting to pick up the poles.'],
       ['先在家不帶槍（或用教練給的練習用具）練呼吸節奏與離開的順序；到射擊場由教練陪同練習。', 'Practise the breathing rhythm and the leaving order at home without a rifle (or with the coach\'s practice dummy); on the range practise with the coach.'],

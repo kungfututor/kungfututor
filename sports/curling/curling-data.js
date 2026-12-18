@@ -27,8 +27,8 @@
  *       keeping the head from moving ahead of the stone; often one sweeper steers and the other adds speed.
  *  The World Curling Rules for 2026 (Rules2026.pdf) could not be opened (error 404), so the July 2023 copy was used.
  * ASSUMPTIONS: drawn stone 30 units across and 12 units high (0.0095 m per unit; inside the rule limits, which are limits and not one fixed size),
- *  the handle shape and colour; the broom size (pole 107 units long, head 28 units) and the pad colour; the hack drawn as a small block 16 units long
- *  and 4 units high; the slider and gripper soles (blue and black); the hog line drawn 10 units wide (rule: 102 mm); the exact hip, knee and
+ *  the handle shape and colour; the broom held across the back drawn level (pole 84 units, pad 26 units; the checklist gives 30-35 degrees to the target line); in the sweeping lesson the broom is drawn through both hands at about 45 degrees; the hack drawn as a small block 16 units long
+ *  and 4 units high; the slider and gripper soles (blue and black); the hog line drawn 10 units wide (rule: 102 mm); the hip height of each pose (the drawn joints are limited to human range, so the deep real crouch is drawn a little higher) and the exact knee and
  *  trunk angles of each pose and how far the free hand is from the broom; the wrist shown with no break (the checklist asks for a slight one);
  *  the shortened arm extension in the release (the page says at least 6 feet, the drawing can only show the arm length); the foot position of the
  *  sweepers; the sweeper drawn in front of a stone that is in the next lane.
@@ -178,7 +178,7 @@
     return p;
   }
   var TOE = iceFoot(122, 62, 'curl');             // the gripper foot at the hack: toe down, ball of the foot against the hack
-  var TRAIL = [108, 15, -35];                     // the trailing leg stretched out behind, the toes pointing back and the tops of the toes on the ice
+  var TRAIL = [98, 15, -35];                     // the trailing leg stretched out behind, the toes pointing back and the tops of the toes on the ice
 
   function setupClip() {
     var a = cu({ tag: 'cu1', hip: [104, 46], n: TOE, f: flat(128), t: 60, hd: -40 }, 170);
@@ -190,8 +190,8 @@
 
   function driveClip() {
     var a = cu({ tag: 'cd1', hip: [104, 46], n: TOE, f: flat(128), t: 60, hd: -40 }, 170);
-    var b = cu({ tag: 'cd2', hip: [98, 46], n: TOE, f: flat(112), t: 62, hd: -40 }, 166);
-    var c = cu({ tag: 'cd3', hip: [134, 44], n: TOE, f: flat(150), t: 62, hd: -40 }, 210);
+    var b = cu({ tag: 'cd2', hip: [98, 46], n: TOE, f: flat(120), t: 62, hd: -40 }, 166);
+    var c = cu({ tag: 'cd3', hip: [134, 44], n: iceFoot(118, 25, 'curl'), f: flat(150), t: 62, hd: -40 }, 210);
     var d = cu({ tag: 'cd4', hip: [166, 42], n: [84, 19, -35], f: flat(186), t: 56, hd: -42 }, 232);
     return { dist: 0, hack: true, frames: hold([
       F(480, a, cap('從準備姿勢開始', 'Start from the set position')),
@@ -201,9 +201,9 @@
   }
 
   function slideClip() {
-    var a = cu({ tag: 'cs1', hip: [190, 28], n: TRAIL, f: flat(194), t: 56, hd: -42 }, 268);
-    var b = cu({ tag: 'cs2', hip: [191, 28], n: TRAIL, f: flat(195), t: 57, hd: -44 }, 268);
-    var c = cu({ tag: 'cs3', hip: [192, 28], n: TRAIL, f: flat(196), t: 58, hd: -44 }, 268);
+    var a = cu({ tag: 'cs1', hip: [176, 48], n: TRAIL, f: flat(192), t: 66, hd: -42 }, 246);
+    var b = cu({ tag: 'cs2', hip: [177, 48], n: TRAIL, f: flat(193), t: 66, hd: -44 }, 246);
+    var c = cu({ tag: 'cs3', hip: [178, 48], n: TRAIL, f: flat(194), t: 66, hd: -44 }, 246);
     return { dist: 280, frames: hold([
       F(540, a, cap('滑行腳「落」在目標線上，腳踝內側對準冰壺的中線；後腳完全伸直，腳和腳踝成直角、腳趾的上面貼著冰', 'The slider foot plants on the line with the inside of the ankle in line with the mid-line of the stone; the trailing leg is fully extended, the foot square to the ankle with the tops of the toes on the ice')),
       F(560, b, cap('滑行前半段手臂保持伸直，肩膀和冰面平行，頭在目標線的正中、看著目標', 'Early in the slide the arm stays extended, the shoulders stay level, the head is centred on the target line and looks at the target')),
@@ -211,10 +211,10 @@
   }
 
   function releaseClip() {
-    var a = cu({ tag: 'cr1', hip: [192, 28], n: TRAIL, f: flat(196), t: 56, hd: -44 }, 266, { ha: -60 });
-    var b = cu({ tag: 'cr2', hip: [192, 28], n: TRAIL, f: flat(196), t: 56, hd: -46 }, 272, { ha: -40 });
-    var c = cu({ tag: 'cr3', hip: [192, 28], n: TRAIL, f: flat(196), t: 55, hd: -46, hsN: 'open' }, 276, { ha: -10 });
-    var d = cu({ tag: 'cr4', hip: [192, 28], n: TRAIL, f: flat(196), t: 55, hd: -46, hn: [280, 24], hsN: 'open' }, 300, { ha: -4 });
+    var a = cu({ tag: 'cr1', hip: [178, 48], n: TRAIL, f: flat(194), t: 66, hd: -44 }, 246, { ha: -60 });
+    var b = cu({ tag: 'cr2', hip: [178, 48], n: TRAIL, f: flat(194), t: 66, hd: -46 }, 248, { ha: -40 });
+    var c = cu({ tag: 'cr3', hip: [178, 48], n: TRAIL, f: flat(194), t: 66, hd: -46, hsN: 'open' }, 250, { ha: -10 });
+    var d = cu({ tag: 'cr4', hip: [178, 48], n: TRAIL, f: flat(194), t: 66, hd: -46, hn: [254, 24], hsN: 'open' }, 276, { ha: -4 });
     return { dist: 60, hog: true, inset: true, frames: hold([
       F(520, a, cap('把手在預先轉好的 10 點位置（右手、內旋）', 'The handle is at its pre-set 10 o\'clock (right hand, in-turn)')),
       F(520, b, cap('手臂順順地往前伸出去（至少 6 英尺，不能戳）；伸到大約一半時開始轉動把手', 'The arm extends smoothly forwards (at least 6 feet, no jabbing); the turn begins about halfway through the extension')),
@@ -224,12 +224,12 @@
 
   function sweepClip() {
     function pose(tag, H, n, f) {
-      return cu({ tag: tag, hip: [190, 76], n: n, f: f, t: 50, hd: -34, hn: [H - 62, 62], hf: [H - 80, 80] }, 262, { gf: 1, ha: 0 });
+      return cu({ tag: tag, hip: [190, 80], n: n, f: f, t: 50, hd: -34, hn: [H - 62, 62], hf: [H - 80, 80] }, 262, { gf: 1, ha: 0 });
     }
-    var a = pose('cw1', 312, flat(176), flat(212));
-    var b = pose('cw2', 296, flat(180), flat(216));
-    var c = pose('cw3', 312, flat(212), flat(176));
-    var d = pose('cw4', 296, flat(216), flat(180));
+    var a = pose('cw1', 312, flat(186), flat(204));
+    var b = pose('cw2', 296, flat(190), flat(208));
+    var c = pose('cw3', 312, flat(204), flat(186));
+    var d = pose('cw4', 296, flat(208), flat(190));
     return { dist: 360, sweep: true, frames: hold([
       F(520, a, cap('刷冰：用整個身體的重量壓在冰刷上，頭不要跑到冰壺的前面', 'Sweeping: press down on the broom with the whole body and keep the head from moving ahead of the stone')),
       F(440, b, cap('刷頭貼著冰面，在冰壺前面來回刷；可以往任何方向刷', 'The brush head on the ice, scrubbing in front of the stone; any direction is allowed')),
@@ -269,12 +269,12 @@
     return S.poly([B(98, 0), B(114, 0), B(114, 4.2), B(106, 5), B(98, 2.2), B(98, 0)], '#1B1E26', 1.2, '#3A3F4E');
   }
   function topView(p) {                                                    // a small picture from above: the stone, its handle and the direction of travel
-    var cx = 352, cy = 78, ha = (p.ha || 0) * D2R, out = '';
+    var cx = 334, cy = 78, ha = (p.ha || 0) * D2R, out = '';
     out += S.circle({ x: cx, y: cy }, 20, '#3A3F4E', '#C9CFDA', 1.6);
     out += S.line({ x: cx - 6 * Math.cos(ha), y: cy - 6 * Math.sin(ha) }, { x: cx + 15 * Math.cos(ha), y: cy + 15 * Math.sin(ha) }, '#D6242F', 4.4);
     out += S.line({ x: cx + 24, y: cy }, { x: cx + 52, y: cy }, C.red, 1.6) + S.poly([{ x: cx + 52, y: cy }, { x: cx + 46, y: cy - 4 }, { x: cx + 46, y: cy + 4 }], C.red, 0.5, C.red);
     out += S.text(cx, cy + 36, pick('從上面看', 'seen from above'), { size: 9.5, fill: C.ink, anchor: 'middle' });
-    out += S.text(cx + 30, cy - 8, pick('12 點 = 對準目標', '12 o\'clock = at the target'), { size: 9, fill: C.red, anchor: 'start' });
+    out += S.text(cx, cy + 49, pick('12 點 = 對準目標的方向', '12 o\'clock = pointing at the target'), { size: 9, fill: C.red, anchor: 'middle' });
     return out;
   }
 
@@ -288,12 +288,12 @@
         if (spec.sweep) {
           var br = broomSweep(J, sc, gy);
           back = iceSvg(c, spec.dist) + stoneSvg(p, sc, gy) + skates(p, 'curl', c); front = br.svg;
-          hud += S.text(404, 62, pick('冰壺在旁邊的賽道（畫在人的後面）', 'the stone is in the next lane (drawn behind)'), { size: 10.5, fill: C.red, anchor: 'end' });
+          hud += S.text(12, 120, pick('冰壺在旁邊的賽道', 'the stone is in the'), { size: 10.5, fill: C.red, anchor: 'start' }) + S.text(12, 133, pick('（畫在人的後面）', 'next lane (drawn behind)'), { size: 10.5, fill: C.red, anchor: 'start' });
         } else {
           back = iceSvg(c, spec.dist);
           if (spec.hack) back += hackSvg(sc, gy);
-          if (spec.hog) { var hx = 345 + 60 * (1 - (c.phase || 0)); back += S.rect(CX + (hx - CX) * sc, gy - 0.4 * sc, 10 * sc, 3 * sc, '#D6242F', 'none', 0) + S.text(CX + (hx + 5 - CX) * sc, gy + 22, pick('前掛線', 'hog line'), { size: 9.5, fill: C.red, anchor: 'middle' }); }
-          back += stoneSvg(p, sc, gy) + skates(p, 'curl', c); front = broomBack(J.hF, sc, gy);
+          if (spec.hog) { var hx = 345 + 60 * (1 - (c.phase || 0)); back += S.rect(CX + (hx - CX) * sc, gy - 0.4 * sc, 10 * sc, 3 * sc, '#D6242F', 'none', 0) + S.text(Math.min(CX + (hx + 5 - CX) * sc, 384), gy + 22, pick('前掛線', 'hog line'), { size: 9.5, fill: C.red, anchor: 'middle' }); }
+          back += broomBack(J.hF, sc, gy) + stoneSvg(p, sc, gy) + skates(p, 'curl', c);
           if (spec.inset) hud += topView(p);
         }
         return { back: back, front: front, hud: hud };

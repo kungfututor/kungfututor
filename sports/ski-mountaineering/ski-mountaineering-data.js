@@ -89,10 +89,14 @@
   /* ---- drawing helpers (props() works in the scaled picture: pt() maps figure space to it) ---- */
   function ptf(c) { var sc = c.scale, gy = c.gy; return function (q) { return V(CX + (q.x - CX) * sc, gy + (q.y - gy) * sc); }; }
   function snowSvg(K, c, s, opt) {
-    opt = opt || {}; var pt = ptf(c), out = '', off = (((s || 0) % 26) + 26) % 26, xb;
+    opt = opt || {}; var pt = ptf(c), out = '', off = (((s || 0) % 26) + 26) % 26, xb, xa;
     var x0 = opt.x0 == null ? -900 : opt.x0, x1 = opt.x1 == null ? 900 : opt.x1;
+    function ok(x) { return pt(W(K, x, 0)).y <= 224; }          // keep the snow line above the caption strip
+    for (xa = x0; xa < x1 && !ok(xa); xa += 10) { }
+    for (; x1 > xa && !ok(x1); x1 -= 10) { }
+    x0 = xa;
     out += S.line(pt(W(K, x0, 0)), pt(W(K, x1, 0)), INK, 2.5, ' stroke-linecap="butt"');
-    if (!opt.noTicks) for (xb = x0 - off; xb < x1; xb += 26) out += S.line(pt(W(K, xb, -5)), pt(W(K, xb - 6, -12)), '#B9BCC4', 1.5);
+    if (!opt.noTicks) for (xb = x0 - off; xb < x1; xb += 26) if (ok(xb) && pt(W(K, xb - 6, -12)).y <= 232) out += S.line(pt(W(K, xb, -5)), pt(W(K, xb - 6, -12)), '#B9BCC4', 1.5);
     return out;
   }
   function skiSvg(B, a, eq, col, pt, fs, o) {
@@ -209,11 +213,11 @@
     var pl = { pa: -20, pl: 1, ts: 42, hx: 24 }, plF = { pa: -22, pl: 1, ts: 36, hx: 18 }, plz = { pa: -22, pl: 0 };
     key(900, { pN: pl, pF: plF }, cap('先把腳步站穩：兩支雪杖撐在身旁，雪板橫著坡面', 'Plan ahead and set up: poles planted beside you, skis across the slope'));
     key(800, { N: { x: 26 }, pN: pl, pF: plF }, cap('體重放在下坡那隻板上，上坡那隻板往前滑，直到靴子和新方向對齊', 'Keep your weight on the downhill ski and slide the uphill ski forward'));
-    key(800, { N: { x: 22, z: 22, p: -55 }, t: 2, hv: 80, pN: plz, pF: plz }, cap('把上坡那隻板的板頭抬起來，靠近膝蓋', 'Lift the tip of the uphill ski up towards your knee'));
+    key(800, { N: { x: 22, z: 46, p: -35 }, t: 2, hv: 80, pN: plz, pF: plz }, cap('把上坡那隻板的板頭抬起來，靠近膝蓋', 'Lift the tip of the uphill ski up towards your knee'));
     key(800, { N: { x: 26, z: 24, p: -38, fs: -0.1 }, t: 2, hv: 80, pN: plz, pF: plz }, cap('把板子翻過去，轉向新的方向（從上方看是轉了半圈）', 'Swing the ski round into the new direction (from above it turns half a circle)'));
     key(800, { N: { x: 14, z: 0, p: 0, fs: -1 }, hv: 80, pN: plz, pF: plz }, cap('把板子平放在雪面上，板頭朝著新的方向', 'Set the ski down flat, pointing the new way'));
     key(900, { N: { x: 2, z: 0, p: 0, fs: -1 }, F: { x: 10, fs: 1 }, face: -1, hv: 80, pN: plz, pF: plz }, cap('把體重移到新的那隻板上，身體跟著轉過去', 'Shift your weight onto the new ski and turn your body to follow'));
-    key(800, { N: { x: 2, fs: -1 }, F: { x: 6, z: 22, p: -55, fs: 1 }, face: -1, hv: 80, pN: plz, pF: plz }, cap('另一隻板：板頭抬高、靠近膝蓋', 'The other ski: tip lifted up towards the knee'));
+    key(800, { N: { x: 2, fs: -1 }, F: { x: 6, z: 46, p: -35, fs: 1 }, face: -1, hv: 80, pN: plz, pF: plz }, cap('另一隻板：板頭抬高、靠近膝蓋', 'The other ski: tip lifted up towards the knee'));
     key(800, { N: { x: 2, fs: -1 }, F: { x: 8, z: 24, p: -38, fs: -0.1 }, face: -1, hv: 80, pN: plz, pF: plz }, cap('翻過去，和第一隻板平行', 'Swing it round to lie parallel to the first ski'));
     key(900, { N: { x: 0, fs: -1 }, F: { x: -2, fs: -1 }, face: -1, pN: pl, pF: plF }, cap('兩隻板都朝著新方向，雪杖重新撐好，繼續往上走', 'Both skis now point the new way, poles planted again; carry on uphill'));
     F.forEach(function (fr, k) { fr.p.s = 0; });
@@ -322,7 +326,7 @@
   }
   var LIST = [
     E('skin', 1, '貼皮上坡', 'Skinning Uphill', ['基礎', 'Basics'], ['腿、臀、核心、手臂', 'Legs, glutes, core, arms'], ['滑雪登山板（貼皮）、可鎖腳跟的固定器、雪杖', 'Touring skis with skins, free-heel bindings, poles'], ['在緩坡上連續走 5 分鐘，維持小步幅', '5 min on an easy slope with short steps'],
-      [['雪板貼雪滑', 'Slide, do not lift'], ['小步幅', 'Short steps']], ['貼雪滑出 · 腳跟自由 · 身體直立 · 小步幅', 'SLIDE · FREE HEEL · UPRIGHT · SHORT STEPS'],
+      [['雪板貼雪滑', 'Slide, do not lift'], ['小步幅', 'Short steps']], ['貼雪滑 · 腳跟自由 · 身體直立', 'SLIDE · FREE HEEL · UPRIGHT · SHORT STEPS'],
       ['上坡時雪板底下貼著皮。固定器的腳跟是自由的（ISMF 規則：固定器上坡時腳跟可以抬起），所以你可以像走路一樣往前走，但要讓雪板貼著雪面「滑」出去，而不是每一步都抬起來（Evo 的教學）。體重放在往前滑的那隻板上，皮就會咬住雪面，另一隻板再放鬆往前滑一步。身體保持直立、重心放在腳掌中間，步幅小而節奏穩；坡度比較陡時，可以把固定器的腳跟墊（heel riser）立起來，減輕小腿的負擔（Evo）。雪杖左右交替輕推；雪杖與腿的配合順序在這裡是示意，不是官方規定。', 'On the climb the skis carry skins on their bases. The binding heel is free (ISMF rules: bindings let the heel lift for the ascent), so you walk forward, but you slide each ski along the snow instead of lifting it at every step (Evo guide). Put your weight on the forward ski so the skin grips the snow, then let the other ski slide forward one step. Stay upright with the weight over the middle of the foot, using short steady steps; on steeper slopes the heel riser can be flipped up to ease the calves (Evo). The poles push gently and alternately; the order in which poles and legs work together is a sketch here, not an official rule.'],
       ['每一步都把雪板抬起來；步幅太大；身體往前趴；重心放在腳趾；在陡坡上硬撐、不用腳跟墊。', 'Lifting the ski at every step; taking steps that are too long; hunching forward; putting the weight on the toes; muscling up a steep slope without using the heel riser.'],
       ['先在平地走「滑步」，再到很緩的上坡：只專心一件事，雪板有沒有貼著雪面滑出去。', 'Practise the sliding step on the flat first, then on a very gentle climb, thinking about one thing only: does the ski slide along the snow?'],
@@ -330,7 +334,7 @@
       [['效率', 'Efficiency', 85], ['節奏', 'Rhythm', 85], ['耐力', 'Endurance', 80], ['平衡', 'Balance', 80]]),
 
     E('kick', 2, '翻轉轉彎', 'The Kick Turn', ['技術', 'Technique'], ['腿、臀、核心', 'Legs, glutes, core'], ['滑雪登山板（貼皮）、雪杖', 'Touring skis with skins, poles'], ['在緩坡上左右各練幾次，先慢慢做', 'A few turns each way on an easy slope, slowly at first'],
-      [['先站穩', 'Set up first'], ['一次一隻板', 'One ski at a time']], ['站穩 · 抬板頭 · 翻過去 · 換重心 · 再翻另一隻', 'SET UP · LIFT THE TIP · SWING ROUND · SHIFT · REPEAT'],
+      [['先站穩', 'Set up first'], ['一次一隻板', 'One ski at a time']], ['站穩 · 抬板頭 · 翻過去 · 換重心', 'SET UP · LIFT THE TIP · SWING ROUND · SHIFT'],
       ['翻轉轉彎（kick turn）用來在陡坡上改變方向，不用把整個人轉過去。依 Evo 的教學：先計畫好，站穩在一個平台上，兩支雪杖撐好；體重放在下坡那隻板上，把上坡那隻板往前滑，直到靴子和新的方向對齊；把這隻板的板頭抬起來靠近膝蓋，翻過去、平放在雪面上，朝著新方向；把體重移到這隻板上，身體跟著轉過去；再用同樣的方式把另一隻板抬起、翻過去，和第一隻板平行。這一課的畫面是從側面看（坡面是朝著鏡頭傾斜的，看不出來），所以板子翻轉的半圈只能用變短的雪板來示意；轉身時雪杖先離開雪面再重新撐好。ISMF 規則說短距離賽的上坡路線可能包含 kick turn 等技術特徵。', 'The kick turn changes direction on a steep slope without turning the whole body round. Following the Evo guide: plan ahead and set up on a flat platform with both poles planted; keep your weight on the downhill ski and slide the uphill ski forward until the boots line up with the new direction; lift the tip of that ski up towards your knee, swing it round and set it down flat pointing the new way; shift your weight onto it and let your body follow; then lift the other ski the same way and swing it round to lie parallel to the first. The picture is seen from the side (the slope tilts towards the camera and cannot be seen), so the half turn of each ski is only sketched with a shortened ski, and the poles are lifted for the turn and planted again afterwards. The ISMF rules say the sprint ascent may include kick turns among its technical features.'],
       ['沒有先站穩就抬腳；體重放在要翻的那隻板上；翻板子時沒有把板頭抬高，板尾勾到雪；急著轉身。', 'Lifting a foot before you are set up; keeping your weight on the ski you are swinging; swinging without lifting the tip so the tail catches the snow; rushing the body turn.'],
       ['在平坦的地方，先不貼皮練習翻板子，再到緩坡上加上雪杖，一次只做一個方向。', 'Practise swinging the ski on the flat first, then on an easy slope add the poles, one direction at a time.'],
@@ -338,7 +342,7 @@
       [['平衡', 'Balance', 88], ['協調', 'Coordination', 85], ['控制', 'Control', 80], ['效率', 'Efficiency', 75]]),
 
     E('foot', 3, '背雪板步行', 'The Foot Part: Skis on the Backpack', ['技術', 'Technique'], ['腿、臀、核心', 'Legs, glutes, core'], ['雪靴、背包、雪板、雪杖', 'Boots, backpack, skis, poles'], ['在雪坡上走短短一段，專心踩穩', 'A short walk up a snowy slope, thinking about each step'],
-      [['雪板綁背包', 'Skis strapped on'], ['一步一步踩穩', 'Firm steps']], ['雪板綁在背包上 · 往前傾 · 平踩 · 短步', 'SKIS ON THE PACK · LEAN IN · FLAT FOOT · SHORT STEPS'],
+      [['雪板綁背包', 'Skis strapped on'], ['一步一步踩穩', 'Firm steps']], ['雪板上背包 · 前傾 · 平踩 · 短步', 'SKIS ON PACK · LEAN IN · FLAT FOOT · SHORT STEPS'],
       ['短距離賽的上坡由三段組成：兩段貼皮滑行，中間夾著一段步行（約佔總爬升的 10% 到 25%）。步行段要把雪板綁在背包上（用兩條固定帶；帶子脫落要停下來重新綁好），至少有三條平行的路線，可以互相換線（ISMF 規則第 24.1.1 與 26.4.4 條）。這一課畫的是步行本身：身體向坡面微傾，一步一步踩穩，兩隻手帶著雪杖自然擺動。步行的技巧在這裡沒有官方依據：雪杖怎麼拿、腳怎麼踩都是示意。', 'The sprint ascent has three parts: two on skis with skins and, between them, a part on foot (about 10% to 25% of the total climb). On the foot part the skis are strapped to the backpack with two fastening straps (if they come loose the athlete stops and reattaches them) and there are at least three parallel tracks to change between (ISMF rules, art. 24.1.1 and 26.4.4). This lesson draws the walking itself: lean slightly into the slope, place each step firmly and let the arms swing with the poles carried. The walking technique has no official source here: how the poles are held and how the feet are placed are sketches.'],
       ['雪板沒有綁牢；步幅太大；身體離坡面太遠；只用腳尖踩。', 'Skis not secured; steps that are too long; standing too far from the slope; stepping on the toes only.'],
       ['在安全的雪坡上，先把雪板綁在背包上走一小段，檢查固定帶不會鬆。', 'On a safe snowy slope, strap the skis on and walk a short stretch, checking the straps stay tight.'],
@@ -346,7 +350,7 @@
       [['耐力', 'Endurance', 80], ['穩定', 'Stability', 82], ['力量', 'Power', 78], ['效率', 'Efficiency', 75]]),
 
     E('trans', 4, '換裝：脫皮、轉下坡', 'The Transition', ['技術', 'Technique'], ['背、手臂、核心', 'Back, arms, core'], ['雪板、皮、固定器、雪杖', 'Skis, skins, bindings, poles'], ['換裝練習從慢動作開始，檢查每一步', 'Practise the transition slowly, checking each step'],
-      [['雪杖先放地上', 'Poles on the ground'], ['皮要收好', 'Stow the skins']], ['停在原地 · 雪杖放地 · 撕皮 · 收皮 · 鎖固定器', 'STAY IN PLACE · POLES DOWN · SKINS OFF · STOW · LOCK'],
+      [['雪杖先放地上', 'Poles on the ground'], ['皮要收好', 'Stow the skins']], ['原地 · 雪杖放地 · 撕皮 · 收皮 · 鎖定', 'IN PLACE · POLES DOWN · SKINS OFF · STOW · LOCK'],
       ['在換裝區要把貼皮上坡的狀態換成下坡的狀態。依 ISMF 規則第 26.4 條：旗子的意義是綠旗 = 貼皮、固定器在上坡模式；紅旗 = 沒有皮、固定器在下坡模式、靴子鎖定。選手要留在原地；處理雪板之前，先把雪杖放在身旁的地面上，做完才可以撿起來離開。皮只能在換裝時拿出來，要收進比賽服或背包裡（可以露出一點，但要塞好）；雪板接在靴子上的時候不可以越過換裝區的線，身體也不可以碰到區外的雪。這一課的畫面把撕皮的方向（從板頭往板尾）、手的位置都畫成示意；官方規則只規定了上面這些事。', 'In the transition area the climbing set-up becomes the descent set-up. ISMF rules, art. 26.4: a green flag means skis with skins and bindings in ascent mode; a red flag means skis without skins, bindings in descent mode and boots locked. The athlete stays in place; before handling the skis the poles go on the ground next to the athlete and are only picked up once the athlete has finished and is ready to leave. Skins may only come out during the transition and must be stowed inside the race suit or the backpack (they may show a little if tucked in); a ski on the snow attached to a boot may not cross the area line and no part of the body may touch the snow outside it. The direction of peeling (tip to tail) and the hand positions are sketches; the official rules only fix the points above.'],
       ['雪杖還拿在手上就開始處理雪板；皮掉在雪地上、沒有收好；忘了把固定器改成下坡模式或沒鎖好靴子；沒做完就拿起雪杖。', 'Handling the skis with the poles still in your hands; leaving a skin on the snow instead of stowing it; forgetting to switch the binding to descent mode or lock the boots; picking up the poles before you are finished.'],
       ['在家或平地上慢慢練：每一步都對照上面的順序，熟了再加快。', 'Practise at home or on the flat slowly, checking each step against the order above, and speed up only when it is smooth.'],
