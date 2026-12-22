@@ -3,6 +3,8 @@
  * championships come from assets/js/kt-catalogue-info.js (built by engine/catalogue_info.py — only facts with a named source).
  * Click an entry for its card: Olympic status, governing body, championships, sources and (when we have it) the lesson.
  * Group headings are translated (KT.pick); entry names and championship names keep their official international spelling.
+ * Draft cards (assets/js/kt-cards.js, built by engine/catalogue_cards.py): for entries without a lesson yet, a short card written by AI
+ * from a named source page and checked by computer only. It is always shown as a draft, with the link to the page it was written from.
  */
 (function (w, d) {
   'use strict';
@@ -17,10 +19,17 @@
   function infoOf(it) { return INFO[keyOf(it)] || null; }
   function isOly(i) { return !!(i && i.o && (i.o.s || i.o.w)); }
   function hasWorld(i) { return !!(i && i.w && i.w.length); }
+  // draft cards: one per entry, found by group + sub-group + name + detail (the same name can sit in two groups)
+  var CARDS = w.KT_CARDS || {}, CARD_TR = w.KT_CARDS_TR || {}, nCards = 0;
+  C.parts.forEach(function (P) { P.groups.forEach(function (g) { g.subs.forEach(function (s) { s.items.forEach(function (it) {
+    it._k = [g.title.en, s.title ? s.title.en : '', it[0], it[1]].join('|'); if (cardOf(it)) nCards++; }); }); }); });
+  function cardOf(it) { return it[2] ? null : CARDS[it._k] || null; }
+  function cardText(en) { var v = CARD_TR[en]; return typeof v === 'string' && v ? v : en; }
   function count(g) { var n = 0, r = 0, o = 0; g.subs.forEach(function (s) { s.items.forEach(function (it) { n++; if (it[2]) r++; if (isOly(infoOf(it))) o++; }); }); return { n: n, r: r, o: o }; }
 
   var SHOWS = [['all', '全部', 'Everything'], ['olympic', '奧運項目', 'Olympic sports'], ['summer', '夏季奧運', 'Summer Olympics'], ['winter', '冬季奧運', 'Winter Olympics'],
-    ['para', '帕運項目', 'Paralympic sports'], ['world', '有世界錦標賽', 'With a world championship'], ['regional', '有區域錦標賽', 'With regional championships']];
+    ['para', '帕運項目', 'Paralympic sports'], ['world', '有世界錦標賽', 'With a world championship'], ['regional', '有區域錦標賽', 'With regional championships']]
+    .concat(nCards ? [['card', '有草稿卡片', 'With a draft card']] : []);
   var SORTS = [['list', '原清單順序', 'As listed'], ['az', '字母順序', 'A to Z'], ['oly', '奧運項目優先', 'Olympic sports first']];
 
   function pass(it) {
@@ -33,6 +42,7 @@
       case 'para': return !!(i && i.p);
       case 'world': return hasWorld(i);
       case 'regional': return !!(i && i.r && i.r.length);
+      case 'card': return !!cardOf(it);
     }
     return true;
   }
@@ -58,12 +68,25 @@
     if (it[1]) b.appendChild(el('small', null, it[1]));
     var bd = badge(i); if (bd) b.appendChild(el('span', 'bd', bd));
     if (hasWorld(i)) b.appendChild(el('span', 'bd w', KT.pick('世界錦標賽', 'World championship')));
+    if (cardOf(it)) b.appendChild(el('span', 'bd d', KT.pick('草稿卡片', 'Draft card')));
     if (crumb) b.appendChild(el('em', null, crumb));
     b.addEventListener('click', function () { openCard(it); });
     return b;
   }
 
   function line(box, label, text) { var p = el('p', 'cl'); p.appendChild(el('b', null, label + ' ')); p.appendChild(d.createTextNode(text)); box.appendChild(p); }
+  function draftCard(box, c) {
+    var v = el('div', 'draft');
+    v.appendChild(el('p', 'dl', KT.pick('草稿卡片：由 AI 根據下方來源撰寫，只通過電腦檢查，尚未經專人審核。', 'Draft card: written by AI from the source below and checked by computer only. Not yet reviewed by a person.')));
+    line(v, KT.pick('這是什麼：', 'What it is:'), cardText(c.w));
+    if (c.o) line(v, KT.pick('起源：', 'Origin:'), cardText(c.o));
+    line(v, KT.pick('重點：', 'Key idea:'), cardText(c.k));
+    if (c.s) line(v, KT.pick('安全：', 'Safety:'), cardText(c.s));
+    var p = el('p', 'cl src'); p.appendChild(el('b', null, KT.pick('撰寫依據：', 'Written from:') + ' '));
+    var a = el('a', null, c.t + ' (' + c.u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] + ')'); a.href = c.u; a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a); v.appendChild(p);
+    if (c.m) v.appendChild(el('p', 'cs', KT.fmt(KT.pick('這一項列出多個名稱；這張卡片只根據「{t}」頁面撰寫。', 'This entry lists several names; this card was written from the page "{t}" only.'), { t: c.t })));
+    box.appendChild(v);
+  }
   function openCard(it) {
     var dlg = d.getElementById('world-card'), box = d.getElementById('world-card-body'), i = infoOf(it);
     box.textContent = '';
@@ -71,6 +94,7 @@
     if (it[1]) box.appendChild(el('p', 'cd', it[1]));
     if (it[2]) { var a = el('a', 'btn btn-sage cl-btn', KT.pick('開始上課 →', 'Open the lesson →')); a.href = it[2]; box.appendChild(a); }
     else box.appendChild(el('p', 'cs', KT.pick('課程即將推出。', 'Lesson coming soon.')));
+    var dc = cardOf(it); if (dc) draftCard(box, dc);
     if (i) {
       var o = i.o && (i.o.s || i.o.w) ? (i.o.w ? KT.pick('冬季奧運項目', 'Winter Olympic sport') : (i.o.la && !i.o.p24 ? KT.pick('夏季奧運項目（2028 年洛杉磯新增）', 'Summer Olympic sport (new for Los Angeles 2028)') : KT.pick('夏季奧運項目', 'Summer Olympic sport'))) + (i.on ? ' — ' + i.on : '')
         : (i.o && i.o.f ? KT.pick('曾是奧運項目：', 'Was an Olympic sport: ') + i.o.f : KT.pick('目前不是奧運項目', 'Not an Olympic sport'));
@@ -164,7 +188,8 @@
     list.textContent = '';
     if (state.q.trim()) renderSearch(list); else renderGroups(list);
     var tot = 0, rdy = 0, oly = 0, wc = 0; C.parts.forEach(function (P) { P.groups.forEach(function (g) { g.subs.forEach(function (s) { s.items.forEach(function (it) { tot++; if (it[2]) rdy++; var i = infoOf(it); if (isOly(i)) oly++; if (hasWorld(i)) wc++; }); }); }); });
-    d.getElementById('world-count').textContent = KT.fmt(KT.pick('{n} 項已列出 · {r} 項有課程 · {o} 項奧運 · {c} 項有世界錦標賽', '{n} listed · {r} with lessons · {o} Olympic · {c} with a world championship'), { n: tot, r: rdy, o: oly, c: wc });
+    d.getElementById('world-count').textContent = KT.fmt(KT.pick('{n} 項已列出 · {r} 項有課程 · {o} 項奧運 · {c} 項有世界錦標賽', '{n} listed · {r} with lessons · {o} Olympic · {c} with a world championship'), { n: tot, r: rdy, o: oly, c: wc })
+      + (nCards ? KT.fmt(KT.pick(' · {d} 項有草稿卡片', ' · {d} with a draft card'), { d: nCards }) : '');
     var rb = d.getElementById('world-ready'); rb.setAttribute('aria-pressed', state.ready ? 'true' : 'false');
     d.getElementById('world-q').placeholder = KT.pick('搜尋任何武術、運動、活動或錦標賽…', 'Search any martial art, sport, activity or championship…');
     fillSelect(d.getElementById('world-show'), SHOWS, state.show); fillSelect(d.getElementById('world-sort'), SORTS, state.sort);

@@ -105,6 +105,11 @@ button.ci:hover { background: var(--soft); }
 .wcard .cl b { color: var(--ink); }
 .wcard .cs { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
 .wcard .cl-btn { margin: 14px 0 4px; }
+/* draft card: written by AI from a named source, not yet reviewed by a person */
+.ci .bd.d { color: var(--jade); }
+.wcard .draft { margin: 16px 0 4px; padding: 4px 16px 14px; border: 1px solid var(--hair); border-inline-start: 3px solid var(--jade); border-radius: var(--r); background: var(--soft); }
+.wcard .draft .dl { margin: 12px 0 0; font: 500 11.5px/1.5 var(--f-mono); color: var(--muted); }
+.wcard .draft .cl a { overflow-wrap: anywhere; }
 .wcard-x { position: absolute; top: 12px; inset-inline-end: 14px; width: 36px; height: 36px; border: 0; background: none; font-size: 26px; line-height: 1; color: var(--muted); cursor: pointer; }
 .btn-sage, .btn-terra { background: var(--red); border-color: var(--red); color: #fff; }
 .btn-sage:hover, .btn-terra:hover { background: var(--red-dk); }

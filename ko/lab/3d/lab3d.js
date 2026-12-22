@@ -3048,7 +3048,7 @@ function drawMocap(time) {
         // still into the chest: the shoulder rolls forward too (protraction, as when the arms cross the chest — the arm's root moves,
         // its direction hardly), up to 20°, the least that clears it
         var bs = [0, best[1]];
-        if (best[1] > 0.006 && SB) near([0, 5, -5, 10, -10, 15, -15, 20, -20], pv[1] || 0).filter(function (a) { return a && Math.abs(a - (pv[1] || 0)) <= 5; }).some(function (sa) { apply(best[0], sa); var dp = armDepth(A, X, tsNow); if (dp < bs[1] - 0.001) bs = [sa, dp]; return dp <= 0.006; });
+        if (best[1] > 0.006 && SB) [5, -5, 10, -10, 15, -15, 20, -20].some(function (sa) { apply(best[0], sa); var dp = armDepth(A, X, tsNow); if (dp < bs[1] - 0.001) bs = [sa, dp]; return dp <= 0.006; });
         apply(best[0], bs[0]); found[X] = [best[0], bs[0]];
       });
       if (!fix) d.armFix[akey] = found;
