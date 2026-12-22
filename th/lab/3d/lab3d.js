@@ -408,8 +408,8 @@ renderer.domElement.setAttribute('aria-label', P('可旋轉的 3D 教練動畫',
 renderer.domElement.setAttribute('role', 'img');
 
 var scene = new THREE.Scene();
-scene.background = new THREE.Color('#F4EFE6');
-scene.fog = new THREE.Fog('#F4EFE6', 7, 14);
+scene.background = new THREE.Color('#EFF4FF');
+scene.fog = new THREE.Fog('#EFF4FF', 7, 14);
 var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
 camera.position.set(3.1, 1.6, 3.6);
 var controls = new OrbitControls(camera, renderer.domElement);
@@ -428,9 +428,9 @@ sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
 var sc = sun.shadow.camera; sc.left = -3; sc.right = 3; sc.top = 3; sc.bottom = -3;
 scene.add(sun);
-var floor = new THREE.Mesh(new THREE.CircleGeometry(3.2, 64), new THREE.MeshStandardMaterial({ color: '#E9E1D2', roughness: 1 }));
+var floor = new THREE.Mesh(new THREE.CircleGeometry(3.2, 64), new THREE.MeshStandardMaterial({ color: '#D3DEF0', roughness: 1 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-var ring = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.08, 64), new THREE.MeshBasicMaterial({ color: '#4E7060', transparent: true, opacity: 0.35 }));
+var ring = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.08, 64), new THREE.MeshBasicMaterial({ color: '#DC3A20', transparent: true, opacity: 0.45 }));
 ring.rotation.x = -Math.PI / 2; ring.position.y = 0.002; scene.add(ring);
 
 /* ---------- the instructor ---------- */
@@ -3712,6 +3712,11 @@ function drawKit(r, t) {
 /* ---------- player state + UI ---------- */
 var state = { move: 0, cat: 'kungfu', t: 0, playing: !window.matchMedia('(prefers-reduced-motion: reduce)').matches, speed: 1, total: 1, lastSeg: -1 };
 var $ = function (id) { return document.getElementById(id); };
+// the slider is red up to its handle, however it is moved
+(function (r) {
+  if (!r) return;
+  (function follow() { r.style.setProperty('--v', r.value / 10 + '%'); requestAnimationFrame(follow); })();
+})($('lab-scrub'));
 var elPlay = $('lab-play'), elScrub = $('lab-scrub'), elStep = $('lab-step'), elName = $('lab-name'), elCat = $('lab-cat'), elLink = $('lab-link');
 var list = $('lab-moves'), tabs = $('lab-cats');
 

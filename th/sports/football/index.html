@@ -30,24 +30,11 @@
 <meta property="og:type" content="article">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Source+Code+Pro:wght@400;500;600&family=Wix+Madefor+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="../../../assets/img/kungfututor-icon-32.png">
   <link rel="apple-touch-icon" href="../../../assets/img/kungfututor-icon-180.png">
-  <link rel="stylesheet" href="../../../assets/css/kt-base.css">
-<link rel="stylesheet" href="../../../assets/css/kt-explainer.css">
-<style>
-  .viewbar { display: flex; gap: 6px; padding: 10px 12px 0; flex-wrap: wrap; }
-  .viewbar .lab { font: 600 11px var(--f-mono); color: var(--muted); align-self: center; }
-  .viewbar .sp { flex: 1; }
-  .timer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding: 14px 16px; border: 2px solid var(--ink); background: var(--paper); }
-  .timer[hidden] { display: none; }
-  .timer .clock { font: 700 30px var(--f-head); min-width: 92px; letter-spacing: -.02em; }
-  .timer .clock.run { color: var(--red); }
-  .timer button { border: 1.5px solid var(--ink); background: var(--paper); padding: 6px 11px; font-weight: 800; font-size: 12.5px; cursor: pointer; }
-  .timer button[aria-pressed="true"] { background: var(--jade); border-color: var(--jade); color: #fff; }
-  .timer button.go { background: var(--ink); color: #fff; }
-  .timer .best { font-size: 12px; color: var(--muted); width: 100%; }
-</style>
+  <link rel="stylesheet" href="../../../assets/css/kt-base.css?v=20261222">
+<link rel="stylesheet" href="../../../assets/css/kt-explainer.css?v=20261222">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "การแข่งขันฟุตบอลใช้เวลานานแค่ไหน?", "acceptedAnswer": {"@type": "Answer", "text": "การแข่งขันแบ่งเป็นสองครึ่ง ครึ่งละ 45 นาที และพักครึ่งเวลาไม่เกิน 15 นาที การแข่งขันแบบแพ้คัดออกที่ต้องมีผู้ชนะสามารถต่อเวลาพิเศษสองช่วง ช่วงละ 15 นาที แล้วตามด้วยการดวลลูกโทษ"}}, {"@type": "Question", "name": "ล้ำหน้า (Offside) คืออะไร อธิบายง่ายๆ?", "acceptedAnswer": {"@type": "Answer", "text": "ผู้เล่นอยู่ในตำแหน่งล้ำหน้า หากในแดนฝ่ายตรงข้าม ส่วนใดส่วนหนึ่งของศีรษะ ลำตัว หรือเท้า อยู่ใกล้เส้นประตูฝ่ายตรงข้ามมากกว่าทั้งลูกบอลและผู้เล่นฝ่ายตรงข้ามคนรองสุดท้าย การอยู่ในตำแหน่งนั้นไม่ถือเป็นความผิดในตัวเอง จะถูกลงโทษเฉพาะเมื่อผู้เล่นเข้าไปมีส่วนในการเล่นขณะที่เพื่อนร่วมทีมเล่นหรือสัมผัสลูกบอล ไม่มีการล้ำหน้าจากการเตะประตู การทุ่มบอลเข้า หรือการเตะมุม"}}, {"@type": "Question", "name": "ใครสามารถเล่นในการแข่งขันฟุตบอลโอลิมปิกได้บ้าง?", "acceptedAnswer": {"@type": "Answer", "text": "การแข่งขันโอลิมปิกชายจำกัดสำหรับผู้เล่นอายุต่ำกว่า 23 ปี และแต่ละทีมสามารถมีผู้เล่นที่อายุมากกว่าได้ไม่เกิน 3 คน การแข่งขันหญิงไม่จำกัดอายุ"}}]}
 </script>
@@ -57,103 +44,82 @@
   <div class="wrap">
     <a class="kt-logo" href="../../"><img class="logo-full" src="../../../assets/img/kungfututor-logo.png" alt="Kung Fu Tutor — Master your moves" width="168" height="44"><img class="logo-icon" src="../../../assets/img/kungfututor-icon-72.png" alt="Kung Fu Tutor" width="36" height="36"></a>
     <nav class="kt-nav" aria-label="Main">
-      <a href="../../#kungfu" data-zh="功夫" data-en="Kung Fu">Kung Fu</a>
+      <a href="../../#world" data-zh="全部項目" data-en="All activities">All activities</a>
+      <a href="../../#kungfu" data-zh="傳統功夫" data-en="Kung Fu">Kung Fu</a>
       <a href="../../#combat" data-zh="格鬥技" data-en="Fighting">Fighting</a>
       <a href="../../#defence" data-zh="自我防衛" data-en="Self-Defence">Self-Defence</a>
       <a href="../../#sports" aria-current="page" data-zh="運動技巧" data-en="Sports">Sports</a>
       <a href="../../#fitness" data-zh="體能訓練" data-en="Fitness">Fitness</a>
+      <a href="../../lab/3d/" data-zh="3D 動作實驗室" data-en="3D Lab">3D Lab</a>
     </nav>
-    <div class="kt-lang" role="group" aria-label="Language">
-      <button data-lang="zh" aria-pressed="true">中</button><button data-lang="en" aria-pressed="false">EN</button>
+    <div class="kt-right">
+      <div class="kt-lang" role="group" aria-label="Language"></div>
+      <button class="kt-signin" type="button" data-kt-auth data-zh="登入" data-en="Sign in">Sign in</button>
     </div>
   </div>
 </header>
 
-<main class="hx wrap">
-  <div class="crumbs"><a href="../../">KungfuTutor</a> / <a href="../../#sports" data-zh="運動技巧" data-en="Sports">Sports</a> / <span data-zh="足球" data-en="Football">Football</span></div>
-
-  <section class="hx-head">
-    <div class="hx-badge" aria-hidden="true"><small>GOAL</small><strong>6</strong></div>
-    <div>
-      <p class="hx-kicker" data-zh="奧運項目 · 足球" data-en="OLYMPIC SPORT · FOOTBALL"></p>
-      <h1 data-zh="足球入門：傳球、停球、帶球、射門、頭球與守門 6 課" data-en="Football: Passing, First Touch, Dribbling, Shooting, Heading and Goalkeeping in 6 Lessons"></h1>
-      <p class="hx-lede" data-zh="足球是用腳說話的運動：傳得準、停得穩，比跑得快更重要。這 6 課涵蓋腳弓傳球、停球、帶球、腳背抽射、成人頭球，以及守門員的準備姿勢與低球撲救，每個動作都有側面動畫，點選步驟可定格檢視。動畫以右腳球員示範，面向右方。" data-en="Football is a game played with the feet, and passing and controlling the ball well matter more than raw speed. These 6 lessons cover the inside-foot pass, the first touch, dribbling, the instep drive, heading for adults, and the goalkeeper's ready stance and low save, each animated from the side — click a step to freeze it. The player is right-footed and faces the right."></p>
+<main class="hx">
+  <div class="hx-top">
+    <div class="wrap">
+      <div class="crumb-row"><div class="crumbs"><a href="../../">KungfuTutor</a> / <a href="../../#sports" data-zh="運動技巧" data-en="Sports">Sports</a> / <span data-zh="足球" data-en="Football">Football</span></div><p class="hx-kicker" data-zh="奧運項目 · 足球" data-en="OLYMPIC SPORT · FOOTBALL"></p></div>
+      <div class="hx-title"><h1 data-zh="足球入門：傳球、停球、帶球、射門、頭球與守門 6 課" data-en="Football: Passing, First Touch, Dribbling, Shooting, Heading and Goalkeeping in 6 Lessons"></h1><p class="hx-lede" data-zh="足球是用腳說話的運動：傳得準、停得穩，比跑得快更重要。這 6 課涵蓋腳弓傳球、停球、帶球、腳背抽射、成人頭球，以及守門員的準備姿勢與低球撲救，每個動作都有側面動畫，點選步驟可定格檢視。動畫以右腳球員示範，面向右方。" data-en="Football is a game played with the feet, and passing and controlling the ball well matter more than raw speed. These 6 lessons cover the inside-foot pass, the first touch, dribbling, the instep drive, heading for adults, and the goalkeeper's ready stance and low save, each animated from the side — click a step to freeze it. The player is right-footed and faces the right."></p></div>
+      
     </div>
-  </section>
+  </div>
 
-  <section class="hx-row" aria-label="Overview">
-    <div class="hx-lab">Pass<span>Shoot · Save</span></div>
-    <div class="stats">
-      <div class="stat"><div class="k" data-zh="課程" data-en="Lessons"></div><div class="big red">6</div><div class="s" data-zh="控傳 3 課 · 射門頭球 2 課 · 守門 1 課" data-en="3 ball skills · 2 finishing · 1 goalkeeping"></div></div>
-      <div class="stat"><div class="k" data-zh="目前動作重點" data-en="What this lesson trains"></div><div class="big" id="st-mus" style="font-size:20px;padding-top:8px;line-height:1.3"></div><div class="s" id="st-type"></div></div>
-      <div class="stat"><div class="k" data-zh="建議組數次數" data-en="Suggested sets × reps"></div><div class="big" id="st-dose" style="font-size:20px;padding-top:8px;line-height:1.3"></div><div class="s" data-zh="左右腳都要練，頭球次數要少" data-en="Train both feet; keep headers few"></div></div>
-      <div class="stat"><div class="k" data-zh="動作掌握進度" data-en="Lessons you have mastered"></div><div class="big" id="st-prog">0 / 6</div><div class="s" data-zh="可在下方標記為「已熟悉」" data-en="Mark each lesson as mastered below"></div></div>
+  <section class="work wrap" id="inspector" aria-label="Inspector">
+    <div class="work-l">
+      <div class="panel">
+        <div class="stage-top"><div class="panel-h"><span id="p-title"></span><span id="p-py"></span></div><div class="viewbar"><span class="lab" data-zh="側面 90°" data-en="SIDE 90°"></span><span class="sp"></span></div></div>
+        <svg class="stage" id="stage" role="img" aria-label="Animated football demo"></svg>
+        <div class="player-ctl">
+            <button class="play" id="p-play" aria-pressed="true">❚❚ Pause</button>
+            <button id="p-step" data-zh="下一步 ▸" data-en="Next step ▸"></button>
+            <label class="sr" for="p-scrub" data-zh="進度（拖動會暫停）" data-en="Scrub (dragging pauses)"></label><input type="range" id="p-scrub" min="0" max="1000" value="0" step="1">
+            <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button>
+          </div>
+      </div>
+      <ol class="steps" id="steps"></ol>
     </div>
-  </section>
-
-  <section class="hx-row" aria-label="Controls">
-    <div class="hx-lab">Controls</div>
-    <div>
-      <div class="ctl-k" data-zh="每課都可放慢到 0.25 倍並點選步驟定格；可切換成左腳球員" data-en="Slow any lesson to 0.25× and click a step to freeze it; switch sides for a left-footed player"></div>
-      <div class="ctl-foot"><span></span><button class="linkbtn" id="reset" data-zh="重設熟練標記" data-en="Reset mastered marks"></button></div>
-    </div>
-  </section>
-
-  <section class="hx-row" aria-label="Lessons">
-    <div class="hx-lab">01 – 06<span>Lessons</span></div>
-    <div>
+    <div class="work-r">
       <div class="seq-top">
         <h2 data-zh="選擇課程檢視細節" data-en="Pick a lesson"></h2>
         <p data-zh="支援點選卡片或鍵盤 ← / → 方向鍵切換" data-en="Click a card or use the ← / → keys"></p>
       </div>
       <div class="grid8" id="cards"></div>
+      <div class="work-ctl" role="group" aria-label="Controls">
+        <div class="ctl-k" data-zh="每課都可放慢到 0.25 倍並點選步驟定格；可切換成左腳球員" data-en="Slow any lesson to 0.25× and click a step to freeze it; switch sides for a left-footed player"></div>
+      <div class="ctl-foot"><span></span><button class="linkbtn" id="reset" data-zh="重設熟練標記" data-en="Reset mastered marks"></button></div>
+        <div class="prog"><div class="k" data-zh="動作掌握進度" data-en="Lessons you have mastered"></div><div class="big" id="st-prog">0 / 6</div><div class="s" data-zh="可在下方標記為「已熟悉」" data-en="Mark each lesson as mastered below"></div></div>
+      </div>
     </div>
   </section>
 
-  <section class="hx-row" aria-label="Inspector" id="inspector">
-    <div class="hx-lab">Inspector</div>
-    <div class="insp">
-      <div>
-        <div class="tags" id="i-tags"></div>
-        <div class="pre-run" id="i-pre"></div>
-        <h2 class="ttl"><span class="num" id="i-num"></span><span class="zh" id="i-name"></span><span class="en" id="i-en"></span></h2>
-        <div class="specbox">
+  <section class="detail">
+    <div class="wrap">
+      <div class="ttl-row"><div><div class="pre-run" id="i-pre"></div><h2 class="ttl"><span class="num" id="i-num"></span><span class="zh" id="i-name"></span><span class="en" id="i-en"></span></h2><div class="tags" id="i-tags"></div></div><div class="master"><button class="btn" id="i-master"></button><span id="i-master-s"></span></div></div>
+      <div class="specbox">
           <div><div class="k" data-zh="訓練重點" data-en="Trains"></div><div class="v red sm" id="i-spec1"></div></div>
           <div><div class="k" data-zh="器材" data-en="Equipment"></div><div class="v sm" id="i-spec2"></div></div>
           <div><div class="k" data-zh="組數 × 次數" data-en="Sets × reps"></div><div class="v sm" id="i-spec3"></div></div>
         </div>
-        <div class="para"><div class="h"><span data-zh="動作要領" data-en="How to do it"></span><small>HOW TO</small></div><p data-field="how"></p></div>
-        <div class="para"><div class="h"><span data-zh="常見錯誤" data-en="Common mistakes"></span><small>MISTAKES</small></div><p data-field="mistakes"></p></div>
-        <div class="para"><div class="h"><span data-zh="怎麼開始" data-en="How to start"></span><small>PROGRESSION</small></div><p data-field="practice"></p></div>
-        <div class="para"><div class="h"><span data-zh="為什麼要練" data-en="Why do it"></span><small>WHY</small></div><p data-field="use"></p></div>
-        <div class="master"><button class="btn" id="i-master"></button><span id="i-master-s"></span></div>
-      </div>
-      <div class="side">
-        <div class="panel">
-          <div class="panel-h"><span id="p-title"></span><span id="p-py"></span></div>
-          <div class="viewbar"><span class="lab" data-zh="側面 90°" data-en="SIDE 90°"></span><span class="sp"></span></div>
-          <svg class="stage" id="stage" role="img" aria-label="Animated football demo"></svg>
-          <div class="player-ctl">
-            <button class="play" id="p-play" aria-pressed="true">❚❚ PAUSE</button>
-            <button id="p-step" data-zh="下一步 ▸" data-en="NEXT STEP ▸"></button>
-            <span class="sp"></span>
-            <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button>
-          </div>
-          <ol class="steps" id="steps"></ol>
-        </div>
-        <div class="panel load">
+      <div class="d-grid">
+        <div class="paras"><div class="para"><div class="h"><span data-zh="動作要領" data-en="How to do it"></span><small>HOW TO</small></div><p data-field="how"></p></div><div class="para"><div class="h"><span data-zh="常見錯誤" data-en="Common mistakes"></span><small>MISTAKES</small></div><p data-field="mistakes"></p></div><div class="para"><div class="h"><span data-zh="怎麼開始" data-en="How to start"></span><small>PROGRESSION</small></div><p data-field="practice"></p></div><div class="para"><div class="h"><span data-zh="為什麼要練" data-en="Why do it"></span><small>WHY</small></div><p data-field="use"></p></div></div>
+        <div class="d-side"><div class="panel load">
           <div class="load-h"><span data-zh="這個動作需要的能力" data-en="What this lift demands"></span><span data-zh="相對重要性" data-en="Relative importance"></span></div>
           <div id="bars"></div>
-        </div>
+        </div></div>
       </div>
+      <div class="facts" role="group" aria-label="Overview"><div class="stats"><div class="stat"><div class="k" data-zh="課程" data-en="Lessons"></div><div class="big red">6</div><div class="s" data-zh="控傳 3 課 · 射門頭球 2 課 · 守門 1 課" data-en="3 ball skills · 2 finishing · 1 goalkeeping"></div></div><div class="stat"><div class="k" data-zh="目前動作重點" data-en="What this lesson trains"></div><div class="big" id="st-mus" style="font-size:20px;padding-top:8px;line-height:1.3"></div><div class="s" id="st-type"></div></div><div class="stat"><div class="k" data-zh="建議組數次數" data-en="Suggested sets × reps"></div><div class="big" id="st-dose" style="font-size:20px;padding-top:8px;line-height:1.3"></div><div class="s" data-zh="左右腳都要練，頭球次數要少" data-en="Train both feet; keep headers few"></div></div></div></div>
     </div>
   </section>
 
-  <div class="ad-slot" data-slot="mid" data-label="Advertisement"></div>
-
-  <article class="guide" id="guide"></article>
-
-  <div class="ad-slot" data-slot="bottom" data-label="Advertisement"></div>
+  <div class="wrap">
+    <div class="ad-slot" data-slot="mid" data-label="Advertisement"></div>
+    <article class="guide" id="guide"></article>
+    <div class="ad-slot" data-slot="bottom" data-label="Advertisement"></div>
+  </div>
 </main>
 
 <footer class="kt-foot">
@@ -167,10 +133,10 @@
   </div>
 </footer>
 
-<script src="../../../assets/js/kt-site.js"></script>
-<script src="../../../assets/js/kt-figure.js"></script>
-<script src="../../../assets/js/kt-lesson.js"></script>
-<script src="football-data.js"></script>
+<script src="../../../assets/js/kt-site.js?v=20261222"></script>
+<script src="../../../assets/js/kt-figure.js?v=20261222"></script>
+<script src="../../../assets/js/kt-lesson.js?v=20261222"></script>
+<script src="football-data.js?v=20261222"></script>
 <script>
 (function (w) {
   'use strict';

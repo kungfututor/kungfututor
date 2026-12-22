@@ -30,21 +30,11 @@
 <meta property="og:type" content="article">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Source+Code+Pro:wght@400;500;600&family=Wix+Madefor+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="../../../assets/img/kungfututor-icon-32.png">
   <link rel="apple-touch-icon" href="../../../assets/img/kungfututor-icon-180.png">
-  <link rel="stylesheet" href="../../../assets/css/kt-base.css">
-<link rel="stylesheet" href="../../../assets/css/kt-explainer.css">
-<style>
-  .viewbar { display: flex; gap: 6px; padding: 10px 12px 0; flex-wrap: wrap; }
-  .viewbar button { border: 1px solid var(--hair); background: var(--soft); font: 700 11px var(--f-mono); padding: 5px 9px; cursor: pointer; border-radius: 4px; }
-  .viewbar button[aria-pressed="true"] { background: var(--jade); color: #fff; border-color: var(--jade); }
-  .viewbar .sp { flex: 1; }
-  .viewbar button:disabled { opacity: .35; cursor: not-allowed; }
-  .feet { margin-top: 16px; padding: 12px 14px 14px; }
-  .feet svg { display: block; width: 100%; max-width: 360px; margin: 0 auto; aspect-ratio: 260 / 190; }
-  .viewbar .lab { font: 600 11px var(--f-mono); color: var(--muted); align-self: center; }
-</style>
+  <link rel="stylesheet" href="../../../assets/css/kt-base.css?v=20261222">
+<link rel="stylesheet" href="../../../assets/css/kt-explainer.css?v=20261222">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ما هو الخط المركزي في Wing Chun؟", "acceptedAnswer": {"@type": "Answer", "text": "خط عمودي وهمي يمتد في منتصف الجسم. تحمي تقنيات Wing Chun خطك المركزي وتهاجم عبر أقصر مسار وأكثره استقامة نحو الخط المركزي للخصم."}}, {"@type": "Question", "name": "ما هي أشكال اليد الأساسية الثلاثة في Wing Chun؟", "acceptedAnswer": {"@type": "Answer", "text": "Tan Sao (اليد المُبعِدة)، وBong Sao (ذراع الجناح)، وFuk Sao (يد الجسر)، وكلها تُتدرّب أولاً في تشكيلة Siu Nim Tao."}}, {"@type": "Question", "name": "لماذا تستخدم لكمة Wing Chun قبضة عمودية؟", "acceptedAnswer": {"@type": "Answer", "text": "عندما تكون حافة الإبهام إلى الأعلى، يمكن أن يبقى المرفق منخفضاً خلف القبضة على الخط المركزي، فتكون اللكمة قصيرة ومستقيمة ومدعومة جيداً."}}]}
 </script>
@@ -54,117 +44,95 @@
   <div class="wrap">
     <a class="kt-logo" href="../../"><img class="logo-full" src="../../../assets/img/kungfututor-logo.png" alt="Kung Fu Tutor — Master your moves" width="168" height="44"><img class="logo-icon" src="../../../assets/img/kungfututor-icon-72.png" alt="Kung Fu Tutor" width="36" height="36"></a>
     <nav class="kt-nav" aria-label="Main">
-      <a href="../../#kungfu" aria-current="page" data-zh="功夫" data-en="Kung Fu">Kung Fu</a>
+      <a href="../../#world" data-zh="全部項目" data-en="All activities">All activities</a>
+      <a href="../../#kungfu" aria-current="page" data-zh="傳統功夫" data-en="Kung Fu">Kung Fu</a>
       <a href="../../#combat" data-zh="格鬥技" data-en="Fighting">Fighting</a>
       <a href="../../#defence" data-zh="自我防衛" data-en="Self-Defence">Self-Defence</a>
       <a href="../../#sports" data-zh="運動技巧" data-en="Sports">Sports</a>
       <a href="../../#fitness" data-zh="體能訓練" data-en="Fitness">Fitness</a>
+      <a href="../../lab/3d/" data-zh="3D 動作實驗室" data-en="3D Lab">3D Lab</a>
     </nav>
-    <div class="kt-lang" role="group" aria-label="Language">
-      <button data-lang="zh" aria-pressed="true">中</button><button data-lang="en" aria-pressed="false">EN</button>
+    <div class="kt-right">
+      <div class="kt-lang" role="group" aria-label="Language"></div>
+      <button class="kt-signin" type="button" data-kt-auth data-zh="登入" data-en="Sign in">Sign in</button>
     </div>
   </div>
 </header>
 
-<main class="hx wrap">
-  <div class="crumbs"><a href="../../">KungfuTutor</a> / <a href="../../#kungfu" data-zh="傳統功夫" data-en="Kung Fu">Kung Fu</a> / <span data-zh="詠春入門" data-en="Wing Chun Basics">Wing Chun Basics</span></div>
-
-  <section class="hx-head">
-    <div class="hx-badge" aria-hidden="true"><small>WING CHUN</small><strong>08</strong></div>
-    <div>
-      <p class="hx-kicker" data-zh="南派功夫 · 詠春拳入門 · 小念頭基本手法" data-en="SOUTHERN KUNG FU · WING CHUN BASICS · FROM SIU NIM TAO"></p>
-      <h1 data-zh="詠春入門 8 式互動解析：馬步、日字衝拳、攤膀伏" data-en="Wing Chun Basics: 8 Techniques, Step by Step"></h1>
-      <p class="hx-lede" data-zh="詠春講求「中線」：守住自己的中線，用最短的直線攻擊對方。本頁 8 個動作都來自第一套拳「小念頭」與基本腿法。打開中線輔助，就能看見拳和手肘是否守在正確的線上。" data-en="Wing Chun is built on the centreline: guard your own and attack along the shortest straight path. These 8 techniques come from the first form, Siu Nim Tao, plus the basic kick. Switch on the centreline guide to see whether the fist and elbow stay on line."></p>
+<main class="hx">
+  <div class="hx-top">
+    <div class="wrap">
+      <div class="crumb-row"><div class="crumbs"><a href="../../">KungfuTutor</a> / <a href="../../#kungfu" data-zh="傳統功夫" data-en="Kung Fu">Kung Fu</a> / <span data-zh="詠春入門" data-en="Wing Chun Basics">Wing Chun Basics</span></div><p class="hx-kicker" data-zh="南派功夫 · 詠春拳入門 · 小念頭基本手法" data-en="SOUTHERN KUNG FU · WING CHUN BASICS · FROM SIU NIM TAO"></p></div>
+      <div class="hx-title"><h1 data-zh="詠春入門 8 式互動解析：馬步、日字衝拳、攤膀伏" data-en="Wing Chun Basics: 8 Techniques, Step by Step"></h1><p class="hx-lede" data-zh="詠春講求「中線」：守住自己的中線，用最短的直線攻擊對方。本頁 8 個動作都來自第一套拳「小念頭」與基本腿法。打開中線輔助，就能看見拳和手肘是否守在正確的線上。" data-en="Wing Chun is built on the centreline: guard your own and attack along the shortest straight path. These 8 techniques come from the first form, Siu Nim Tao, plus the basic kick. Switch on the centreline guide to see whether the fist and elbow stay on line."></p></div>
+      
     </div>
-  </section>
+  </div>
 
-  <section class="hx-row" aria-label="Overview">
-    <div class="hx-lab">Wing Chun<span>Formula</span></div>
-    <div class="stats">
-      <div class="stat"><div class="k" data-zh="入門技巧" data-en="Basic techniques"></div><div class="big red">8</div><div class="s" data-zh="1 馬步 · 2 拳法 · 4 手法 · 1 腿法" data-en="1 stance · 2 punches · 4 hands · 1 kick"></div></div>
-      <div class="stat"><div class="k" data-zh="目前技巧重點" data-en="Key point, this technique"></div><div class="big" id="st-key" style="font-size:20px;padding-top:8px;line-height:1.35"></div><div class="s" id="st-form"></div></div>
-      <div class="stat"><div class="k" data-zh="詠春三套拳" data-en="The three empty-hand forms"></div><div class="big" style="font-size:24px;padding-top:8px">SNT · CK · BJ</div><div class="s" data-zh="小念頭 · 尋橋 · 標指" data-en="Siu Nim Tao · Chum Kiu · Biu Jee"></div></div>
-      <div class="stat"><div class="k" data-zh="技巧掌握進度" data-en="Techniques you have mastered"></div><div class="big" id="st-prog">0 / 8</div><div class="s" data-zh="可在下方標記為「已熟悉」" data-en="Mark each technique as mastered below"></div></div>
-    </div>
-  </section>
-
-  <section class="hx-row" aria-label="Controls">
-    <div class="hx-lab">Controls</div>
-    <div>
-      <div class="ctl-k" data-zh="中線輔助線（顯示中線與手肘位置）" data-en="Centreline guide (shows the centreline and the elbow)"></div>
-      <div class="seg" id="guide-ctl" role="group">
-        <button data-guide="1" data-zh="顯示中線" data-en="Show centreline"></button>
-        <button data-guide="0" data-zh="隱藏" data-en="Hide"></button>
-      </div>
-      <div class="ctl-foot"><span data-zh="各派（葉問、阮奇山等）細節略有不同" data-en="Details differ between lineages (Ip Man, Yuen Kay-San and others)"></span><button class="linkbtn" id="reset" data-zh="重設熟練標記" data-en="Reset mastered marks"></button></div>
-    </div>
-  </section>
-
-  <section class="hx-row" aria-label="Techniques">
-    <div class="hx-lab">01 – 08<span>Sequence</span></div>
-    <div>
-      <div class="seq-top">
-        <h2 data-zh="選擇技巧檢視細節（依小念頭學習順序）" data-en="Pick a technique (in Siu Nim Tao learning order)"></h2>
-        <p data-zh="支援點選卡片或鍵盤 ← / → 方向鍵切換" data-en="Click a card or use the ← / → keys"></p>
-      </div>
-      <div class="grid8" id="cards"></div>
-    </div>
-  </section>
-
-  <section class="hx-row" aria-label="Inspector" id="inspector">
-    <div class="hx-lab">Inspector</div>
-    <div class="insp">
-      <div>
-        <div class="tags" id="i-tags"></div>
-        <div class="pre-run" id="i-pre"></div>
-        <h2 class="ttl"><span class="num" id="i-num"></span><span class="zh" id="i-name"></span><span class="en" id="i-en"></span></h2>
-        <div class="specbox">
-          <div><div class="k" data-zh="動作重點" data-en="Key point"></div><div class="v red sm" id="i-spec1"></div></div>
-          <div><div class="k" data-zh="出自" data-en="Found in"></div><div class="v sm" id="i-spec2"></div></div>
-          <div><div class="k" data-zh="主要訓練效果" data-en="Main benefit"></div><div class="v sm" id="i-spec3"></div></div>
-        </div>
-        <div class="para"><div class="h"><span data-zh="動作要領" data-en="How to do it"></span><small>HOW TO</small></div><p data-field="how"></p></div>
-        <div class="para"><div class="h"><span data-zh="常見錯誤" data-en="Common mistakes"></span><small>MISTAKES</small></div><p data-field="mistakes"></p></div>
-        <div class="para"><div class="h"><span data-zh="練習方法" data-en="How to practise"></span><small>PRACTICE</small></div><p data-field="practice"></p></div>
-        <div class="para"><div class="h"><span data-zh="應用" data-en="Where it's used"></span><small>APPLICATION</small></div><p data-field="use"></p></div>
-        <div class="master"><button class="btn" id="i-master"></button><span id="i-master-s"></span></div>
-      </div>
-      <div class="side">
-        <div class="panel">
-          <div class="panel-h"><span id="p-title"></span><span id="p-py"></span></div>
-          <div class="viewbar">
+  <section class="work wrap" id="inspector" aria-label="Inspector">
+    <div class="work-l">
+      <div class="panel">
+        <div class="stage-top"><div class="panel-h"><span id="p-title"></span><span id="p-py"></span></div><div class="viewbar">
             <button data-view="front" data-zh="正面 0°" data-en="FRONT 0°"></button>
             <button data-view="side" data-zh="側面 90°" data-en="SIDE 90°"></button>
             <span class="sp"></span>
             <button data-side="r" data-zh="右手" data-en="RIGHT"></button>
             <button data-side="l" data-zh="左手" data-en="LEFT"></button>
-          </div>
-          <svg class="stage" id="stage" role="img" aria-label="Animated Wing Chun technique demo"></svg>
-          <div class="player-ctl">
-            <button class="play" id="p-play" aria-pressed="true">❚❚ PAUSE</button>
-            <button id="p-step" data-zh="下一步 ▸" data-en="NEXT STEP ▸"></button>
-            <span class="sp"></span>
+          </div></div>
+        <svg class="stage" id="stage" role="img" aria-label="Animated Wing Chun technique demo"></svg>
+        <div class="player-ctl">
+            <button class="play" id="p-play" aria-pressed="true">❚❚ Pause</button>
+            <button id="p-step" data-zh="下一步 ▸" data-en="Next step ▸"></button>
+            <label class="sr" for="p-scrub" data-zh="進度（拖動會暫停）" data-en="Scrub (dragging pauses)"></label><input type="range" id="p-scrub" min="0" max="1000" value="0" step="1">
             <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button>
           </div>
-          <ol class="steps" id="steps"></ol>
-        </div>
-        <div class="panel feet" id="feet-panel">
-          <div class="load-h"><span data-zh="腳位（俯視圖）：內八字" data-en="Foot placement (top view): toes in"></span><span data-zh="↑ 面向對方" data-en="↑ facing the opponent"></span></div>
-          <svg id="feet" viewBox="0 0 260 190" role="img" aria-label="Top-view foot placement"></svg>
-        </div>
-        <div class="panel load">
-          <div class="load-h"><span data-zh="此技巧訓練重點分佈" data-en="What this technique trains"></span><span data-zh="相對需求指數" data-en="Relative demand"></span></div>
-          <div id="bars"></div>
-        </div>
+      </div>
+      <ol class="steps" id="steps"></ol>
+    </div>
+    <div class="work-r">
+      <div class="seq-top">
+        <h2 data-zh="選擇技巧檢視細節（依小念頭學習順序）" data-en="Pick a technique (in Siu Nim Tao learning order)"></h2>
+        <p data-zh="支援點選卡片或鍵盤 ← / → 方向鍵切換" data-en="Click a card or use the ← / → keys"></p>
+      </div>
+      <div class="grid8" id="cards"></div>
+      <div class="work-ctl" role="group" aria-label="Controls">
+        <div class="ctl-k" data-zh="中線輔助線（顯示中線與手肘位置）" data-en="Centreline guide (shows the centreline and the elbow)"></div>
+      <div class="seg" id="guide-ctl" role="group">
+        <button data-guide="1" data-zh="顯示中線" data-en="Show centreline"></button>
+        <button data-guide="0" data-zh="隱藏" data-en="Hide"></button>
+      </div>
+      <div class="ctl-foot"><span data-zh="各派（葉問、阮奇山等）細節略有不同" data-en="Details differ between lineages (Ip Man, Yuen Kay-San and others)"></span><button class="linkbtn" id="reset" data-zh="重設熟練標記" data-en="Reset mastered marks"></button></div>
+        <div class="prog"><div class="k" data-zh="技巧掌握進度" data-en="Techniques you have mastered"></div><div class="big" id="st-prog">0 / 8</div><div class="s" data-zh="可在下方標記為「已熟悉」" data-en="Mark each technique as mastered below"></div></div>
       </div>
     </div>
   </section>
 
-  <div class="ad-slot" data-slot="mid" data-label="Advertisement"></div>
+  <section class="detail">
+    <div class="wrap">
+      <div class="ttl-row"><div><div class="pre-run" id="i-pre"></div><h2 class="ttl"><span class="num" id="i-num"></span><span class="zh" id="i-name"></span><span class="en" id="i-en"></span></h2><div class="tags" id="i-tags"></div></div><div class="master"><button class="btn" id="i-master"></button><span id="i-master-s"></span></div></div>
+      <div class="specbox">
+          <div><div class="k" data-zh="動作重點" data-en="Key point"></div><div class="v red sm" id="i-spec1"></div></div>
+          <div><div class="k" data-zh="出自" data-en="Found in"></div><div class="v sm" id="i-spec2"></div></div>
+          <div><div class="k" data-zh="主要訓練效果" data-en="Main benefit"></div><div class="v sm" id="i-spec3"></div></div>
+        </div>
+      <div class="d-grid">
+        <div class="paras"><div class="para"><div class="h"><span data-zh="動作要領" data-en="How to do it"></span><small>HOW TO</small></div><p data-field="how"></p></div><div class="para"><div class="h"><span data-zh="常見錯誤" data-en="Common mistakes"></span><small>MISTAKES</small></div><p data-field="mistakes"></p></div><div class="para"><div class="h"><span data-zh="練習方法" data-en="How to practise"></span><small>PRACTICE</small></div><p data-field="practice"></p></div><div class="para"><div class="h"><span data-zh="應用" data-en="Where it's used"></span><small>APPLICATION</small></div><p data-field="use"></p></div></div>
+        <div class="d-side"><div class="panel feet" id="feet-panel">
+          <div class="load-h"><span data-zh="腳位（俯視圖）：內八字" data-en="Foot placement (top view): toes in"></span><span data-zh="↑ 面向對方" data-en="↑ facing the opponent"></span></div>
+          <svg id="feet" viewBox="0 0 260 190" role="img" aria-label="Top-view foot placement"></svg>
+        </div><div class="panel load">
+          <div class="load-h"><span data-zh="此技巧訓練重點分佈" data-en="What this technique trains"></span><span data-zh="相對需求指數" data-en="Relative demand"></span></div>
+          <div id="bars"></div>
+        </div></div>
+      </div>
+      <div class="facts" role="group" aria-label="Overview"><div class="stats"><div class="stat"><div class="k" data-zh="入門技巧" data-en="Basic techniques"></div><div class="big red">8</div><div class="s" data-zh="1 馬步 · 2 拳法 · 4 手法 · 1 腿法" data-en="1 stance · 2 punches · 4 hands · 1 kick"></div></div><div class="stat"><div class="k" data-zh="目前技巧重點" data-en="Key point, this technique"></div><div class="big" id="st-key" style="font-size:20px;padding-top:8px;line-height:1.35"></div><div class="s" id="st-form"></div></div><div class="stat"><div class="k" data-zh="詠春三套拳" data-en="The three empty-hand forms"></div><div class="big" style="font-size:24px;padding-top:8px">SNT · CK · BJ</div><div class="s" data-zh="小念頭 · 尋橋 · 標指" data-en="Siu Nim Tao · Chum Kiu · Biu Jee"></div></div></div></div>
+    </div>
+  </section>
 
-  <article class="guide" id="guide"></article>
-
-  <div class="ad-slot" data-slot="bottom" data-label="Advertisement"></div>
+  <div class="wrap">
+    <div class="ad-slot" data-slot="mid" data-label="Advertisement"></div>
+    <article class="guide" id="guide"></article>
+    <div class="ad-slot" data-slot="bottom" data-label="Advertisement"></div>
+  </div>
 </main>
 <footer class="kt-foot">
   <div class="wrap">
@@ -177,10 +145,10 @@
   </div>
 </footer>
 
-<script src="../../../assets/js/kt-site.js"></script>
-<script src="../../../assets/js/kt-figure.js"></script>
-<script src="../../../assets/js/kt-lesson.js"></script>
-<script src="wingchun-data.js"></script>
+<script src="../../../assets/js/kt-site.js?v=20261222"></script>
+<script src="../../../assets/js/kt-figure.js?v=20261222"></script>
+<script src="../../../assets/js/kt-lesson.js?v=20261222"></script>
+<script src="wingchun-data.js?v=20261222"></script>
 <script>
 (function (w, d) {
   'use strict';

@@ -241,7 +241,7 @@
       opt = opt || {};
       return '<text x="' + f(x) + '" y="' + f(y) + '" fill="' + (opt.fill || COL.ink) + '" font-size="' + (opt.size || 12) +
         '" font-weight="' + (opt.weight || 700) + '" text-anchor="' + (opt.anchor || 'start') +
-        '" font-family="' + (opt.family || "'Space Grotesk','Noto Sans TC',sans-serif") + '"' +
+        '" font-family="' + (opt.family || "'Wix Madefor Display','Noto Sans TC',sans-serif") + '"' +
         (opt.ls ? ' letter-spacing="' + opt.ls + '"' : '') + '>' + esc(str) + '</text>';
     },
     mid: function (a, b, k) { k = k === undefined ? 0.5 : k; return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; },
@@ -367,6 +367,17 @@
   }
 
   /* ------------------------------------------------------------------ */
+  // keeps a centred label inside the picture in every language: slide it left, and only if it is wider than the picture make it smaller
+  var pen = null;
+  function fit(str, size, x, ls) {
+    pen = pen || document.createElement('canvas').getContext('2d');
+    pen.font = '700 ' + size + "px 'Wix Madefor Display','Noto Sans TC',sans-serif";
+    var wide = pen.measureText(str).width + String(str).length * size * ls, room = VB.w - 16;
+    var here = Math.min(room, 2 * Math.min(x - 8, VB.w - 8 - x));   // what fits without moving the label
+    var k = wide > here ? Math.max(Math.min(0.8, room / wide), here / wide) : 1;
+    if (k < 1) { size = Math.floor(size * k * 10) / 10; wide *= k; }
+    return { size: size, x: Math.max(8 + wide / 2, Math.min(VB.w - 8 - wide / 2, x)) };
+  }
   function Player(svg, opt) {
     opt = opt || {};
     this.svg = svg;
@@ -471,9 +482,9 @@
 
     // labels: a = distance (ink), b = load (red), note = rule under the floor
     var inf = this.info, la = clip.labelAt || [330, 70], h = '';
-    if (inf.a) h += S.text(la[0], la[1], inf.a, { size: 15, anchor: 'middle' });
-    if (inf.b) h += S.text(la[0], la[1] + 17, inf.b, { size: 12, fill: COL.red, anchor: 'middle' });
-    if (inf.note && clip.ground !== false) h += S.text(VB.w / 2, gy + 34, inf.note, { size: 11, fill: COL.red, anchor: 'middle', ls: '0.06em' });
+    if (inf.a) { var fa = fit(inf.a, 15, la[0], 0); h += S.text(fa.x, la[1], inf.a, { size: fa.size, anchor: 'middle' }); }
+    if (inf.b) { var fb = fit(inf.b, 12, la[0], 0); h += S.text(fb.x, la[1] + 17, inf.b, { size: fb.size, fill: COL.red, anchor: 'middle' }); }
+    if (inf.note && clip.ground !== false) h += S.text(VB.w / 2, gy + 34, inf.note, { size: fit(inf.note, 11, VB.w / 2, 0.06).size, fill: COL.red, anchor: 'middle', ls: '0.06em' });
     else if (inf.note) h += S.text(VB.w / 2, VB.h - 10, inf.note, { size: 11, fill: COL.red, anchor: 'middle', ls: '0.06em' });
     if (pr.hud) h += pr.hud;
     this.gInfo.innerHTML = h;
@@ -488,6 +499,25 @@
       for (var i = 1; i < n; i++) tr += S.line(this._trail[i - 1], this._trail[i], COL.jade, 3, ' opacity="' + f(i / n * 0.8) + '"');
       this.gFront.innerHTML = tr + this.gFront.innerHTML;
     }
+  };
+
+  // a range input that follows the animation; dragging it pauses and shows that moment
+  Player.prototype.bindScrub = function (input) {
+    var self = this;
+    input.addEventListener('input', function () {
+      if (!self.total) return;
+      var cyc = Math.floor(self.elapsed / self.total) * self.total;
+      self.toggle(false);
+      self.elapsed = cyc + Math.min(+input.value / 1000, 0.9995) * self.total;
+      self.drawAt(self.elapsed);
+    });
+    (function follow() {
+      if (self.total) {
+        var v = (self.elapsed % self.total) / self.total;
+        input.value = Math.round(v * 1000); input.style.setProperty('--v', v * 100 + '%');
+      }
+      w.requestAnimationFrame(follow);
+    })();
   };
 
   w.KTFigure = { joints: true, mannequin: mannequin, PAL: PAL, jointsOn: function () { return JOINTS_ON && w.KTFigure.joints !== false; }, Player: Player, S: S, DIM: DIM, COL: COL, VB: VB, solve: solve, balance: balance, balanceClip: balanceClip, comX: comX, support: support };

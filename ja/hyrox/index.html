@@ -31,11 +31,11 @@
 <meta property="og:type" content="article">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Source+Code+Pro:wght@400;500;600&family=Wix+Madefor+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/kungfututor-icon-32.png">
   <link rel="apple-touch-icon" href="../../assets/img/kungfututor-icon-180.png">
-  <link rel="stylesheet" href="../../assets/css/kt-base.css">
-<link rel="stylesheet" href="../../assets/css/kt-explainer.css">
+  <link rel="stylesheet" href="../../assets/css/kt-base.css?v=20261222">
+<link rel="stylesheet" href="../../assets/css/kt-explainer.css?v=20261222">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "HYROX の 8 つのステーションを順番に教えてください。", "acceptedAnswer": {"@type": "Answer", "text": "SkiErg 1,000 m、Sled Push 50 m、Sled Pull 50 m、Burpee Broad Jumps 80 m、Rowing 1,000 m、Farmers Carry 200 m、Sandbag Lunges 100 m、Wall Balls 100回。各種目の前には1 kmの走行があります。"}}, {"@type": "Question", "name": "HYROXのSled Pushの重量はどれくらいですか？", "acceptedAnswer": {"@type": "Answer", "text": "sledを含む重量です。Women Openは102 kg、Women ProとMen Openは152 kg、Men Proは202 kgです。"}}, {"@type": "Question", "name": "HYROXのwall ballの目標の高さはどれくらいですか？", "acceptedAnswer": {"@type": "Answer", "text": "女子は2.70 m、男子は3.00 mです。OpenとProのどちらも同じです。"}}]}
 </script>
@@ -45,101 +45,83 @@
   <div class="wrap">
     <a class="kt-logo" href="../"><img class="logo-full" src="../../assets/img/kungfututor-logo.png" alt="Kung Fu Tutor — Master your moves" width="168" height="44"><img class="logo-icon" src="../../assets/img/kungfututor-icon-72.png" alt="Kung Fu Tutor" width="36" height="36"></a>
     <nav class="kt-nav" aria-label="Main">
-      <a href="../#kungfu" data-zh="功夫" data-en="Kung Fu">Kung Fu</a>
+      <a href="../#world" data-zh="全部項目" data-en="All activities">All activities</a>
+      <a href="../#kungfu" data-zh="傳統功夫" data-en="Kung Fu">Kung Fu</a>
       <a href="../#combat" data-zh="格鬥技" data-en="Fighting">Fighting</a>
       <a href="../#defence" data-zh="自我防衛" data-en="Self-Defence">Self-Defence</a>
-      <a href="./" aria-current="page" data-zh="運動技巧" data-en="Sports">Sports</a>
+      <a href="../#sports" aria-current="page" data-zh="運動技巧" data-en="Sports">Sports</a>
       <a href="../#fitness" data-zh="體能訓練" data-en="Fitness">Fitness</a>
+      <a href="../lab/3d/" data-zh="3D 動作實驗室" data-en="3D Lab">3D Lab</a>
     </nav>
-    <div class="kt-lang" role="group" aria-label="Language">
-      <button data-lang="zh" aria-pressed="true">中</button><button data-lang="en" aria-pressed="false">EN</button>
+    <div class="kt-right">
+      <div class="kt-lang" role="group" aria-label="Language"></div>
+      <button class="kt-signin" type="button" data-kt-auth data-zh="登入" data-en="Sign in">Sign in</button>
     </div>
   </div>
 </header>
 
-<main class="hx wrap">
-  <div class="crumbs"><a href="../">KungfuTutor</a> / <a href="../#sports" data-zh="運動技巧" data-en="Sports">Sports</a> / HYROX</div>
-
-  <section class="hx-head">
-    <div class="hx-badge" aria-hidden="true"><small>STATIONS</small><strong>08</strong></div>
-    <div>
-      <p class="hx-kicker" data-zh="HYROX 全球統一室內混合健身競賽 · 2026/27 賽季標準" data-en="HYROX · THE WORLD SERIES OF FITNESS RACING · 2026/27 SEASON STANDARDS"></p>
-      <h1 data-zh="HYROX 8 大功能性訓練關卡互動解析" data-en="HYROX: The 8 Functional Stations, Explained Interactively"></h1>
-      <p class="hx-lede" data-zh="每場比賽由「8 次 1 公里跑步」交替穿插「8 個固定順序功能性站點」組成。點選下方任一關卡，即可切換查看詳細動作說明、各組別通關負重規則與備賽訓練重點。" data-en="Every race is 8 × 1 km runs, each followed by one of 8 functional stations in a fixed order. Pick any station below to see an animated demo, the load for your division, the judging standards and how to train for it."></p>
+<main class="hx">
+  <div class="hx-top">
+    <div class="wrap">
+      <div class="crumb-row"><div class="crumbs"><a href="../">KungfuTutor</a> / <a href="../#sports" data-zh="運動技巧" data-en="Sports">Sports</a> / HYROX</div><p class="hx-kicker" data-zh="HYROX 全球統一室內混合健身競賽 · 2026/27 賽季標準" data-en="HYROX · THE WORLD SERIES OF FITNESS RACING · 2026/27 SEASON STANDARDS"></p></div>
+      <div class="hx-title"><h1 data-zh="HYROX 8 大功能性訓練關卡互動解析" data-en="HYROX: The 8 Functional Stations, Explained Interactively"></h1><p class="hx-lede" data-zh="每場比賽由「8 次 1 公里跑步」交替穿插「8 個固定順序功能性站點」組成。點選下方任一關卡，即可切換查看詳細動作說明、各組別通關負重規則與備賽訓練重點。" data-en="Every race is 8 × 1 km runs, each followed by one of 8 functional stations in a fixed order. Pick any station below to see an animated demo, the load for your division, the judging standards and how to train for it."></p></div>
+      
     </div>
-  </section>
+  </div>
 
-  <section class="hx-row" aria-label="Race formula">
-    <div class="hx-lab">Race<span>Formula</span></div>
-    <div class="stats">
-      <div class="stat"><div class="k" data-zh="總跑步距離（約佔完賽 50% 時間）" data-en="Total running (about 50% of race time)"></div><div class="big">8 km</div><div class="s" id="st-run"></div></div>
-      <div class="stat"><div class="k" data-zh="功能性訓練站（全球固定順序）" data-en="Workout stations (fixed order worldwide)"></div><div class="big red" id="st-n">8</div><div class="s" data-zh="涵蓋推、拉、蹲、弓箭步、步態與跳躍" data-en="Push, pull, squat, lunge, carry and jump"></div></div>
-      <div class="stat"><div class="k" data-zh="目前檢視組別參考完賽時間" data-en="Reference finish time, this division"></div><div class="big" id="st-time"></div><div class="s" id="st-div"></div></div>
-      <div class="stat"><div class="k" data-zh="備賽關卡掌握進度" data-en="Stations you have mastered"></div><div class="big" id="st-prog">0 / 8</div><div class="s" data-zh="可在各關卡下方標記為「已熟悉」" data-en="Mark each station as mastered below"></div></div>
+  <section class="work wrap" id="inspector" aria-label="Inspector">
+    <div class="work-l">
+      <div class="panel">
+        <div class="stage-top"><div class="panel-h"><span id="p-title"></span><span id="p-dist"></span></div></div>
+        <svg class="stage" id="stage" role="img" aria-label="Animated movement demo"></svg>
+        <div class="player-ctl">
+            <button class="play" id="p-play" aria-pressed="true">❚❚ Pause</button>
+            <label class="sr" for="p-scrub" data-zh="進度（拖動會暫停）" data-en="Scrub (dragging pauses)"></label><input type="range" id="p-scrub" min="0" max="1000" value="0" step="1">
+            <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button>
+          </div>
+      </div>
+      
     </div>
-  </section>
-
-  <section class="hx-row" aria-label="Controls">
-    <div class="hx-lab">Controls</div>
-    <div>
-      <div class="ctl-k" data-zh="切換參賽組別（即時更新負重與通關標準）" data-en="Choose your division (loads and standards update instantly)"></div>
-      <div class="seg" id="divs" role="group"></div>
-      <div class="seg sub" id="subs" role="group" hidden></div>
-      <div class="ctl-foot"><span id="cur-div"></span><button class="linkbtn" id="reset" data-zh="重設熟練標記" data-en="Reset mastered marks"></button></div>
-    </div>
-  </section>
-
-  <section class="hx-row" aria-label="Stations">
-    <div class="hx-lab">01 – 08<span>Sequence</span></div>
-    <div>
+    <div class="work-r">
       <div class="seq-top">
         <h2 data-zh="選擇關卡檢視細節（依比賽固定順序排列）" data-en="Pick a station (in fixed race order)"></h2>
         <p data-zh="支援點選卡片或鍵盤 ← / → 方向鍵切換" data-en="Click a card or use the ← / → keys"></p>
       </div>
       <div class="grid8" id="cards"></div>
+      <div class="work-ctl" role="group" aria-label="Controls">
+        <div class="ctl-k" data-zh="切換參賽組別（即時更新負重與通關標準）" data-en="Choose your division (loads and standards update instantly)"></div>
+      <div class="seg" id="divs" role="group"></div>
+      <div class="seg sub" id="subs" role="group" hidden></div>
+      <div class="ctl-foot"><span id="cur-div"></span><button class="linkbtn" id="reset" data-zh="重設熟練標記" data-en="Reset mastered marks"></button></div>
+        <div class="prog"><div class="k" data-zh="備賽關卡掌握進度" data-en="Stations you have mastered"></div><div class="big" id="st-prog">0 / 8</div><div class="s" data-zh="可在各關卡下方標記為「已熟悉」" data-en="Mark each station as mastered below"></div></div>
+      </div>
     </div>
   </section>
 
-  <section class="hx-row" aria-label="Inspector" id="inspector">
-    <div class="hx-lab">Inspector</div>
-    <div class="insp">
-      <div>
-        <div class="tags" id="i-tags"></div>
-        <div class="pre-run" id="i-pre"></div>
-        <h2 class="ttl"><span class="num" id="i-num"></span><span class="zh" id="i-name"></span><span class="en" id="i-en"></span></h2>
-        <div class="specbox">
+  <section class="detail">
+    <div class="wrap">
+      <div class="ttl-row"><div><div class="pre-run" id="i-pre"></div><h2 class="ttl"><span class="num" id="i-num"></span><span class="zh" id="i-name"></span><span class="en" id="i-en"></span></h2><div class="tags" id="i-tags"></div></div><div class="master"><button class="btn" id="i-master"></button><span id="i-master-s"></span></div></div>
+      <div class="specbox">
           <div><div class="k" data-zh="距離／規定次數" data-en="Distance / reps"></div><div class="v" id="i-dist"></div></div>
           <div><div class="k" id="i-load-k"></div><div class="v red" id="i-load"></div></div>
           <div><div class="k" data-zh="主要考驗能力" data-en="Main demand"></div><div class="v sm" id="i-abil"></div></div>
         </div>
-        <div class="para"><div class="h"><span data-zh="動作說明" data-en="How to move"></span><small>MOVEMENT</small></div><p id="i-move"></p></div>
-        <div class="para"><div class="h"><span data-zh="通關規則" data-en="Judging rules"></span><small>STANDARDS</small></div><p id="i-rules"></p></div>
-        <div class="para"><div class="h"><span data-zh="備賽重點" data-en="How to train"></span><small>TRAINING</small></div><p id="i-train"></p></div>
-        <div class="master"><button class="btn" id="i-master"></button><span id="i-master-s"></span></div>
-      </div>
-      <div class="side">
-        <div class="panel">
-          <div class="panel-h"><span id="p-title"></span><span id="p-dist"></span></div>
-          <svg class="stage" id="stage" role="img" aria-label="Animated movement demo"></svg>
-          <div class="player-ctl">
-            <button class="play" id="p-play" aria-pressed="true">❚❚ PAUSE</button>
-            <span class="sp"></span>
-            <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button>
-          </div>
-        </div>
-        <div class="panel load">
+      <div class="d-grid">
+        <div class="paras"><div class="para"><div class="h"><span data-zh="動作說明" data-en="How to move"></span><small>MOVEMENT</small></div><p id="i-move"></p></div><div class="para"><div class="h"><span data-zh="通關規則" data-en="Judging rules"></span><small>STANDARDS</small></div><p id="i-rules"></p></div><div class="para"><div class="h"><span data-zh="備賽重點" data-en="How to train"></span><small>TRAINING</small></div><p id="i-train"></p></div></div>
+        <div class="d-side"><div class="panel load">
           <div class="load-h"><span data-zh="此關卡體能負荷分佈" data-en="Load profile of this station"></span><span data-zh="相對需求指數" data-en="Relative demand"></span></div>
           <div id="bars"></div>
-        </div>
+        </div></div>
       </div>
+      <div class="facts" role="group" aria-label="Overview"><div class="stats"><div class="stat"><div class="k" data-zh="總跑步距離（約佔完賽 50% 時間）" data-en="Total running (about 50% of race time)"></div><div class="big">8 km</div><div class="s" id="st-run"></div></div><div class="stat"><div class="k" data-zh="功能性訓練站（全球固定順序）" data-en="Workout stations (fixed order worldwide)"></div><div class="big red" id="st-n">8</div><div class="s" data-zh="涵蓋推、拉、蹲、弓箭步、步態與跳躍" data-en="Push, pull, squat, lunge, carry and jump"></div></div><div class="stat"><div class="k" data-zh="目前檢視組別參考完賽時間" data-en="Reference finish time, this division"></div><div class="big" id="st-time"></div><div class="s" id="st-div"></div></div></div></div>
     </div>
   </section>
 
-  <div class="ad-slot" data-slot="mid" data-label="Advertisement"></div>
-
-  <article class="guide" id="guide"></article>
-
-  <div class="ad-slot" data-slot="bottom" data-label="Advertisement"></div>
+  <div class="wrap">
+    <div class="ad-slot" data-slot="mid" data-label="Advertisement"></div>
+    <article class="guide" id="guide"></article>
+    <div class="ad-slot" data-slot="bottom" data-label="Advertisement"></div>
+  </div>
 </main>
 
 <footer class="kt-foot">
@@ -153,9 +135,9 @@
   </div>
 </footer>
 
-<script src="../../assets/js/kt-site.js"></script>
-<script src="../../assets/js/kt-figure.js"></script>
-<script src="hyrox-data.js"></script>
-<script src="hyrox.js"></script>
+<script src="../../assets/js/kt-site.js?v=20261222"></script>
+<script src="../../assets/js/kt-figure.js?v=20261222"></script>
+<script src="hyrox-data.js?v=20261222"></script>
+<script src="hyrox.js?v=20261222"></script>
 </body>
 </html>

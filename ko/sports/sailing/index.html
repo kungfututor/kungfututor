@@ -30,24 +30,11 @@
 <meta property="og:type" content="article">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Source+Code+Pro:wght@400;500;600&family=Wix+Madefor+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="../../../assets/img/kungfututor-icon-32.png">
   <link rel="apple-touch-icon" href="../../../assets/img/kungfututor-icon-180.png">
-  <link rel="stylesheet" href="../../../assets/css/kt-base.css">
-<link rel="stylesheet" href="../../../assets/css/kt-explainer.css">
-<style>
-  .viewbar { display: flex; gap: 6px; padding: 10px 12px 0; flex-wrap: wrap; }
-  .viewbar .lab { font: 600 11px var(--f-mono); color: var(--muted); align-self: center; }
-  .viewbar .sp { flex: 1; }
-  .timer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding: 14px 16px; border: 2px solid var(--ink); background: var(--paper); }
-  .timer[hidden] { display: none; }
-  .timer .clock { font: 700 30px var(--f-head); min-width: 92px; letter-spacing: -.02em; }
-  .timer .clock.run { color: var(--red); }
-  .timer button { border: 1.5px solid var(--ink); background: var(--paper); padding: 6px 11px; font-weight: 800; font-size: 12.5px; cursor: pointer; }
-  .timer button[aria-pressed="true"] { background: var(--jade); border-color: var(--jade); color: #fff; }
-  .timer button.go { background: var(--ink); color: #fff; }
-  .timer .best { font-size: 12px; color: var(--muted); width: 100%; }
-</style>
+  <link rel="stylesheet" href="../../../assets/css/kt-base.css?v=20261222">
+<link rel="stylesheet" href="../../../assets/css/kt-explainer.css?v=20261222">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "LA28 올림픽에는 어떤 세일링 종목이 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "10개 종목: Formula Kite와 iQFOiL 윈드서핑(남녀), ILCA 7(남자)과 ILCA 6(여자) 딩기, 470(혼성), Nacra 17(혼성 멀티헐), 49er(남자)과 49erFX(여자)(World Sailing, 2025년 11월)."}}, {"@type": "Question", "name": "OCS는 무슨 뜻인가요?", "acceptedAnswer": {"@type": "Answer", "text": "OCS는 on the course side의 뜻으로, 출발 신호가 울릴 때 선체의 일부라도 스타트 라인을 넘었다는 의미입니다. 라인 뒤로 완전히 돌아가지 않으면 OCS로 판정됩니다(Racing Rules of Sailing, Start, 규칙 30.1)."}}, {"@type": "Question", "name": "세일링에서 펌핑이 허용되나요?", "acceptedAnswer": {"@type": "Answer", "text": "딩기에서는 허용되지 않습니다(규칙 42는 일부 예외를 제외하고 펌핑, 로킹, 우칭을 금지). 하지만 윈드서핑에서는 펌핑과 세일을 부채질하듯 흔드는 동작이 허용됩니다(Racing Rules of Sailing, Appendix B)."}}]}
 </script>
@@ -57,103 +44,82 @@
   <div class="wrap">
     <a class="kt-logo" href="../../"><img class="logo-full" src="../../../assets/img/kungfututor-logo.png" alt="Kung Fu Tutor — Master your moves" width="168" height="44"><img class="logo-icon" src="../../../assets/img/kungfututor-icon-72.png" alt="Kung Fu Tutor" width="36" height="36"></a>
     <nav class="kt-nav" aria-label="Main">
-      <a href="../../#kungfu" data-zh="功夫" data-en="Kung Fu">Kung Fu</a>
+      <a href="../../#world" data-zh="全部項目" data-en="All activities">All activities</a>
+      <a href="../../#kungfu" data-zh="傳統功夫" data-en="Kung Fu">Kung Fu</a>
       <a href="../../#combat" data-zh="格鬥技" data-en="Fighting">Fighting</a>
       <a href="../../#defence" data-zh="自我防衛" data-en="Self-Defence">Self-Defence</a>
       <a href="../../#sports" aria-current="page" data-zh="運動技巧" data-en="Sports">Sports</a>
       <a href="../../#fitness" data-zh="體能訓練" data-en="Fitness">Fitness</a>
+      <a href="../../lab/3d/" data-zh="3D 動作實驗室" data-en="3D Lab">3D Lab</a>
     </nav>
-    <div class="kt-lang" role="group" aria-label="Language">
-      <button data-lang="zh" aria-pressed="true">中</button><button data-lang="en" aria-pressed="false">EN</button>
+    <div class="kt-right">
+      <div class="kt-lang" role="group" aria-label="Language"></div>
+      <button class="kt-signin" type="button" data-kt-auth data-zh="登入" data-en="Sign in">Sign in</button>
     </div>
   </div>
 </header>
 
-<main class="hx wrap">
-  <div class="crumbs"><a href="../../">KungfuTutor</a> / <a href="../../#sports" data-zh="運動技巧" data-en="Sports">Sports</a> / <span data-zh="帆船" data-en="Sailing">Sailing</span></div>
-
-  <section class="hx-head">
-    <div class="hx-badge" aria-hidden="true"><small>SAIL</small><strong>6</strong></div>
-    <div>
-      <p class="hx-kicker" data-zh="奧運項目 · 帆船與風帆板" data-en="OLYMPIC SPORT · SAILING AND WINDSURFING"></p>
-      <h1 data-zh="帆船入門：壓舷、換舷、順風換舷、水翼風帆板與起航 6 課" data-en="Sailing: Hiking, Tacking, Gybing, the iQFOiL Foil and the Start in 6 Lessons"></h1>
-      <p class="hx-lede" data-zh="帆船靠風推動，人要用身體讓船保持平、用手調帆和舵。這 6 課依序是：壓舷與調帆、迎風換舷、順風換舷、iQFOiL 風帆板水翼起飛的搖帆、水翼換舷，最後是起航線與倒數（附起航線俯視圖）。因為壓舷和換舷時人是往船的左右兩邊移動，所以動畫都從船尾後方看；前後方向的動作請看文字。點選步驟可定格檢視。" data-en="A sailboat is pushed by the wind, and the crew uses the body to keep it flat and the hands to trim the sail and steer. These 6 lessons are: hiking and sail trim, the roll tack, the gybe, pumping onto the foil on an iQFOiL windsurf board, the foil tack, and the start line with its countdown (with a plan view of the line). Because hiking and tacking move the crew from side to side, the animations are drawn from behind the boat; forward and backward movements are explained in the text. Click a step to freeze it."></p>
+<main class="hx">
+  <div class="hx-top">
+    <div class="wrap">
+      <div class="crumb-row"><div class="crumbs"><a href="../../">KungfuTutor</a> / <a href="../../#sports" data-zh="運動技巧" data-en="Sports">Sports</a> / <span data-zh="帆船" data-en="Sailing">Sailing</span></div><p class="hx-kicker" data-zh="奧運項目 · 帆船與風帆板" data-en="OLYMPIC SPORT · SAILING AND WINDSURFING"></p></div>
+      <div class="hx-title"><h1 data-zh="帆船入門：壓舷、換舷、順風換舷、水翼風帆板與起航 6 課" data-en="Sailing: Hiking, Tacking, Gybing, the iQFOiL Foil and the Start in 6 Lessons"></h1><p class="hx-lede" data-zh="帆船靠風推動，人要用身體讓船保持平、用手調帆和舵。這 6 課依序是：壓舷與調帆、迎風換舷、順風換舷、iQFOiL 風帆板水翼起飛的搖帆、水翼換舷，最後是起航線與倒數（附起航線俯視圖）。因為壓舷和換舷時人是往船的左右兩邊移動，所以動畫都從船尾後方看；前後方向的動作請看文字。點選步驟可定格檢視。" data-en="A sailboat is pushed by the wind, and the crew uses the body to keep it flat and the hands to trim the sail and steer. These 6 lessons are: hiking and sail trim, the roll tack, the gybe, pumping onto the foil on an iQFOiL windsurf board, the foil tack, and the start line with its countdown (with a plan view of the line). Because hiking and tacking move the crew from side to side, the animations are drawn from behind the boat; forward and backward movements are explained in the text. Click a step to freeze it."></p></div>
+      
     </div>
-  </section>
+  </div>
 
-  <section class="hx-row" aria-label="Overview">
-    <div class="hx-lab">Sail<span>Dinghy and board</span></div>
-    <div class="stats">
-      <div class="stat"><div class="k" data-zh="課程" data-en="Lessons"></div><div class="big red">6</div><div class="s" data-zh="小艇 3 課 · 風帆板 2 課 · 起航 1 課" data-en="3 dinghy · 2 windsurf · 1 start"></div></div>
-      <div class="stat"><div class="k" data-zh="目前動作重點" data-en="What this lesson trains"></div><div class="big" id="st-mus" style="font-size:20px;padding-top:8px;line-height:1.3"></div><div class="s" id="st-type"></div></div>
-      <div class="stat"><div class="k" data-zh="建議組數次數" data-en="Suggested sets × reps"></div><div class="big" id="st-dose" style="font-size:20px;padding-top:8px;line-height:1.3"></div><div class="s" data-zh="先在輕風、平水裡慢慢練，一次只改一個重點" data-en="Practise slowly in light wind and flat water, changing one thing at a time"></div></div>
-      <div class="stat"><div class="k" data-zh="動作掌握進度" data-en="Lessons you have mastered"></div><div class="big" id="st-prog">0 / 6</div><div class="s" data-zh="可在下方標記為「已熟悉」" data-en="Mark each lesson as mastered below"></div></div>
+  <section class="work wrap" id="inspector" aria-label="Inspector">
+    <div class="work-l">
+      <div class="panel">
+        <div class="stage-top"><div class="panel-h"><span id="p-title"></span><span id="p-py"></span></div><div class="viewbar"><span class="lab" data-zh="側面 90°" data-en="SIDE 90°"></span><span class="sp"></span></div></div>
+        <svg class="stage" id="stage" role="img" aria-label="Animated sailing demo"></svg>
+        <div class="player-ctl">
+            <button class="play" id="p-play" aria-pressed="true">❚❚ Pause</button>
+            <button id="p-step" data-zh="下一步 ▸" data-en="Next step ▸"></button>
+            <label class="sr" for="p-scrub" data-zh="進度（拖動會暫停）" data-en="Scrub (dragging pauses)"></label><input type="range" id="p-scrub" min="0" max="1000" value="0" step="1">
+            <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button>
+          </div>
+      </div>
+      <ol class="steps" id="steps"></ol>
     </div>
-  </section>
-
-  <section class="hx-row" aria-label="Controls">
-    <div class="hx-lab">Controls</div>
-    <div>
-      <div class="ctl-k" data-zh="每課都可放慢到 0.25 倍並點選步驟定格；動畫從船尾看，鏡像鍵會把畫面左右對調" data-en="Slow any lesson to 0.25× and click a step to freeze it; the animations are seen from behind the boat and the mirror button flips left and right"></div>
-      <div class="ctl-foot"><span></span><button class="linkbtn" id="reset" data-zh="重設熟練標記" data-en="Reset mastered marks"></button></div>
-    </div>
-  </section>
-
-  <section class="hx-row" aria-label="Lessons">
-    <div class="hx-lab">01 – 06<span>Lessons</span></div>
-    <div>
+    <div class="work-r">
       <div class="seq-top">
         <h2 data-zh="選擇課程檢視細節" data-en="Pick a lesson"></h2>
         <p data-zh="支援點選卡片或鍵盤 ← / → 方向鍵切換" data-en="Click a card or use the ← / → keys"></p>
       </div>
       <div class="grid8" id="cards"></div>
+      <div class="work-ctl" role="group" aria-label="Controls">
+        <div class="ctl-k" data-zh="每課都可放慢到 0.25 倍並點選步驟定格；動畫從船尾看，鏡像鍵會把畫面左右對調" data-en="Slow any lesson to 0.25× and click a step to freeze it; the animations are seen from behind the boat and the mirror button flips left and right"></div>
+      <div class="ctl-foot"><span></span><button class="linkbtn" id="reset" data-zh="重設熟練標記" data-en="Reset mastered marks"></button></div>
+        <div class="prog"><div class="k" data-zh="動作掌握進度" data-en="Lessons you have mastered"></div><div class="big" id="st-prog">0 / 6</div><div class="s" data-zh="可在下方標記為「已熟悉」" data-en="Mark each lesson as mastered below"></div></div>
+      </div>
     </div>
   </section>
 
-  <section class="hx-row" aria-label="Inspector" id="inspector">
-    <div class="hx-lab">Inspector</div>
-    <div class="insp">
-      <div>
-        <div class="tags" id="i-tags"></div>
-        <div class="pre-run" id="i-pre"></div>
-        <h2 class="ttl"><span class="num" id="i-num"></span><span class="zh" id="i-name"></span><span class="en" id="i-en"></span></h2>
-        <div class="specbox">
+  <section class="detail">
+    <div class="wrap">
+      <div class="ttl-row"><div><div class="pre-run" id="i-pre"></div><h2 class="ttl"><span class="num" id="i-num"></span><span class="zh" id="i-name"></span><span class="en" id="i-en"></span></h2><div class="tags" id="i-tags"></div></div><div class="master"><button class="btn" id="i-master"></button><span id="i-master-s"></span></div></div>
+      <div class="specbox">
           <div><div class="k" data-zh="訓練重點" data-en="Trains"></div><div class="v red sm" id="i-spec1"></div></div>
           <div><div class="k" data-zh="器材" data-en="Equipment"></div><div class="v sm" id="i-spec2"></div></div>
           <div><div class="k" data-zh="組數 × 次數" data-en="Sets × reps"></div><div class="v sm" id="i-spec3"></div></div>
         </div>
-        <div class="para"><div class="h"><span data-zh="動作要領" data-en="How to do it"></span><small>HOW TO</small></div><p data-field="how"></p></div>
-        <div class="para"><div class="h"><span data-zh="常見錯誤" data-en="Common mistakes"></span><small>MISTAKES</small></div><p data-field="mistakes"></p></div>
-        <div class="para"><div class="h"><span data-zh="怎麼開始" data-en="How to start"></span><small>PROGRESSION</small></div><p data-field="practice"></p></div>
-        <div class="para"><div class="h"><span data-zh="為什麼要練" data-en="Why do it"></span><small>WHY</small></div><p data-field="use"></p></div>
-        <div class="master"><button class="btn" id="i-master"></button><span id="i-master-s"></span></div>
-      </div>
-      <div class="side">
-        <div class="panel">
-          <div class="panel-h"><span id="p-title"></span><span id="p-py"></span></div>
-          <div class="viewbar"><span class="lab" data-zh="側面 90°" data-en="SIDE 90°"></span><span class="sp"></span></div>
-          <svg class="stage" id="stage" role="img" aria-label="Animated sailing demo"></svg>
-          <div class="player-ctl">
-            <button class="play" id="p-play" aria-pressed="true">❚❚ PAUSE</button>
-            <button id="p-step" data-zh="下一步 ▸" data-en="NEXT STEP ▸"></button>
-            <span class="sp"></span>
-            <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button>
-          </div>
-          <ol class="steps" id="steps"></ol>
-        </div>
-        <div class="panel load">
+      <div class="d-grid">
+        <div class="paras"><div class="para"><div class="h"><span data-zh="動作要領" data-en="How to do it"></span><small>HOW TO</small></div><p data-field="how"></p></div><div class="para"><div class="h"><span data-zh="常見錯誤" data-en="Common mistakes"></span><small>MISTAKES</small></div><p data-field="mistakes"></p></div><div class="para"><div class="h"><span data-zh="怎麼開始" data-en="How to start"></span><small>PROGRESSION</small></div><p data-field="practice"></p></div><div class="para"><div class="h"><span data-zh="為什麼要練" data-en="Why do it"></span><small>WHY</small></div><p data-field="use"></p></div></div>
+        <div class="d-side"><div class="panel load">
           <div class="load-h"><span data-zh="這個動作需要的能力" data-en="What this lift demands"></span><span data-zh="相對重要性" data-en="Relative importance"></span></div>
           <div id="bars"></div>
-        </div>
+        </div></div>
       </div>
+      <div class="facts" role="group" aria-label="Overview"><div class="stats"><div class="stat"><div class="k" data-zh="課程" data-en="Lessons"></div><div class="big red">6</div><div class="s" data-zh="小艇 3 課 · 風帆板 2 課 · 起航 1 課" data-en="3 dinghy · 2 windsurf · 1 start"></div></div><div class="stat"><div class="k" data-zh="目前動作重點" data-en="What this lesson trains"></div><div class="big" id="st-mus" style="font-size:20px;padding-top:8px;line-height:1.3"></div><div class="s" id="st-type"></div></div><div class="stat"><div class="k" data-zh="建議組數次數" data-en="Suggested sets × reps"></div><div class="big" id="st-dose" style="font-size:20px;padding-top:8px;line-height:1.3"></div><div class="s" data-zh="先在輕風、平水裡慢慢練，一次只改一個重點" data-en="Practise slowly in light wind and flat water, changing one thing at a time"></div></div></div></div>
     </div>
   </section>
 
-  <div class="ad-slot" data-slot="mid" data-label="Advertisement"></div>
-
-  <article class="guide" id="guide"></article>
-
-  <div class="ad-slot" data-slot="bottom" data-label="Advertisement"></div>
+  <div class="wrap">
+    <div class="ad-slot" data-slot="mid" data-label="Advertisement"></div>
+    <article class="guide" id="guide"></article>
+    <div class="ad-slot" data-slot="bottom" data-label="Advertisement"></div>
+  </div>
 </main>
 
 <footer class="kt-foot">
@@ -167,10 +133,10 @@
   </div>
 </footer>
 
-<script src="../../../assets/js/kt-site.js"></script>
-<script src="../../../assets/js/kt-figure.js"></script>
-<script src="../../../assets/js/kt-lesson.js"></script>
-<script src="sailing-data.js"></script>
+<script src="../../../assets/js/kt-site.js?v=20261222"></script>
+<script src="../../../assets/js/kt-figure.js?v=20261222"></script>
+<script src="../../../assets/js/kt-lesson.js?v=20261222"></script>
+<script src="sailing-data.js?v=20261222"></script>
 <script>
 (function (w) {
   'use strict';

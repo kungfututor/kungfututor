@@ -31,10 +31,11 @@
 
   /* ---------- player ---------- */
   var player = new w.KTFigure.Player($('stage'), {
-    onstate: function (on) { var b = $('p-play'); b.textContent = on ? '❚❚ PAUSE' : '▶ PLAY'; b.setAttribute('aria-pressed', String(on)); }
+    onstate: function (on) { var b = $('p-play'); b.textContent = on ? w.KT.pick('❚❚ 暫停', '❚❚ Pause') : w.KT.pick('▶ 播放', '▶ Play'); b.setAttribute('aria-pressed', String(on)); }
   });
   player.onstate(player.playing);
   $('p-play').addEventListener('click', function () { player.toggle(); });
+  if ($('p-scrub')) player.bindScrub($('p-scrub'));
   [].forEach.call(d.querySelectorAll('[data-speed]'), function (b) {
     b.addEventListener('click', function () {
       player.setSpeed(+b.getAttribute('data-speed'));
@@ -154,7 +155,7 @@
     st.idx = (i + 8) % 8;
     renderCards(); renderInspector();
     try { w.history.replaceState(null, '', '#s=' + (st.idx + 1) + '&d=' + st.div + (div().subs ? '&x=' + st.sub : '')); } catch (e) { /* file:// */ }
-    if (scroll) { var r = $('inspector').getBoundingClientRect(); if (r.top > w.innerHeight * 0.6) $('inspector').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    if (scroll) { var r = $('stage').getBoundingClientRect(); if (r.top > w.innerHeight * 0.6 || r.bottom < 160) $('inspector').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }
 
   /* ---------- events ---------- */

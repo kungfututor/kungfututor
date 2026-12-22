@@ -30,25 +30,11 @@
 <meta property="og:type" content="article">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Source+Code+Pro:wght@400;500;600&family=Wix+Madefor+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="../../../assets/img/kungfututor-icon-32.png">
   <link rel="apple-touch-icon" href="../../../assets/img/kungfututor-icon-180.png">
-  <link rel="stylesheet" href="../../../assets/css/kt-base.css">
-<link rel="stylesheet" href="../../../assets/css/kt-explainer.css">
-<style>
-  .viewbar { display: flex; gap: 6px; padding: 10px 12px 0; flex-wrap: wrap; }
-  .viewbar button { border: 1px solid var(--hair); background: var(--soft); font: 700 11px var(--f-mono); padding: 5px 9px; cursor: pointer; border-radius: 4px; }
-  .viewbar button[aria-pressed="true"] { background: var(--jade); color: #fff; border-color: var(--jade); }
-  .viewbar .sp { flex: 1; }
-  .viewbar .lab { font: 600 11px var(--f-mono); color: var(--muted); align-self: center; }
-  .safety { border: 2px solid var(--red); border-left-width: 8px; background: #FFF7F5; padding: 16px 18px; margin: 0 0 28px; }
-  .safety h2 { margin: 0 0 6px; font: 700 17px var(--f-head); color: var(--red); }
-  .safety p { margin: 0; line-height: 1.7; color: var(--ink-2); }
-  .ladder { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .ladder li { background: #fff; border: 1px solid var(--hair); padding: 8px; font-size: 13px; line-height: 1.4; }
-  .ladder b { display: block; font: 700 11px var(--f-mono); color: var(--red); }
-  @media (max-width: 720px) { .ladder { grid-template-columns: 1fr 1fr; } }
-</style>
+  <link rel="stylesheet" href="../../../assets/css/kt-base.css?v=20261222">
+<link rel="stylesheet" href="../../../assets/css/kt-explainer.css?v=20261222">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "호신술에서 가장 중요한 원칙은 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "싸움을 피하고 자리를 떠나세요. 주변 경계, 거리 유지, 단호한 목소리, 그리고 일찍 자리를 뜨는 것이 어떤 타격보다 훨씬 더 큰 피해를 막아 줍니다. 신체 동작은 탈출할 틈을 만들기 위한 최후의 수단입니다."}}, {"@type": "Question", "name": "손목을 잡혔을 때 어떻게 빠져나오나요?", "acceptedAnswer": {"@type": "Answer", "text": "곧장 뒤로 당기지 마세요. 팔꿈치를 굽히고 조금 가까이 다가가서, 상대의 엄지와 나머지 손가락 사이 틈으로 손목을 빼세요. 그곳이 잡는 힘이 가장 약한 부분입니다. 그다음 한 걸음 물러나 자리를 뜨세요."}}, {"@type": "Question", "name": "자기방어로 사람을 때리는 것은 합법인가요?", "acceptedAnswer": {"@type": "Answer", "text": "법은 나라마다 다르지만, 일반적으로 자신을 보호하기 위해 합리적이고 필요한 만큼의 힘만 쓸 수 있으며, 안전해지면 즉시 멈추고 자리를 떠나야 합니다. 거주하는 지역의 법을 확인하세요."}}]}
 </script>
@@ -58,31 +44,27 @@
   <div class="wrap">
     <a class="kt-logo" href="../../"><img class="logo-full" src="../../../assets/img/kungfututor-logo.png" alt="Kung Fu Tutor — Master your moves" width="168" height="44"><img class="logo-icon" src="../../../assets/img/kungfututor-icon-72.png" alt="Kung Fu Tutor" width="36" height="36"></a>
     <nav class="kt-nav" aria-label="Main">
-      <a href="../../#kungfu" data-zh="功夫" data-en="Kung Fu">Kung Fu</a>
+      <a href="../../#world" data-zh="全部項目" data-en="All activities">All activities</a>
+      <a href="../../#kungfu" data-zh="傳統功夫" data-en="Kung Fu">Kung Fu</a>
       <a href="../../#combat" data-zh="格鬥技" data-en="Fighting">Fighting</a>
       <a href="../../#defence" aria-current="page" data-zh="自我防衛" data-en="Self-Defence">Self-Defence</a>
       <a href="../../#sports" data-zh="運動技巧" data-en="Sports">Sports</a>
       <a href="../../#fitness" data-zh="體能訓練" data-en="Fitness">Fitness</a>
+      <a href="../../lab/3d/" data-zh="3D 動作實驗室" data-en="3D Lab">3D Lab</a>
     </nav>
-    <div class="kt-lang" role="group" aria-label="Language">
-      <button data-lang="zh" aria-pressed="true">中</button><button data-lang="en" aria-pressed="false">EN</button>
+    <div class="kt-right">
+      <div class="kt-lang" role="group" aria-label="Language"></div>
+      <button class="kt-signin" type="button" data-kt-auth data-zh="登入" data-en="Sign in">Sign in</button>
     </div>
   </div>
 </header>
 
-<main class="hx wrap">
-  <div class="crumbs"><a href="../../">KungfuTutor</a> / <a href="../../#defence" data-zh="自我防衛" data-en="Self-Defence">Self-Defence</a> / <span data-zh="基本防身術" data-en="Basics">Basics</span></div>
-
-  <section class="hx-head">
-    <div class="hx-badge" aria-hidden="true"><small>DEFENCE</small><strong>08</strong></div>
-    <div>
-      <p class="hx-kicker" data-zh="個人安全 · 人人都能學的基本防身" data-en="PERSONAL SAFETY · BASICS ANYONE CAN LEARN"></p>
-      <h1 data-zh="基本防身術：8 個保護自己的簡單動作" data-en="Self-Defence Basics: 8 Simple Moves to Stay Safe"></h1>
-      <p class="hx-lede" data-zh="從設立界線、保持距離，到被抓住時如何脫身——每個動作都附動畫，灰色人形代表對方。點選步驟可定格檢視。所有動作的目標都一樣：製造空檔，然後離開、求助。" data-en="From setting a boundary and keeping your distance to getting free when someone grabs you — every move is animated, with the grey figure showing the other person. Click a step to freeze it. Every move has the same goal: create a moment, then get away and get help."></p>
-    </div>
-  </section>
-
-  <aside class="safety" role="note">
+<main class="hx">
+  <div class="hx-top">
+    <div class="wrap">
+      <div class="crumb-row"><div class="crumbs"><a href="../../">KungfuTutor</a> / <a href="../../#defence" data-zh="自我防衛" data-en="Self-Defence">Self-Defence</a> / <span data-zh="基本防身術" data-en="Basics">Basics</span></div><p class="hx-kicker" data-zh="個人安全 · 人人都能學的基本防身" data-en="PERSONAL SAFETY · BASICS ANYONE CAN LEARN"></p></div>
+      <div class="hx-title"><h1 data-zh="基本防身術：8 個保護自己的簡單動作" data-en="Self-Defence Basics: 8 Simple Moves to Stay Safe"></h1><p class="hx-lede" data-zh="從設立界線、保持距離，到被抓住時如何脫身——每個動作都附動畫，灰色人形代表對方。點選步驟可定格檢視。所有動作的目標都一樣：製造空檔，然後離開、求助。" data-en="From setting a boundary and keeping your distance to getting free when someone grabs you — every move is animated, with the grey figure showing the other person. Click a step to freeze it. Every move has the same goal: create a moment, then get away and get help."></p></div>
+      <aside class="safety" role="note">
     <h2 data-zh="先記住：能離開就離開" data-en="First rule: if you can leave, leave"></h2>
     <p data-zh="自我防衛的目的是讓你安全離開，不是打贏。動手只是最後手段，而且只能使用合理、必要的力量；安全後就停止並離開。各地法律不同，請了解你所在地的規定。這些動畫只是入門介紹，無法取代實際課程——請到合格的防身課程，與教練和護具一起練習。" data-en="Self-defence is about getting away safely, not winning. Physical moves are a last resort, and you may only use force that is reasonable and necessary — stop and leave as soon as you are safe. Laws differ from place to place, so learn the rules where you live. These animations are an introduction, not a substitute for a real class: train with a qualified instructor and proper pads."></p>
     <ol class="ladder">
@@ -93,89 +75,70 @@
       <li><b>5</b><span data-zh="最後才動手" data-en="Defend only if you must"></span></li>
     </ol>
   </aside>
-
-  <section class="hx-row" aria-label="Overview">
-    <div class="hx-lab">Safety<span>Formula</span></div>
-    <div class="stats">
-      <div class="stat"><div class="k" data-zh="基本動作" data-en="Basic moves"></div><div class="big red">8</div><div class="s" data-zh="2 預防 · 4 反擊 · 1 脫困 · 1 防守" data-en="2 prevent · 4 strike · 1 escape · 1 defend"></div></div>
-      <div class="stat"><div class="k" data-zh="目前動作用途" data-en="This move is for"></div><div class="big" id="st-type" style="font-size:24px;padding-top:8px"></div><div class="s" id="st-when"></div></div>
-      <div class="stat"><div class="k" data-zh="安全距離" data-en="Safe gap"></div><div class="big">&gt; 1 <small style="font-size:16px" data-zh="臂" data-en="arm"></small></div><div class="s" data-zh="對方伸手碰不到你的距離" data-en="Out of reach of their hands"></div></div>
-      <div class="stat"><div class="k" data-zh="動作掌握進度" data-en="Moves you have mastered"></div><div class="big" id="st-prog">0 / 8</div><div class="s" data-zh="可在下方標記為「已熟悉」" data-en="Mark each move as mastered below"></div></div>
     </div>
-  </section>
+  </div>
 
-  <section class="hx-row" aria-label="Controls">
-    <div class="hx-lab">Controls</div>
-    <div>
-      <div class="ctl-k" data-zh="選擇播放速度（動畫即時改變）" data-en="Choose the pace (the animation updates instantly)"></div>
-      <div class="seg" id="levels" role="group">
-        <button data-level="0.6" data-zh="學習 · 慢動作" data-en="Learning · slow motion"></button>
-        <button data-level="1" data-zh="實際速度" data-en="Real speed"></button>
+  <section class="work wrap" id="inspector" aria-label="Inspector">
+    <div class="work-l">
+      <div class="panel">
+        <div class="stage-top"><div class="panel-h"><span id="p-title"></span><span id="p-py"></span></div><div class="viewbar">
+            <span class="lab" data-zh="側面 · 灰色＝對方" data-en="SIDE VIEW · GREY = OTHER PERSON"></span>
+            <span class="sp"></span>
+            <button data-side="r" data-zh="右式" data-en="RIGHT"></button>
+            <button data-side="l" data-zh="左式" data-en="LEFT"></button>
+          </div></div>
+        <svg class="stage" id="stage" role="img" aria-label="Animated self-defence demo"></svg>
+        <div class="player-ctl">
+            <button class="play" id="p-play" aria-pressed="true">❚❚ Pause</button>
+            <button id="p-step" data-zh="下一步 ▸" data-en="Next step ▸"></button>
+            <label class="sr" for="p-scrub" data-zh="進度（拖動會暫停）" data-en="Scrub (dragging pauses)"></label><input type="range" id="p-scrub" min="0" max="1000" value="0" step="1">
+            <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button>
+          </div>
       </div>
-      <div class="ctl-foot"><span id="cur-level"></span><button class="linkbtn" id="reset" data-zh="重設熟練標記" data-en="Reset mastered marks"></button></div>
+      <ol class="steps" id="steps"></ol>
     </div>
-  </section>
-
-  <section class="hx-row" aria-label="Moves">
-    <div class="hx-lab">01 – 08<span>Sequence</span></div>
-    <div>
+    <div class="work-r">
       <div class="seq-top">
         <h2 data-zh="選擇動作檢視細節（建議依序學習）" data-en="Pick a move (best learned in order)"></h2>
         <p data-zh="支援點選卡片或鍵盤 ← / → 方向鍵切換" data-en="Click a card or use the ← / → keys"></p>
       </div>
       <div class="grid8" id="cards"></div>
+      <div class="work-ctl" role="group" aria-label="Controls">
+        <div class="ctl-k" data-zh="選擇播放速度（動畫即時改變）" data-en="Choose the pace (the animation updates instantly)"></div>
+      <div class="seg" id="levels" role="group">
+        <button data-level="0.6" data-zh="學習 · 慢動作" data-en="Learning · slow motion"></button>
+        <button data-level="1" data-zh="實際速度" data-en="Real speed"></button>
+      </div>
+      <div class="ctl-foot"><span id="cur-level"></span><button class="linkbtn" id="reset" data-zh="重設熟練標記" data-en="Reset mastered marks"></button></div>
+        <div class="prog"><div class="k" data-zh="動作掌握進度" data-en="Moves you have mastered"></div><div class="big" id="st-prog">0 / 8</div><div class="s" data-zh="可在下方標記為「已熟悉」" data-en="Mark each move as mastered below"></div></div>
+      </div>
     </div>
   </section>
 
-  <section class="hx-row" aria-label="Inspector" id="inspector">
-    <div class="hx-lab">Inspector</div>
-    <div class="insp">
-      <div>
-        <div class="tags" id="i-tags"></div>
-        <div class="pre-run" id="i-pre"></div>
-        <h2 class="ttl"><span class="num" id="i-num"></span><span class="zh" id="i-name"></span><span class="en" id="i-en"></span></h2>
-        <div class="specbox">
+  <section class="detail">
+    <div class="wrap">
+      <div class="ttl-row"><div><div class="pre-run" id="i-pre"></div><h2 class="ttl"><span class="num" id="i-num"></span><span class="zh" id="i-name"></span><span class="en" id="i-en"></span></h2><div class="tags" id="i-tags"></div></div><div class="master"><button class="btn" id="i-master"></button><span id="i-master-s"></span></div></div>
+      <div class="specbox">
           <div><div class="k" data-zh="目標部位" data-en="Target"></div><div class="v red sm" id="i-spec1"></div></div>
           <div><div class="k" data-zh="使用時機" data-en="When to use it"></div><div class="v sm" id="i-spec2"></div></div>
           <div><div class="k" data-zh="練的是什麼" data-en="What it builds"></div><div class="v sm" id="i-spec3"></div></div>
         </div>
-        <div class="para"><div class="h"><span data-zh="動作要領" data-en="How to do it"></span><small>HOW TO</small></div><p data-field="how"></p></div>
-        <div class="para"><div class="h"><span data-zh="常見錯誤" data-en="Common mistakes"></span><small>MISTAKES</small></div><p data-field="mistakes"></p></div>
-        <div class="para"><div class="h"><span data-zh="練習方法" data-en="How to practise"></span><small>PRACTICE</small></div><p data-field="practice"></p></div>
-        <div class="para"><div class="h"><span data-zh="為什麼有效" data-en="Why it works"></span><small>WHY</small></div><p data-field="use"></p></div>
-        <div class="master"><button class="btn" id="i-master"></button><span id="i-master-s"></span></div>
-      </div>
-      <div class="side">
-        <div class="panel">
-          <div class="panel-h"><span id="p-title"></span><span id="p-py"></span></div>
-          <div class="viewbar">
-            <span class="lab" data-zh="側面 · 灰色＝對方" data-en="SIDE VIEW · GREY = OTHER PERSON"></span>
-            <span class="sp"></span>
-            <button data-side="r" data-zh="右式" data-en="RIGHT"></button>
-            <button data-side="l" data-zh="左式" data-en="LEFT"></button>
-          </div>
-          <svg class="stage" id="stage" role="img" aria-label="Animated self-defence demo"></svg>
-          <div class="player-ctl">
-            <button class="play" id="p-play" aria-pressed="true">❚❚ PAUSE</button>
-            <button id="p-step" data-zh="下一步 ▸" data-en="NEXT STEP ▸"></button>
-            <span class="sp"></span>
-            <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button>
-          </div>
-          <ol class="steps" id="steps"></ol>
-        </div>
-        <div class="panel load">
+      <div class="d-grid">
+        <div class="paras"><div class="para"><div class="h"><span data-zh="動作要領" data-en="How to do it"></span><small>HOW TO</small></div><p data-field="how"></p></div><div class="para"><div class="h"><span data-zh="常見錯誤" data-en="Common mistakes"></span><small>MISTAKES</small></div><p data-field="mistakes"></p></div><div class="para"><div class="h"><span data-zh="練習方法" data-en="How to practise"></span><small>PRACTICE</small></div><p data-field="practice"></p></div><div class="para"><div class="h"><span data-zh="為什麼有效" data-en="Why it works"></span><small>WHY</small></div><p data-field="use"></p></div></div>
+        <div class="d-side"><div class="panel load">
           <div class="load-h"><span data-zh="此動作訓練重點" data-en="What this move trains"></span><span data-zh="相對重要度" data-en="Relative importance"></span></div>
           <div id="bars"></div>
-        </div>
+        </div></div>
       </div>
+      <div class="facts" role="group" aria-label="Overview"><div class="stats"><div class="stat"><div class="k" data-zh="基本動作" data-en="Basic moves"></div><div class="big red">8</div><div class="s" data-zh="2 預防 · 4 反擊 · 1 脫困 · 1 防守" data-en="2 prevent · 4 strike · 1 escape · 1 defend"></div></div><div class="stat"><div class="k" data-zh="目前動作用途" data-en="This move is for"></div><div class="big" id="st-type" style="font-size:24px;padding-top:8px"></div><div class="s" id="st-when"></div></div><div class="stat"><div class="k" data-zh="安全距離" data-en="Safe gap"></div><div class="big">&gt; 1 <small style="font-size:16px" data-zh="臂" data-en="arm"></small></div><div class="s" data-zh="對方伸手碰不到你的距離" data-en="Out of reach of their hands"></div></div></div></div>
     </div>
   </section>
 
-  <div class="ad-slot" data-slot="mid" data-label="Advertisement"></div>
-
-  <article class="guide" id="guide"></article>
-
-  <div class="ad-slot" data-slot="bottom" data-label="Advertisement"></div>
+  <div class="wrap">
+    <div class="ad-slot" data-slot="mid" data-label="Advertisement"></div>
+    <article class="guide" id="guide"></article>
+    <div class="ad-slot" data-slot="bottom" data-label="Advertisement"></div>
+  </div>
 </main>
 
 <footer class="kt-foot">
@@ -189,10 +152,10 @@
   </div>
 </footer>
 
-<script src="../../../assets/js/kt-site.js"></script>
-<script src="../../../assets/js/kt-figure.js"></script>
-<script src="../../../assets/js/kt-lesson.js"></script>
-<script src="sd-data.js"></script>
+<script src="../../../assets/js/kt-site.js?v=20261222"></script>
+<script src="../../../assets/js/kt-figure.js?v=20261222"></script>
+<script src="../../../assets/js/kt-lesson.js?v=20261222"></script>
+<script src="sd-data.js?v=20261222"></script>
 <script>
 (function (w) {
   'use strict';

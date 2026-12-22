@@ -30,22 +30,11 @@
 <meta property="og:type" content="article">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Source+Code+Pro:wght@400;500;600&family=Wix+Madefor+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="../../../assets/img/kungfututor-icon-32.png">
   <link rel="apple-touch-icon" href="../../../assets/img/kungfututor-icon-180.png">
-  <link rel="stylesheet" href="../../../assets/css/kt-base.css">
-<link rel="stylesheet" href="../../../assets/css/kt-explainer.css">
-<style>
-  .viewbar { display: flex; gap: 6px; padding: 10px 12px 0; flex-wrap: wrap; }
-  .viewbar button { border: 1px solid var(--hair); background: var(--soft); font: 700 11px var(--f-mono); padding: 5px 9px; cursor: pointer; border-radius: 4px; }
-  .viewbar button[aria-pressed="true"] { background: var(--jade); color: #fff; border-color: var(--jade); }
-  .viewbar .sp { flex: 1; }
-  .viewbar .lab { font: 600 11px var(--f-mono); color: var(--muted); align-self: center; }
-  .limbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
-  .limbs li { border: 1px solid var(--hair); background: #fff; padding: 8px; font-size: 13px; }
-  .limbs b { display: block; font: 700 22px var(--f-head); color: var(--red); }
-  @media (max-width: 720px) { .limbs { grid-template-columns: 1fr 1fr; } }
-</style>
+  <link rel="stylesheet" href="../../../assets/css/kt-base.css?v=20261222">
+<link rel="stylesheet" href="../../../assets/css/kt-explainer.css?v=20261222">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "মুয়ে থাইকে কেন আট অঙ্গের শিল্প বলা হয়?", "acceptedAnswer": {"@type": "Answer", "text": "কারণ এতে আটটি স্পর্শবিন্দুতে আঘাত করা হয়: দুই মুষ্টি, দুই কনুই, দুই হাঁটু ও দুই শিন, এবং প্রতিপক্ষকে নিয়ন্ত্রণ করতে ক্লিঞ্চের কৌশল।"}}, {"@type": "Question", "name": "মুয়ে থাইয়ে টিপ কী?", "acceptedAnswer": {"@type": "Answer", "text": "একটি ধাক্কা দেওয়ার কিক: হাঁটু তুলুন, তারপর নিতম্ব সামনের দিকে ঠেলুন এবং পায়ের পাতার সামনের অংশ দিয়ে প্রতিপক্ষের পেট বা নিতম্বে ধাক্কা দিন, যাতে সে থামে এবং দূরত্ব ফিরে পাওয়া যায়।"}}, {"@type": "Question", "name": "মুয়ে থাইয়ে কি পা দিয়ে কিক করা হয়, নাকি শিন দিয়ে?", "acceptedAnswer": {"@type": "Answer", "text": "রাউন্ডহাউস ও লো কিক শিন দিয়ে আঘাত করে, যা পায়ের চেয়ে অনেক শক্ত এবং নিতম্ব ঘোরালে বেশি শক্তি দেয়।"}}]}
 </script>
@@ -55,118 +44,96 @@
   <div class="wrap">
     <a class="kt-logo" href="../../"><img class="logo-full" src="../../../assets/img/kungfututor-logo.png" alt="Kung Fu Tutor — Master your moves" width="168" height="44"><img class="logo-icon" src="../../../assets/img/kungfututor-icon-72.png" alt="Kung Fu Tutor" width="36" height="36"></a>
     <nav class="kt-nav" aria-label="Main">
-      <a href="../../#kungfu" data-zh="功夫" data-en="Kung Fu">Kung Fu</a>
+      <a href="../../#world" data-zh="全部項目" data-en="All activities">All activities</a>
+      <a href="../../#kungfu" data-zh="傳統功夫" data-en="Kung Fu">Kung Fu</a>
       <a href="../../#combat" aria-current="page" data-zh="格鬥技" data-en="Fighting">Fighting</a>
       <a href="../../#defence" data-zh="自我防衛" data-en="Self-Defence">Self-Defence</a>
       <a href="../../#sports" data-zh="運動技巧" data-en="Sports">Sports</a>
       <a href="../../#fitness" data-zh="體能訓練" data-en="Fitness">Fitness</a>
+      <a href="../../lab/3d/" data-zh="3D 動作實驗室" data-en="3D Lab">3D Lab</a>
     </nav>
-    <div class="kt-lang" role="group" aria-label="Language">
-      <button data-lang="zh" aria-pressed="true">中</button><button data-lang="en" aria-pressed="false">EN</button>
+    <div class="kt-right">
+      <div class="kt-lang" role="group" aria-label="Language"></div>
+      <button class="kt-signin" type="button" data-kt-auth data-zh="登入" data-en="Sign in">Sign in</button>
     </div>
   </div>
 </header>
 
-<main class="hx wrap">
-  <div class="crumbs"><a href="../../">KungfuTutor</a> / <a href="../../#combat" data-zh="格鬥技" data-en="Fighting">Fighting</a> / <span data-zh="泰拳" data-en="Muay Thai">Muay Thai</span></div>
-
-  <section class="hx-head">
-    <div class="hx-badge" aria-hidden="true"><small>MUAY THAI</small><strong>10</strong></div>
-    <div>
-      <p class="hx-kicker" data-zh="格鬥技 · 泰國的「八肢藝術」" data-en="FIGHTING SPORTS · THAILAND'S ART OF EIGHT LIMBS"></p>
-      <h1 data-zh="泰拳入門：10 個基本技術互動解析" data-en="Muay Thai Basics: 10 Core Techniques, Step by Step"></h1>
-      <p class="hx-lede" data-zh="泰拳用拳、肘、膝、脛骨八個部位攻擊，再加上近身箍頸。每個技術都有動畫，灰色人形代表對手，紅圈標示接觸點。點選步驟可定格檢視，左撇子請按「反架」。" data-en="Muay Thai strikes with eight limbs — fists, elbows, knees and shins — plus the clinch up close. Every technique is animated against a grey opponent, with a red ring at the point of contact. Click a step to freeze it; southpaws press SOUTHPAW."></p>
-      <ol class="limbs">
-        <li><b>2</b><span data-zh="拳 · 前手與後手" data-en="Fists — jab and cross"></span></li>
-        <li><b>2</b><span data-zh="肘 · 近距離" data-en="Elbows — close range"></span></li>
-        <li><b>2</b><span data-zh="膝 · 箍頸中" data-en="Knees — from the clinch"></span></li>
-        <li><b>2</b><span data-zh="脛骨 · 踢與擋" data-en="Shins — kick and check"></span></li>
-      </ol>
+<main class="hx">
+  <div class="hx-top">
+    <div class="wrap">
+      <div class="crumb-row"><div class="crumbs"><a href="../../">KungfuTutor</a> / <a href="../../#combat" data-zh="格鬥技" data-en="Fighting">Fighting</a> / <span data-zh="泰拳" data-en="Muay Thai">Muay Thai</span></div><p class="hx-kicker" data-zh="格鬥技 · 泰國的「八肢藝術」" data-en="FIGHTING SPORTS · THAILAND'S ART OF EIGHT LIMBS"></p></div>
+      <div class="hx-title"><h1 data-zh="泰拳入門：10 個基本技術互動解析" data-en="Muay Thai Basics: 10 Core Techniques, Step by Step"></h1><p class="hx-lede" data-zh="泰拳用拳、肘、膝、脛骨八個部位攻擊，再加上近身箍頸。每個技術都有動畫，灰色人形代表對手，紅圈標示接觸點。點選步驟可定格檢視，左撇子請按「反架」。" data-en="Muay Thai strikes with eight limbs — fists, elbows, knees and shins — plus the clinch up close. Every technique is animated against a grey opponent, with a red ring at the point of contact. Click a step to freeze it; southpaws press SOUTHPAW."></p></div>
+      
     </div>
-  </section>
+  </div>
 
-  <section class="hx-row" aria-label="Overview">
-    <div class="hx-lab">Fight<span>Formula</span></div>
-    <div class="stats">
-      <div class="stat"><div class="k" data-zh="攻擊部位" data-en="Striking limbs"></div><div class="big red">8</div><div class="s" data-zh="雙拳 · 雙肘 · 雙膝 · 雙脛" data-en="Fists · elbows · knees · shins"></div></div>
-      <div class="stat"><div class="k" data-zh="目前技術接觸點" data-en="Contact point, this technique"></div><div class="big" id="st-contact" style="font-size:20px;padding-top:8px;line-height:1.3"></div><div class="s" id="st-type"></div></div>
-      <div class="stat"><div class="k" data-zh="職業賽制" data-en="Pro bout format"></div><div class="big">5 × 3</div><div class="s" data-zh="5 回合 × 3 分鐘（各賽事略有不同）" data-en="5 rounds × 3 minutes (varies by event)"></div></div>
-      <div class="stat"><div class="k" data-zh="技術掌握進度" data-en="Techniques you have mastered"></div><div class="big" id="st-prog">0 / 10</div><div class="s" data-zh="可在下方標記為「已熟悉」" data-en="Mark each technique as mastered below"></div></div>
-    </div>
-  </section>
-
-  <section class="hx-row" aria-label="Controls">
-    <div class="hx-lab">Controls</div>
-    <div>
-      <div class="ctl-k" data-zh="選擇速度（動畫即時改變）" data-en="Choose the speed (the animation updates instantly)"></div>
-      <div class="seg" id="levels" role="group">
-        <button data-level="0.6" data-zh="學習 · 慢動作" data-en="Learning · slow motion"></button>
-        <button data-level="1" data-zh="實戰速度" data-en="Fight speed"></button>
+  <section class="work wrap" id="inspector" aria-label="Inspector">
+    <div class="work-l">
+      <div class="panel">
+        <div class="stage-top"><div class="panel-h"><span id="p-title"></span><span id="p-py"></span></div><div class="viewbar">
+            <span class="lab" data-zh="側面 · 灰色＝對手" data-en="SIDE · GREY = OPPONENT"></span>
+            <span class="sp"></span>
+            <button data-side="r" data-zh="正架" data-en="ORTHODOX"></button>
+            <button data-side="l" data-zh="反架" data-en="SOUTHPAW"></button>
+          </div></div>
+        <svg class="stage" id="stage" role="img" aria-label="Animated Muay Thai technique demo"></svg>
+        <div class="player-ctl">
+            <button class="play" id="p-play" aria-pressed="true">❚❚ Pause</button>
+            <button id="p-step" data-zh="下一步 ▸" data-en="Next step ▸"></button>
+            <label class="sr" for="p-scrub" data-zh="進度（拖動會暫停）" data-en="Scrub (dragging pauses)"></label><input type="range" id="p-scrub" min="0" max="1000" value="0" step="1">
+            <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button>
+          </div>
       </div>
-      <div class="ctl-foot"><span id="cur-level"></span><button class="linkbtn" id="reset" data-zh="重設熟練標記" data-en="Reset mastered marks"></button></div>
+      <ol class="steps" id="steps"></ol>
     </div>
-  </section>
-
-  <section class="hx-row" aria-label="Techniques">
-    <div class="hx-lab">01 – 10<span>Techniques</span></div>
-    <div>
+    <div class="work-r">
       <div class="seq-top">
         <h2 data-zh="選擇技術檢視細節（建議依序學習）" data-en="Pick a technique (best learned in order)"></h2>
         <p data-zh="支援點選卡片或鍵盤 ← / → 方向鍵切換" data-en="Click a card or use the ← / → keys"></p>
       </div>
       <div class="grid8 g5" id="cards"></div>
+      <div class="work-ctl" role="group" aria-label="Controls">
+        <div class="ctl-k" data-zh="選擇速度（動畫即時改變）" data-en="Choose the speed (the animation updates instantly)"></div>
+      <div class="seg" id="levels" role="group">
+        <button data-level="0.6" data-zh="學習 · 慢動作" data-en="Learning · slow motion"></button>
+        <button data-level="1" data-zh="實戰速度" data-en="Fight speed"></button>
+      </div>
+      <div class="ctl-foot"><span id="cur-level"></span><button class="linkbtn" id="reset" data-zh="重設熟練標記" data-en="Reset mastered marks"></button></div>
+        <div class="prog"><div class="k" data-zh="技術掌握進度" data-en="Techniques you have mastered"></div><div class="big" id="st-prog">0 / 10</div><div class="s" data-zh="可在下方標記為「已熟悉」" data-en="Mark each technique as mastered below"></div></div>
+      </div>
     </div>
   </section>
 
-  <section class="hx-row" aria-label="Inspector" id="inspector">
-    <div class="hx-lab">Inspector</div>
-    <div class="insp">
-      <div>
-        <div class="tags" id="i-tags"></div>
-        <div class="pre-run" id="i-pre"></div>
-        <h2 class="ttl"><span class="num" id="i-num"></span><span class="zh" id="i-name"></span><span class="en" id="i-en"></span></h2>
-        <div class="specbox">
+  <section class="detail">
+    <div class="wrap">
+      <div class="ttl-row"><div><div class="pre-run" id="i-pre"></div><h2 class="ttl"><span class="num" id="i-num"></span><span class="zh" id="i-name"></span><span class="en" id="i-en"></span></h2><div class="tags" id="i-tags"></div></div><div class="master"><button class="btn" id="i-master"></button><span id="i-master-s"></span></div></div>
+      <div class="specbox">
           <div><div class="k" data-zh="接觸點" data-en="Contact point"></div><div class="v red sm" id="i-spec1"></div></div>
           <div><div class="k" data-zh="目標" data-en="Target"></div><div class="v sm" id="i-spec2"></div></div>
           <div><div class="k" data-zh="練的是什麼" data-en="What it builds"></div><div class="v sm" id="i-spec3"></div></div>
         </div>
-        <div class="para"><div class="h"><span data-zh="動作要領" data-en="How to do it"></span><small>HOW TO</small></div><p data-field="how"></p></div>
-        <div class="para"><div class="h"><span data-zh="常見錯誤" data-en="Common mistakes"></span><small>MISTAKES</small></div><p data-field="mistakes"></p></div>
-        <div class="para"><div class="h"><span data-zh="練習方法" data-en="Drill"></span><small>DRILL</small></div><p data-field="practice"></p></div>
-        <div class="para"><div class="h"><span data-zh="實戰用途" data-en="In a fight"></span><small>WHY</small></div><p data-field="use"></p></div>
-        <div class="master"><button class="btn" id="i-master"></button><span id="i-master-s"></span></div>
-      </div>
-      <div class="side">
-        <div class="panel">
-          <div class="panel-h"><span id="p-title"></span><span id="p-py"></span></div>
-          <div class="viewbar">
-            <span class="lab" data-zh="側面 · 灰色＝對手" data-en="SIDE · GREY = OPPONENT"></span>
-            <span class="sp"></span>
-            <button data-side="r" data-zh="正架" data-en="ORTHODOX"></button>
-            <button data-side="l" data-zh="反架" data-en="SOUTHPAW"></button>
-          </div>
-          <svg class="stage" id="stage" role="img" aria-label="Animated Muay Thai technique demo"></svg>
-          <div class="player-ctl">
-            <button class="play" id="p-play" aria-pressed="true">❚❚ PAUSE</button>
-            <button id="p-step" data-zh="下一步 ▸" data-en="NEXT STEP ▸"></button>
-            <span class="sp"></span>
-            <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button>
-          </div>
-          <ol class="steps" id="steps"></ol>
-        </div>
-        <div class="panel load">
+      <div class="d-grid">
+        <div class="paras"><div class="para"><div class="h"><span data-zh="動作要領" data-en="How to do it"></span><small>HOW TO</small></div><p data-field="how"></p></div><div class="para"><div class="h"><span data-zh="常見錯誤" data-en="Common mistakes"></span><small>MISTAKES</small></div><p data-field="mistakes"></p></div><div class="para"><div class="h"><span data-zh="練習方法" data-en="Drill"></span><small>DRILL</small></div><p data-field="practice"></p></div><div class="para"><div class="h"><span data-zh="實戰用途" data-en="In a fight"></span><small>WHY</small></div><p data-field="use"></p></div></div>
+        <div class="d-side"><div class="panel load">
           <div class="load-h"><span data-zh="此技術訓練重點" data-en="What this technique trains"></span><span data-zh="相對重要度" data-en="Relative importance"></span></div>
           <div id="bars"></div>
-        </div>
+        </div></div>
       </div>
+      <div class="facts" role="group" aria-label="Overview"><div class="stats"><div class="stat"><div class="k" data-zh="攻擊部位" data-en="Striking limbs"></div><div class="big red">8</div><div class="s" data-zh="雙拳 · 雙肘 · 雙膝 · 雙脛" data-en="Fists · elbows · knees · shins"></div></div><div class="stat"><div class="k" data-zh="目前技術接觸點" data-en="Contact point, this technique"></div><div class="big" id="st-contact" style="font-size:20px;padding-top:8px;line-height:1.3"></div><div class="s" id="st-type"></div></div><div class="stat"><div class="k" data-zh="職業賽制" data-en="Pro bout format"></div><div class="big">5 × 3</div><div class="s" data-zh="5 回合 × 3 分鐘（各賽事略有不同）" data-en="5 rounds × 3 minutes (varies by event)"></div></div></div><ol class="limbs">
+        <li><b>2</b><span data-zh="拳 · 前手與後手" data-en="Fists — jab and cross"></span></li>
+        <li><b>2</b><span data-zh="肘 · 近距離" data-en="Elbows — close range"></span></li>
+        <li><b>2</b><span data-zh="膝 · 箍頸中" data-en="Knees — from the clinch"></span></li>
+        <li><b>2</b><span data-zh="脛骨 · 踢與擋" data-en="Shins — kick and check"></span></li>
+      </ol></div>
     </div>
   </section>
 
-  <div class="ad-slot" data-slot="mid" data-label="Advertisement"></div>
-
-  <article class="guide" id="guide"></article>
-
-  <div class="ad-slot" data-slot="bottom" data-label="Advertisement"></div>
+  <div class="wrap">
+    <div class="ad-slot" data-slot="mid" data-label="Advertisement"></div>
+    <article class="guide" id="guide"></article>
+    <div class="ad-slot" data-slot="bottom" data-label="Advertisement"></div>
+  </div>
 </main>
 
 <footer class="kt-foot">
@@ -180,11 +147,11 @@
   </div>
 </footer>
 
-<script src="../../../assets/js/kt-site.js"></script>
-<script src="../../../assets/js/kt-figure.js"></script>
-<script src="../../../assets/js/kt-partner.js"></script>
-<script src="../../../assets/js/kt-lesson.js"></script>
-<script src="muaythai-data.js"></script>
+<script src="../../../assets/js/kt-site.js?v=20261222"></script>
+<script src="../../../assets/js/kt-figure.js?v=20261222"></script>
+<script src="../../../assets/js/kt-partner.js?v=20261222"></script>
+<script src="../../../assets/js/kt-lesson.js?v=20261222"></script>
+<script src="muaythai-data.js?v=20261222"></script>
 <script>
 (function (w) {
   'use strict';

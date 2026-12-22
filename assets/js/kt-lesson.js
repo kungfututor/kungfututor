@@ -60,9 +60,10 @@
 
     /* ---------- player ---------- */
     var player = new w.KTFigure.Player($('stage'), {
-      onstate: function (on) { var b = $('p-play'); if (b) { b.textContent = on ? '❚❚ PAUSE' : '▶ PLAY'; b.setAttribute('aria-pressed', String(on)); } }
+      onstate: function (on) { var b = $('p-play'); if (b) { b.textContent = on ? T('❚❚ 暫停', '❚❚ Pause') : T('▶ 播放', '▶ Play'); b.setAttribute('aria-pressed', String(on)); } }
     });
     player.onstate(player.playing);
+    if ($('p-scrub')) player.bindScrub($('p-scrub'));
     api.player = player;
     if ($('p-play')) $('p-play').addEventListener('click', function () { player.toggle(); });
     $$('[data-speed]').forEach(function (b) {
@@ -137,7 +138,15 @@
           '<span class="ok">✓ ' + T('已熟悉', 'MASTERED') + '</span></button>';
       }).join('');
     }
+    // keep the chosen move in sight inside the scrolling list
+    function showCard() {
+      var c = $('cards'), a = c.querySelector('[aria-pressed="true"]');
+      if (!a || c.scrollHeight <= c.clientHeight) return;
+      var top = a.getBoundingClientRect().top - c.getBoundingClientRect().top;
+      if (top < 0 || top + a.offsetHeight > c.clientHeight) c.scrollTop += top - c.clientHeight / 3;
+    }
     function renderInspector() {
+      showCard();
       var s = cur(), l = st.lang;
       $('i-tags').innerHTML = '<span class="tag red">' + esc(KT.t(s.tags)[0]) + '</span><span class="tag">' + esc(KT.t(s.tags)[1]) + '</span>';
       $('i-pre').textContent = cfg.pre(s, api);
@@ -170,7 +179,7 @@
       stopTimer(false);
       renderTop(); renderCards(); renderInspector();
       try { w.history.replaceState(null, '', '#s=' + (st.idx + 1)); } catch (e) { /* ignore */ }
-      if (scroll) { var r = $('inspector').getBoundingClientRect(); if (r.top > w.innerHeight * 0.6) $('inspector').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      if (scroll) { var r = $('stage').getBoundingClientRect(); if (r.top > w.innerHeight * 0.6 || r.bottom < 160) $('inspector').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     }
 
     /* ---------- stance timer (only if the page has one) ---------- */
