@@ -158,10 +158,17 @@
       { d: 700, p: m({ x: 120, y: 127, t: 10, h: -4, mh: 0, mf: 0, ms: 0, hsN: 'relaxed', hsF: 'relaxed', ftN: 90, ftF: 90, face: 1, fN: { x: 128, y: 211 }, fF: { x: 100, y: 184 }, hN: { x: 152, y: 112 }, hF: { x: 96, y: 150 }, kbN: 1, kbF: 1 }), c: cap('助跑到牆前，眼睛看牆頂', 'Run in, eyes on the top of the wall') },
       { d: 500, p: WPz({ x: 226, y: 110, t: 22, h: -6, hN: { x: 253, y: 30 }, hF: { x: 258, y: 30 }, fN: { x: 246, y: 140 }, fF: { x: 212, y: 160 }, mh: 1, mf: 1 }), c: cap('用主導腳蹬牆起跳，雙手同時伸向牆頂', 'Push off with the dominant foot on the wall and reach for the top with both hands') },
       { d: 600, p: WPz({ x: 233, y: 90, t: 16, h: -6, hN: { x: 260, y: 30 }, hF: { x: 264, y: 30 }, fN: { x: 247, y: 128 }, fF: { x: 247, y: 156 }, mf: 1 }), c: cap('雙腳踩上牆面往上走，手臂用力拉', 'Walk the feet up the wall while the arms pull') },
-      { d: 300, p: WPz({ x: 234, y: 98, t: 26, h: -6, hN: { x: 282, y: 30 }, hF: { x: 288, y: 30 }, fN: { x: 252, y: 78 }, fF: { x: 247, y: 142 }, kbN: -1 }) },
-      { d: 600, p: WPz({ x: 236, y: 82, t: 38, h: -6, hN: { x: 296, y: 30 }, hF: { x: 304, y: 30 }, fN: { x: 256, y: 30 }, fF: { x: 246, y: 108 }, ftN: 50, kbN: -1, ms: 1 }), c: cap('把一隻腳跟勾上牆頂，胸口貼到牆頂', 'Hook one heel over the top and bring the chest to the top of the wall') },
-      { d: 700, p: WPz({ x: 270, y: 22, t: 86, h: -4, hN: { x: 362, y: 24 }, hF: { x: 366, y: 24 }, fN: { x: 206, y: 30 }, fF: { x: 198, y: 42 }, ftN: 70, ftF: 70, ms: 1 }), c: cap('趴在牆頂，把雙腿甩過去', 'Lie on the chest on top and swing the legs over') },
-      { d: 800, p: WPz({ x: 384, y: 108, t: 16, h: 0, hN: { x: 374, y: 30 }, hF: { x: 370, y: 30 }, fN: { x: 376, y: 192 }, fF: { x: 368, y: 196 }, face: -1, mh: 1, ms: 0 }), c: cap('抓著牆頂慢慢放低身體，然後輕輕落地', 'Lower yourself while holding the top, then land softly') }
+      // the heel hook: the leg goes up out to the side, partly towards the viewer, so it is drawn shorter (lgN); the hips hang back under straight arms, then come up over the wall
+      { d: 420, p: WPz({ x: 212, y: 92, t: 4, h: -4, hN: { x: 256, y: 30 }, hF: { x: 262, y: 30 }, fN: { x: 248, y: 108 }, fF: { x: 246, y: 134 }, lgN: 0.46 }) },
+      { d: 520, p: WPz({ x: 205, y: 86, t: 1, h: -4, hN: { x: 256, y: 30 }, hF: { x: 262, y: 30 }, fN: { x: 258, y: 30 }, fF: { x: 246, y: 126 }, ftN: 110, lgN: 0.88, ms: 1 }), c: cap('把一隻腳跟勾上牆頂，胸口貼到牆頂', 'Hook one heel over the top and bring the chest to the top of the wall') },
+      { d: 300, p: WPz({ x: 224, y: 56, t: 10, h: -4, hN: { x: 266, y: 30 }, hF: { x: 272, y: 30 }, fN: { x: 262, y: 30 }, fF: { x: 247, y: 122 }, ftN: 100, lgN: 0.51, ms: 1 }) },
+      { d: 260, p: WPz({ x: 240, y: 18, t: 46, h: -4, hN: { x: 312, y: 28 }, hF: { x: 318, y: 28 }, fN: { x: 265, y: 30 }, fF: { x: 236, y: 104 }, ftN: 60, ftF: 60, lgN: 0.29, ms: 1 }) },
+      { d: 260, p: WPz({ x: 257, y: 14, t: 76, h: -4, hN: { x: 340, y: 24 }, hF: { x: 346, y: 24 }, fN: { x: 250, y: 31 }, fF: { x: 216, y: 76 }, ftN: -20, ftF: 20, lgN: 0.24, ms: 1 }) },
+      { d: 460, p: WPz({ x: 270, y: 22, t: 86, h: -4, hN: { x: 362, y: 24 }, hF: { x: 366, y: 24 }, fN: { x: 206, y: 30 }, fF: { x: 198, y: 42 }, ftN: -60, ftF: -50, ms: 1 }), c: cap('趴在牆頂，把雙腿甩過去', 'Lie on the chest on top and swing the legs over') },
+      // turning over the top: the body swings round (face 1 to -1) with the hands staying on the far edge of the wall
+      { d: 460, p: WPz({ x: 322, y: 52, t: 46, h: 0, hN: { x: 392, y: 28 }, hF: { x: 388, y: 28 }, fN: { x: 330, y: 128 }, fF: { x: 318, y: 130 }, face: 0, mh: 1, ms: 0 }) },
+      { d: 900, p: WPz({ x: 392, y: 118, t: 6, h: 0, hN: { x: 416, y: 30 }, hF: { x: 412, y: 30 }, fN: { x: 396, y: 196 }, fF: { x: 388, y: 199 }, face: -1, mh: 1, ms: 0 }), c: cap('抓著牆頂慢慢放低身體，然後輕輕落地', 'Lower yourself while holding the top, then land softly') },
+      { d: 20, p: WPz({ x: 392, y: 118, t: 6, h: 0, hN: { x: 416, y: 30 }, hF: { x: 412, y: 30 }, fN: { x: 396, y: 196 }, fF: { x: 388, y: 199 }, face: -1, mh: 1, ms: 0 }) }
     ];
   }
   function wallProps(J, c) {
@@ -232,7 +239,7 @@
     if (id === 'fence') return { scale: 0.8, cx: 210, ground: true, ticks: false, advance: 0, labelAt: [340, 34], still: 0.3, frames: fenceClip(), base: FBASE, props: fenceProps };
     if (id === 'bars') return { scale: 0.8, cx: 210, ground: false, advance: RUNG, labelAt: [350, 40], still: 0.3, frames: barClip(), base: { x: R0, y: BY + 114, t: 0, h: 0, hN: { x: R0, y: BY }, hF: { x: R0, y: BY }, tu: 0, tl: -10, bu: 0, bl: -10, ftN: 20, ftF: 20, hsN: 'grip', hsF: 'grip', wN: 0, wF: 0, s: 0, mh: 0, ms: 0, mf: 0 },
       props: function (J, c) { var pr = barProps(J, c), gy = c.gy; pr.back += S.line({ x: 0, y: gy }, { x: 420, y: gy }, C.ink, 2.5); return pr; } };
-    if (id === 'wall') return { scale: 0.8, cx: 210, ground: true, ticks: false, advance: 0, labelAt: [100, 40], still: 0.3, frames: wallClip(), base: m(WB, { x: 120, t: 10, mf: 0, mh: 0, ms: 0 }), props: wallProps };
+    if (id === 'wall') return { scale: 0.8, cx: 210, ground: true, ticks: false, advance: 0, labelAt: [100, 40], still: 0.3, frames: wallClip(), base: m(WB, { lgN: 1, x: 120, t: 10, mf: 0, mh: 0, ms: 0 }), props: wallProps };
     if (id === 'shoot') return { scale: 0.8, cx: 210, ground: true, ticks: false, advance: 0, labelAt: [350, 40], still: 0.3, frames: shootClip(), base: SBASE, props: shootProps };
     return { scale: 0.8, cx: 210, ground: true, advance: 104, labelAt: [350, 40], still: 0.3, frames: runClip(), base: { x: 200, t: 6, h: -4 }, props: function () { return { back: '', front: '', hud: '' }; } };
   }

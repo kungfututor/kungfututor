@@ -69,9 +69,9 @@
       scale: 0.95, base: { x: x }, ticks: false, labelAt: [345, 58], still: 0.55,
       farColor: front ? '#596075' : undefined,
       frames: [
-        { d: 750, p: stand },     // step in
+        { d: 850, p: stand },     // step in
         { d: 1900, p: target },   // hold
-        { d: 750, p: target },    // step out
+        { d: 850, p: target },    // step out
         { d: 600, p: stand }      // rest
       ],
       props: function (J, c) {

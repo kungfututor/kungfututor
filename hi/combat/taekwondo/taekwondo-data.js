@@ -97,7 +97,7 @@
       { d: 160, p: P({ fF: { x: -20, y: 60 }, ftF: 60, ox: OX }) },
       { d: 260, p: P({ face: -1, t: 10, fN: { x: -26, y: 85 }, fF: { x: 6, y: 58 }, ftN: 70, ftF: 60, ox: OX }), c: cap('以前腳為軸快速轉身，後腳離地', 'Spin fast on the lead foot, the rear foot leaving the floor') },
       { d: 200, p: P({ face: -1, t: 30, fN: { x: -22, y: 85 }, ftN: 70, fF: { x: -60, y: -40 }, ftF: 10, ox: OX }), c: cap('腿伸直往後上方甩出', 'Swing the straightening leg up and round behind you') },
-      { d: 180, p: P({ face: -1, t: 48, fN: { x: -18, y: 85 }, ftN: 70, fF: { x: -76, y: -52 }, ftF: -20, ox: OX, ot: 4, oh: 20, hit: 1 }), e: 'out', c: cap('腳跟勾中頭部（轉身踢頭 6 分）', 'Hook the heel across the head (turning head kick: 6 points)') },
+      { d: 320, p: P({ face: -1, t: 48, fN: { x: -18, y: 85 }, ftN: 70, fF: { x: -76, y: -52 }, ftF: -20, ox: OX, ot: 4, oh: 20, hit: 1 }), c: cap('腳跟勾中頭部（轉身踢頭 6 分）', 'Hook the heel across the head (turning head kick: 6 points)') },
       { d: 240, p: P({ face: -1, t: 16, fN: { x: -22, y: 85 }, ftN: 70, fF: { x: -16, y: 40 }, ftF: 60, ox: OX + 10 }), c: cap('收腿', 'Recoil the leg') },
       { d: 320, p: P({ fN: { x: 26, y: 85 }, fF: { x: -55, y: 70 }, ftF: 60, ftN: 70, ox: OX + 10 }), c: cap('腳不落地，繼續轉回正面', 'Keep the foot up and turn back to face them') },
       { d: 220, p: P({ x: X0 + 22, fN: { x: 4, y: 85 }, fF: { x: -48, y: 85 }, ftF: 70, ox: OX + 10 }), c: cap('後腳放回原位', 'Set the rear foot down behind you') },

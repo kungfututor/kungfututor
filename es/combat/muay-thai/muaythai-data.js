@@ -115,7 +115,7 @@
   function liftAfter(F, i, k, d) { var p = F[i].p, q = {}; q[k] = { x: p[k].x, y: p[k].y - 14 }; F.splice(i + 1, 0, { d: d, p: m(p, q) }); }
   function downBefore(F, j, k, d) { var p = F[j].p, q = {}; q[k] = { x: p[k].x, y: p[k].y - 14 }; F.splice(j, 0, { d: d, p: m(p, q) }); }
   liftAfter(CLIPS.teep.frames, 1, 'fN', 160); downBefore(CLIPS.teep.frames, 6, 'fN', 160);   // teep: lift after the weight shift, set down before it
-  liftAfter(CLIPS.knee.frames, 1, 'fF', 120);                                                  // clinch knee: rear foot leaves the floor after loading
+  liftAfter(CLIPS.knee.frames, 1, 'fF', 160);                                                  // clinch knee: rear foot leaves the floor after loading
   liftAfter(CLIPS.check.frames, 1, 'fN', 120);                                                 // check: lead foot comes up as they start the kick
 
   function makeClip(s, view, level, lang) {

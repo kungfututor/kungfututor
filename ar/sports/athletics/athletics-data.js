@@ -68,10 +68,10 @@
   /* ---------- 4. race walking (on the spot) ---------- */
   function walkClip() {
     var T = { t: 2, h: 0 }, A1 = [-36, 42], A2 = [40, 120];
-    return [{ d: 220, p: m(T, legs([24, 24], [-22, -34]), arms(A1, A2), { s: 0, ftN: 118 }), c: cap('前腳腳跟著地時，前腿膝蓋必須伸直', 'The front leg lands heel first with the knee straight') },
-      { d: 220, p: m(T, legs([0, 0], [16, -42]), arms([0, 70], [0, 70]), { s: 20 }), c: cap('前腿一直伸直到身體正上方（垂直）', 'It stays straight until the body passes over it (vertical)') },
-      { d: 220, p: m(T, legs([-22, -34], [24, 24]), arms(A2, A1), { s: 40, ftF: 118 }), c: cap('後腳前腳掌離地前，前腳已經著地：永遠有一腳接觸地面', 'The front foot is down before the back toes leave: always in contact') },
-      { d: 220, p: m(T, legs([16, -42], [0, 0]), arms([0, 70], [0, 70]), { s: 60 }), c: cap('髖部前後轉動拉長步幅，手臂屈肘 90° 快速擺動', 'Hips rotate to lengthen the stride; arms bent at 90° swing quickly') }];
+    return [{ d: 260, p: m(T, legs([24, 24], [-22, -34]), arms(A1, A2), { s: 0, ftN: 118 }), c: cap('前腳腳跟著地時，前腿膝蓋必須伸直', 'The front leg lands heel first with the knee straight') },
+      { d: 260, p: m(T, legs([0, 0], [16, -42]), arms([0, 70], [0, 70]), { s: 20 }), c: cap('前腿一直伸直到身體正上方（垂直）', 'It stays straight until the body passes over it (vertical)') },
+      { d: 260, p: m(T, legs([-22, -34], [24, 24]), arms(A2, A1), { s: 40, ftF: 118 }), c: cap('後腳前腳掌離地前，前腳已經著地：永遠有一腳接觸地面', 'The front foot is down before the back toes leave: always in contact') },
+      { d: 260, p: m(T, legs([16, -42], [0, 0]), arms([0, 70], [0, 70]), { s: 60 }), c: cap('髖部前後轉動拉長步幅，手臂屈肘 90° 快速擺動', 'Hips rotate to lengthen the stride; arms bent at 90° swing quickly') }];
   }
 
   /* ---------- 5. long jump (travels into the pit) ---------- */
@@ -171,7 +171,8 @@
     hurdles: function (F) { F.forEach(function (f, i) { dtl(F, i, { hs: 'relaxed' }); }); dtl(F, 2, { fN: 20 }); dtl(F, 3, { fN: 15 }); },   // lead foot toes pulled up over the hurdle (assumption)
     walk: function (F) {
       F.forEach(function (f, i) { dtl(F, i, { hs: 'relaxed' }); });
-      dtl(F, 0, { fN: 25, fF: -35 }); dtl(F, 2, { fN: -35, fF: 25 }); },                         // caption: "lands heel first" (toes up); the back foot pushes off on its toes
+      dtl(F, 0, { fN: 25, fF: -35 }); dtl(F, 2, { fN: -35, fF: 25 }); dtl(F, 1, { fN: 0, fF: 0 }); dtl(F, 3, { fN: 0, fF: 0 }); },   // (every frame names its foot angles: a missing one kept the last angle and then snapped)
+                         // caption: "lands heel first" (toes up); the back foot pushes off on its toes
     longjump: function (F) { dtl(F, 5, { fN: 25, fF: 25 }); dtl(F, 6, { fN: 25, fF: 25 }); dtl(F, 7, { fN: 25, fF: 25 }); },   // caption: "heels touch first" in the sand
     triplejump: function (F) { dtl(F, 6, { fN: 25, fF: 25 }); dtl(F, 7, { fN: 25, fF: 25 }); dtl(F, 8, { fN: 25, fF: 25 }); },
     highjump: function (F) { F.forEach(function (f, i) { dtl(F, i, { hs: 'relaxed' }); }); },
@@ -197,7 +198,7 @@
     var scale = s.id === 'triplejump' ? 0.62 : s.id === 'highjump' ? 0.72 : abs ? 0.85 : 0.78;
     return {
       scale: scale, base: { x: abs ? 200 : onSpot ? 200 : 40 }, cx: abs ? 200 : 210, ticks: onSpot, ground: onSpot ? undefined : false,
-      advance: onSpot ? (s.id === 'sprint' ? 104 : 80) : 0, labelAt: [350, 34], still: 0.3, frames: F,
+      advance: onSpot ? (s.id === 'sprint' ? 104 : 80) : 0, labelAt: [350, 34], still: 0.3, frames: F, freeHands: s.id === 'start',
       props: function (J, c) {
         var sc = c.scale, gy = c.gy, back = '', fr = '', hud = '';
         var cx = abs ? 200 : 210;

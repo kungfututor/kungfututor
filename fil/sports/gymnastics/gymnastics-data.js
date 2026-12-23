@@ -220,7 +220,7 @@
     ],
     handstand: [
       { d: 600, p: stand(HS - 110, UP), c: cap('站直，手臂上舉夾住耳朵', 'Stand tall, arms up by the ears') },
-      { d: 500, p: lunge(HS - 110), c: cap('前腳踏出成弓步，身體與手臂成一直線', 'Step into a lunge, body and arms in one line') },
+      { d: 500, p: lunge(HS - 110), c: cap('前腳踏出成弓步，身體與手臂成一直線', 'Step into a lunge, body and arms in one line'), out: { ftF: 450 } },
       { d: 300, p: tipOver() },
       { d: 200, p: kickUp(150, 300, 215) },
       { d: 200, p: kickUp(168, 272, 165) },
@@ -229,7 +229,7 @@
       { d: 450, p: handstand(70) },
       { d: 200, p: kickUp(168, 272, 165) },
       { d: 200, p: kickUp(150, 300, 215) },
-      { d: 300, p: tipOver() },
+      { d: 460, p: tipOver(), out: { ftF: -80 } },
       { d: 600, p: lunge(HS - 110), c: cap('一腳一腳落回弓步', 'Step down one leg at a time into the lunge') }
     ],
     bridge: [
@@ -368,7 +368,7 @@
     var F = CLIPS[s.id], pace = level < 1 ? 1.5 : 1;
     return {
       scale: 0.85, base: { x: X, y: 124 }, cx: X, ticks: false, labelAt: [350, 34], still: 0.45, trail: null,
-      frames: F.map(function (f) { return { d: Math.round(f.d * pace), p: f.p, e: f.e, c: f.c }; }),
+      frames: F.map(function (f) { return { d: Math.round(f.d * pace), p: f.p, e: f.e, c: f.c, out: f.out }; }),
       props: function (J, c) {
         var sx = function (x) { return X + (x - X) * c.scale; };
         var back = S.rect(sx(40), c.gy - 4, sx(390) - sx(40), 4, '#9FC9B6');      // the mat

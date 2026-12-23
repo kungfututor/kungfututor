@@ -368,6 +368,7 @@ var viewSet = false;
 function loadMove(m) {
   cur = m;
   var mode = m.mode || 'side';
+  OPT.frontFeet = !m.golf;   // (golf was tuned with the older foot rule: with the new one the lead foot slides 1-3 cm in Setup and Chip)
   if (mode !== 'front') { clip = build(m, 'side'); sideP.load(clip); }
   if (mode !== 'side') { var fc = build(m, 'front'); frontP.load(fc); if (mode === 'front') { clip = fc; } }
   x0 = mode === 'front' ? 0 : solveAt(sideP, 0, true).J.hip.x;

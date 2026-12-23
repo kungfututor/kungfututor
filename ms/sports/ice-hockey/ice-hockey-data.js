@@ -275,7 +275,7 @@
   /* ---------- 3. wrist shot ---------- */
   function wristClip() {
     function pose(tag, hx, Hx, ap, gl, o, q, Hh, kk) {
-      var st = { Hx: Hx, Hh: Hh || 0, gl: gl, ap: ap, k: kk };
+      var st = { Hx: Hx, Hh: Hh || 0, gl: gl, ap: ap, k: kk || 1 };   // (k written out in every pose, so the stick shortens step by step instead of all at once)
       return hk(m({ tag: tag, hip: [hx, 'sit', 0.84, 'b'], n: flat(hx + 12), f: flat(hx - 10), t: 34, hd: -22 }, o || {}), st, q);
     }
     var a = pose('ws1', 206, 172, -38, 40, { n: flat(226), f: flat(196) }, { pk: 1, pd: 3 });

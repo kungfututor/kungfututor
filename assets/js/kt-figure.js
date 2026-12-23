@@ -64,6 +64,27 @@
     return out;
   }
 
+  // `freeHands` (per clip): a hand placed on a spot (hN / hF) in one frame and swung by angles in the next. The spot used to be kept
+  // to the end of the step and then the arm snapped to its new angles; now the arm leaves the spot (or reaches for it) all the way.
+  function freeHands(fr) {
+    fr.forEach(function (f, i) {
+      var b = fr[(i + 1) % fr.length].p, a = f.o || f.p, o = null, abs = typeof a.y === 'number', hip = { x: a.x, y: abs ? a.y : 0 }, sh = P(hip, DIM.torso, 180 - a.t);
+      function near(v, to) { return typeof to === 'number' ? v - 360 * Math.round((v - to) / 360) : v; }
+      [['hN', 'su', 'sl'], ['hF', 'fu', 'fl']].forEach(function (k) {
+        if (!!a[k[0]] === !!b[k[0]]) return;
+        if (!o) { o = {}; for (var q in a) o[q] = a[q]; }
+        if (a[k[0]]) {
+          var r = ik(sh, abs ? a[k[0]] : { x: hip.x + a[k[0]].x, y: hip.y + a[k[0]].y }, DIM.upper, DIM.fore, -1);
+          delete o[k[0]]; o[k[1]] = near(r[0], b[k[1]]); o[k[2]] = near(r[1], b[k[2]]);
+        } else {
+          var h = P(P(sh, DIM.upper, a[k[1]]), DIM.fore, a[k[2]]);
+          o[k[0]] = abs ? h : { x: h.x - hip.x, y: h.y - hip.y };
+        }
+      });
+      if (o) f.o = o;
+    });
+  }
+
   function solve(p, o) {
     var abs = typeof p.y === 'number';
     var hip = { x: p.x, y: abs ? p.y : 0 };
@@ -84,16 +105,21 @@
     }
     // lT = apparent thigh length (front view foreshortening), kb = knee bend side (+1 forward/out to +x, -1 to -x)
     var LT = DIM.thigh * (typeof p.lT === 'number' ? p.lT : 1);
-    function leg(base, u, l, tg, ft, kb) {
-      if (tg) { var r = ik(base, T(tg), LT, DIM.shin, kb || 1); u = r[0]; l = r[1]; }
-      var k = P(base, LT, u), a = P(k, DIM.shin, l);
+    // lgN / lgF = apparent length of the whole near / far leg when it points partly at the viewer (a leg hooked out to the side)
+    function leg(base, u, l, tg, ft, kb, lg) {
+      var g = typeof lg === 'number' ? lg : 1, L1 = LT * g, L2 = DIM.shin * g;
+      if (tg) { var r = ik(base, T(tg), L1, L2, kb || 1); u = r[0]; l = r[1]; }
+      var k = P(base, L1, u), a = P(k, L2, l);
       // the ankle only bends so far: toes down about 60 deg, toes up about 40 deg from the shin's right angle (clip.ankleClamp = false turns this off)
       var fa = typeof ft === 'number' ? ft : l + 90;
-      if (!o || o.ankleClamp !== false) { var dl = fa - (l + 90); dl -= 360 * Math.round(dl / 360); fa = l + 90 + (dl < -60 ? -60 : dl > 40 ? 40 : dl); }
+      // seen from the front a foot can point to either side (or at the viewer, drawn downwards): it may turn up to 130 deg from the shin's line both ways
+      // (o.frontFeet = false: the 3D Lab's golf moves, tuned with the feet held to the side-view ankle, keep that)
+      if (p.hw && !(o && o.frontFeet === false)) { var df = fa - l; df -= 360 * Math.round(df / 360); fa = l + (df < -130 ? -130 : df > 130 ? 130 : df); }
+      else if (!o || o.ankleClamp !== false) { var dl = fa - (l + 90); dl -= 360 * Math.round(dl / 360); fa = l + 90 + (dl < -60 ? -60 : dl > 40 ? 40 : dl); }
       return { k: k, a: a, t: P(a, DIM.foot, fa) };
     }
     var aN = arm(shN, p.su, p.sl, p.hN, p.laN, p.luN), aF = arm(shF, p.fu, p.fl, p.hF, p.laF, p.luF);
-    var lN = leg(hipN, p.tu, p.tl, p.fN, p.ftN, p.kbN), lF = leg(hipF, p.bu, p.bl, p.fF, p.ftF, p.kbF);
+    var lN = leg(hipN, p.tu, p.tl, p.fN, p.ftN, p.kbN, p.lgN), lF = leg(hipF, p.bu, p.bl, p.fF, p.ftF, p.kbF, p.lgF);
     // A foot standing on its toes (heel raised) has those toes ON the floor, never under it. Poses written with the raised-heel
     // ankle at the flat foot's height pushed the toes below the floor line, and placing the figure on its lowest point then
     // lifted the flat foot off the ground instead. So when the other foot is flat on the floor and this one's toes dip below
@@ -413,8 +439,14 @@
       var p = {}, q;
       for (q in base) p[q] = base[q];
       for (q in fr.p) p[q] = fr.p[q];
-      return { d: fr.d || 400, e: EASE[fr.e || 'io'], p: p };
+      // a partner pose that does not name the far shin (olf) gets its standing value here (leg straight when it is behind); otherwise it would borrow the shin of the
+      // next pose that does (lying on the mat) and stand with the knee bent forwards
+      if (typeof p.ol === 'number' && typeof p.olf !== 'number') p.olf = p.ol > 0 ? p.ol : p.ol * 0.6;
+      var o = null;                                          // `out`: the same pose written another way for the way out of this frame (e.g. lying as -88 instead of 272)
+      if (fr.out) { o = {}; for (q in p) o[q] = p[q]; for (q in fr.out) o[q] = fr.out[q]; }
+      return { d: fr.d || 400, e: EASE[fr.e || 'io'], p: p, o: o };
     });
+    if (clip.freeHands) freeHands(this.frames);
     this.total = this.frames.reduce(function (a, b) { return a + b.d; }, 0);
     this.clip = clip;
     this.opt = { groundY: clip.groundY || 214, scale: clip.scale || 0.8, cx: clip.cx || base.x, ankleClamp: clip.ankleClamp };
@@ -451,7 +483,7 @@
     var cyc = Math.floor(time / total), tt = time - cyc * total, i = 0, acc = 0;
     while (i < n - 1 && acc + fr[i].d <= tt) { acc += fr[i].d; i++; }
     var k = fr[i].e(Math.min(1, (tt - acc) / fr[i].d));
-    var a = fr[i].p, b = fr[(i + 1) % n].p;
+    var a = fr[i].o || fr[i].p, b = fr[(i + 1) % n].p;
     if (i === n - 1 && this.advance) { var c = {}; for (var q in b) c[q] = b[q]; c.s = b.s + this.advance; b = c; }
     var pose = lerpPose(a, b, k);
     return { pose: pose, seg: i, k: k, cycle: cyc, sWorld: cyc * this.advance + pose.s, phase: tt / total };

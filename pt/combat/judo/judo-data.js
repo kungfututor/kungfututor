@@ -75,9 +75,10 @@
       { d: 700, p: P({ x: X0 + 4 }), c: cap('雙方組手', 'Both gripping') },
       { d: 360, p: P({ x: X0 + 18, t: 4, su: 60, sl: 82, fu: 66, fl: 80, ox: 222, ot: 14, oh: 8 }), c: cap('拉袖讓對方往前，重心落在腳尖', 'Pull the sleeve to bring them forward onto their toes') },
       { d: 460, p: P({ face: -1, x: X0 + 58, t: 22, fN: { x: 16, y: 64 }, fF: { x: -16, y: 64 }, su: -50, sl: -45, fu: 70, fl: 86, ox: 216, ot: 34, oh: 10, ola: 20, olb: 10, ol: 10 }), c: cap('轉身踏進，背貼對方，膝彎下讓臀部低於對方腰帶，手臂抱住對方的腰', 'Turn in with your back to them, knees bent so your hips are below their belt, and wrap your arm round their waist') },
-      { d: 340, p: P({ face: -1, x: X0 + 58, t: 60, h: -10, fN: { x: 16, y: 80 }, fF: { x: -16, y: 80 }, su: -20, sl: -10, fu: 40, fl: 45, ox: 210, ot: 86, oh: 4, ola: -60, olb: -70, ol: 60, oa1: 120, oa2: 140, olift: 36, hit: 1 }), e: 'out', c: cap('伸直雙腿，用臀部把對方抬起，同時拉袖', 'Straighten the legs to lift them on your hip while you pull the sleeve') },
-      { d: 300, p: P({ face: -1, x: X0 + 58, t: 50, h: -6, fN: { x: 16, y: 80 }, fF: { x: -16, y: 80 }, su: 10, sl: 15, fu: 30, fl: 35, ox: 178, ot: 176, oh: 0, ola: -160, olb: -160, ol: 160, oa1: 160, oa2: 170, ob1: 150, ob2: 160, olift: 40 }), c: cap('對方從你的臀部上翻過去', 'They roll over your hip') },
-      { d: 900, p: P({ face: -1, x: X0 + 58, t: 22, fN: { x: 18, y: 80 }, fF: { x: -16, y: 80 }, su: 30, sl: 35, fu: 40, fl: 45, ox: 118, ot: 272, oh: 0, ola: -272, olb: -268, ol: 272, oa1: 170, oa2: 175, ob1: 165, ob2: 172, olift: 0 }), c: cap('對方背部著地在你腳前，你拉住袖子', 'They land on their back in front of your feet; you keep hold of the sleeve') }
+      { d: 340, p: P({ face: -1, x: X0 + 58, t: 60, h: -10, fN: { x: 16, y: 80 }, fF: { x: -16, y: 80 }, su: -20, sl: -10, fu: 40, fl: 45, ox: 210, ot: 86, oh: 4, ola: -60, olb: -70, ol: 60, olf: 70, oa1: 120, oa2: 140, olift: 36, hit: 1 }), e: 'out', c: cap('伸直雙腿，用臀部把對方抬起，同時拉袖', 'Straighten the legs to lift them on your hip while you pull the sleeve') },
+      { d: 300, p: P({ face: -1, x: X0 + 58, t: 50, h: -6, fN: { x: 16, y: 80 }, fF: { x: -16, y: 80 }, su: 10, sl: 15, fu: 30, fl: 35, ox: 178, ot: 176, oh: 0, ola: -160, olb: -160, ol: 160, olf: 160, oa1: 160, oa2: 170, ob1: 150, ob2: 160, olift: 40 }), c: cap('對方從你的臀部上翻過去', 'They roll over your hip') },
+      // (out: the same lying pose written as -88 instead of 272, so they sit up from the mat instead of rolling back over with the head through the floor)
+      { d: 900, p: P({ face: -1, x: X0 + 58, t: 22, fN: { x: 18, y: 80 }, fF: { x: -16, y: 80 }, su: 30, sl: 35, fu: 40, fl: 45, ox: 118, ot: 272, oh: 0, ola: -272, olb: -268, ol: 272, olf: 268, oa1: 170, oa2: 175, ob1: 165, ob2: 172, olift: 0 }), c: cap('對方背部著地在你腳前，你拉住袖子', 'They land on their back in front of your feet; you keep hold of the sleeve'), out: { ot: -88, ola: 88, olb: 92, ol: -88, olf: -92 } }
     ] },
     kesa: { hit: null, trail: 'sh', frames: [
       { d: 800, p: ab(DOWN, { ox: 196, x: 222, y: 200, t: 24, fN: { x: 296, y: 209 }, fF: { x: 128, y: 209 }, ftN: 90, ftF: -90, kbN: 1, kbF: -1, su: 60, sl: 110, fu: 40, fl: 80, oa1: 150, oa2: 120 }), c: cap('對方仰躺，你緊貼對方身側坐下，面向對方的頭', 'They are on their back; sit tight against their side, facing their head') },
@@ -126,7 +127,7 @@
     return {
       scale: 0.88, base: { x: X0 }, cx: X0, ticks: false, labelAt: [292, 26], still: 0.5,
       trail: src.trail || null,
-      frames: src.frames.map(function (f) { return { d: Math.round(f.d * pace), p: f.p, e: f.e, c: f.c }; }),
+      frames: src.frames.map(function (f) { return { d: Math.round(f.d * pace), p: f.p, e: f.e, c: f.c, out: f.out }; }),
       props: function (J, c) {
         var sc = c.scale;
         var o = KP.draw(J, c, { cx: X0 }), back = o.svg + jacket(o.O, '#fff', sc, EDGE), fr = '', hud = '';

@@ -127,8 +127,10 @@
   var T_BS = [[0.00, 270, 270], [0.10, 300, 290], [0.20, 340, 300], [0.32, 410, 320], [0.44, 435, 390], [0.54, 450, 440],
     [0.62, 480, 480], [0.78, 540, 540], [0.90, 590, 590], [1.00, 630, 630]];
   var BS_N = 24, BS_HX = 212, BS_HY = 148;
+  // (the forearm goes round with the arm, so each lap adds a full turn to it too; without it the forearm spun back a whole turn as the hand went in)
+  function bsArm(x) { var r = tabU(T_BS, x, 360); r.sl += 360 * Math.floor(x + 1e-9); return r; }
   function backPose(k) {
-    var ph = k / BS_N, A = tabU(T_BS, ph, 360), B = tabU(T_BS, ph + 0.5, 360), th = 2 * Math.PI * 3 * ph;
+    var ph = k / BS_N, A = bsArm(ph), B = bsArm(ph + 0.5), th = 2 * Math.PI * 3 * ph;
     var rec = function (x) { x = x - Math.floor(x); return x >= 0.58; };
     return kick(th, 1, {
       x: BS_HX, y: BS_HY, t: -90, h: 0, face: -1, su: A.su, sl: A.sl, fu: B.su, fl: B.sl,

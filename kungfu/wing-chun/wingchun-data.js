@@ -36,7 +36,7 @@
             { d: 600, p: m(FR_STAND, FR_FISTS, { lT: 0.85, tu: -2, tl: 2, bu: 2, bl: -2 }), c: cap('雙拳收於胸側，屈膝下沉', 'Fists to the sides of the chest, bend the knees and sink') },
             { d: 500, p: m(FR_STAND, FR_FISTS, { lT: 0.8, tu: -3, tl: 7, bu: 3, bl: -7, ftN: 90, ftF: -90 }), c: cap('以腳跟為軸，腳尖向外打開', 'Pivot on the heels: toes turn out') },
             { d: 2000, p: m(FRONT, FR_FISTS), c: cap('以腳掌為軸，腳跟向外 → 內八字；膝微向內鉗，坐胯，重心平均', 'Pivot on the balls: heels turn out → toes in; knees gently in, hips tucked, weight even') },
-            { d: 700, p: m(FRONT, FR_FISTS) }
+            { d: 900, p: m(FRONT, FR_FISTS) }
           ], strike: null },
           side: { frames: [
             { d: 600, p: m(SIDE, { fN: { x: 2, y: 87 }, fF: { x: -2, y: 87 }, su: 4, sl: 6, fu: -4, fl: -2 }), c: cap('並步站立', 'Stand with feet together') },

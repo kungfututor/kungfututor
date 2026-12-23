@@ -76,7 +76,7 @@
     var X = 140;
     return hold([{ d: 500, p: m({ x: X, t: 4, h: 0, bg: 1, bv: 1 }, legs([-8, -10], [12, 6]), arms([22, 128], [30, 120])), c: cap('側身對準目標，球在手套裡、雙手在胸前', 'Side-on to the target, ball in the glove, hands together at the chest') },
       { d: 380, p: m({ x: X + 6, t: 0, h: 0, bn: 1, bv: 1 }, legs([-16, -22], [36, 12]), arms([-100, -92], [90, 92])), c: cap('手套那一側的腳往目標跨出；投球手往後伸，手套指向目標', 'Step at the target with the glove-side foot; the throwing arm swings back, the glove points at the target') },
-      { d: 220, p: m({ x: X + 14, t: 6, h: -2, face: 0.8, bn: 1, bv: 1 }, legs([-22, -36], [30, 6]), arms([-94, 176], [70, 120])), c: cap('手臂舉成「L」形：手肘與肩同高，球在上方', 'Arm up in an L: elbow at shoulder height, ball above it') },
+      { d: 220, p: m({ x: X + 14, t: 6, h: -2, face: 0.8, bn: 1, bv: 1 }, legs([-22, -36], [30, 6]), arms([-94, 176], [70, 120])), c: cap('手臂舉成「L」形：手肘與肩同高，球在上方', 'Arm up in an L: elbow at shoulder height, ball above it'), out: { su: 266 } },
       { d: 160, p: m({ x: X + 22, t: 24, h: -6, bv: 1, bn: 1 }, legs([-34, -54], [26, 0]), arms([150, 116], [20, 140])), c: cap('手肘帶動、在頭的前方出手，手套收回胸前', 'Elbow leads and the ball leaves the hand out in front of the head; the glove tucks to the chest') },
       { d: 700, p: m({ x: X + 26, t: 40, h: -8, bx: 470, bh: 140, bv: 1 }, legs([-52, -70], [28, -4]), arms([24, 26], [10, 130])), c: cap('隨揮：手臂往下收到對側膝蓋外，後腳往前帶', 'Follow through: the arm finishes down past the opposite knee and the back leg comes through') }], 60);
   }
@@ -88,7 +88,7 @@
     return hold([{ d: 500, p: m({ x: X, t: 2, h: 0, bg: 1, bv: 1 }, legs([-4, -6], [8, 4]), arms([22, 128], [30, 120])), c: cap('側身站在投手板上，球藏在手套裡', 'Side-on with the pivot foot on the rubber, ball hidden in the glove') },
       { d: 420, p: m({ x: X, t: -4, h: 0, bg: 1, bv: 1 }, legs([-2, -8], [84, -6]), arms([22, 128], [30, 120])), c: cap('抬腿：前膝抬高，身體保持直立、平衡', 'Leg lift: raise the front knee, stay tall and balanced') },
       { d: 300, p: m({ x: X + 16, t: 4, h: -2, bn: 1, bv: 1 }, legs([-24, -36], [56, 22]), arms([-70, -100], [90, 96])), c: cap('朝本壘跨步，雙手分開：投球手往下往後，手套指向本壘', 'Stride towards home plate and break the hands: throwing hand down and back, glove pointing at the plate') },
-      { d: 200, p: m({ x: X + 30, t: 8, h: -2, face: 0.75, bn: 1, bv: 1 }, legs([-36, -48], [40, 8]), arms([-96, 176], [76, 116])), c: cap('前腳落地時手臂已舉起，手肘與肩同高', 'As the front foot lands the arm is up, elbow at shoulder height') },
+      { d: 200, p: m({ x: X + 30, t: 8, h: -2, face: 0.75, bn: 1, bv: 1 }, legs([-36, -48], [40, 8]), arms([-96, 176], [76, 116])), c: cap('前腳落地時手臂已舉起，手肘與肩同高', 'As the front foot lands the arm is up, elbow at shoulder height'), out: { su: 264 } },
       { d: 150, p: m({ x: X + 40, t: 30, h: -6, bn: 1, bv: 1 }, legs([-48, -66], [26, 0]), arms([152, 118], [16, 140])), c: cap('髖、肩依序轉動，在身體前方出手', 'Hips then shoulders turn, and the ball is released out in front') },
       { d: 700, p: m({ x: X + 44, t: 46, h: -8, bx: 480, bh: 130, bv: 1 }, legs([-64, -84], [30, -10]), arms([22, 24], [10, 130])), c: cap('隨揮：手臂收到對側膝外，後腳跟上，準備接球', 'Follow-through: the arm finishes past the opposite knee and the back leg comes round, ready to field') }], 60);
   }
