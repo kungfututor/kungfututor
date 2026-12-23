@@ -192,7 +192,7 @@
     return {
       scale: SCALE, base: { x: X0 }, cx: X0, ticks: false, labelAt: [352, 34], still: 0.35,
       farColor: isSide ? undefined : '#5D6475',
-      trail: isSide ? null : 'ch', frames: frames,
+      trail: isSide ? null : 'ch', frames: frames, steps: false,      // the feet of a golf swing roll and turn on their spot
       props: function (J, c) {
         var p = c.pose, sc = c.scale, back = '', fr = '', hud = '';
         var g = J.hN, head = { x: g.x + p.cl * sc * Math.sin(p.ca * D2R), y: g.y + p.cl * sc * Math.cos(p.ca * D2R) };

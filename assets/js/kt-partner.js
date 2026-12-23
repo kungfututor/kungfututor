@@ -31,14 +31,20 @@
     return { e: e1.y > e2.y ? e1 : e2, h: { x: sh.x + ux * d, y: sh.y + uy * d } };
   }
 
+  // the partner's keys as a pose for the solver (face -1: the partner is drawn turned round); ofN, ofF ... are the feet while the player makes the partner step
+  function pose(p) {
+    var q = { x: p.ox, t: p.ot, h: p.oh, su: p.oa1, sl: p.oa2, fu: p.ob1, fl: p.ob2,
+      tu: p.ola, tl: p.olb, bu: -p.ol, bl: typeof p.olf === 'number' ? -p.olf : p.ol > 0 ? -p.ol : -p.ol * 0.6, lift: p.olift || 0, face: -1 };
+    if (p.ofN) { q.fN = p.ofN; q.fF = p.ofF; q.ftN = p.oftN; q.ftF = p.oftF; q.kbN = p.okbN; q.kbF = p.okbF; }
+    return q;
+  }
+
   // J: main figure joints (screen); c: player ctx; opt: { cx, grab }
   function draw(J, c, opt) {
     var p = c.pose, sc = c.scale;
-    var q = { x: p.ox, t: p.ot, h: p.oh, su: p.oa1, sl: p.oa2, fu: p.ob1, fl: p.ob2,
-      tu: p.ola, tl: p.olb, bu: -p.ol, bl: typeof p.olf === 'number' ? -p.olf : p.ol > 0 ? -p.ol : -p.ol * 0.6, lift: p.olift || 0 };
+    var q = pose(p);
     var O = F.solve(q, { groundY: c.gy, scale: sc, cx: opt.cx });
-    var X = O.hip.x;
-    for (var n in O) O[n] = { x: 2 * X - O[n].x, y: O[n].y };      // turn to face the main figure
+    // (solved with face -1, so already turned to face the main figure)
     var hand = O.hN, elbow = O.eN;
     if (opt.grab && p.g > 0.02) {
       var want = S.mid(O.hN, J[opt.grab], Math.min(1, p.g));
@@ -59,5 +65,5 @@
     return S.circle(pt, 5 + 9 * k, 'none', S.col.red, 2.5, ' opacity="' + Math.min(1, k) + '"') + S.circle(pt, 5, S.col.red, '#fff', 1.5);
   }
 
-  w.KTPartner = { base: base, draw: draw, hit: hit, reach: reach };
+  w.KTPartner = { base: base, draw: draw, pose: pose, hit: hit, reach: reach };
 })(window);

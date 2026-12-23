@@ -81,7 +81,7 @@
     // (sprawled on, the shooter is flattened: both knees on the mat, hips sunk back, chest low — your weight is on their back)
     sprawl: { hit: null, trail: 'hip', frames: [
       { d: 700, p: P({ ox: 236 }), c: cap('站架，看對方的髖部', 'Stance; watch their hips') },
-      { d: 220, p: P({ ox: 206, ot: 55, oh: -20, oa1: 62, oa2: 50, ob1: 58, ob2: 46, ola: 70, olb: 0 }), c: cap('對方低身衝向你的腳', 'They shoot low for your legs') },
+      { d: 220, steps: false, p: P({ ox: 206, ot: 55, oh: -20, oa1: 62, oa2: 50, ob1: 58, ob2: 46, ola: 70, olb: 0 }), c: cap('對方低身衝向你的腳', 'They shoot low for your legs') },
       { d: 260, p: P({ t: 78, h: -30, fN: { x: -62, y: 36 }, fF: { x: -72, y: 38 }, ftN: 10, ftF: 10, su: 40, sl: 70, fu: 35, fl: 75, ox: 212, ot: 80, oh: -10, oa1: 62, oa2: 50, ob1: 58, ob2: 46, ola: 60, olb: -90, ol: -60, olf: 90 }), e: 'out', c: cap('雙腳往後甩、髖部壓下，用體重壓在對方背上', 'Throw the legs back and drop the hips, putting your weight on their back') },
       { d: 700, p: P({ t: 78, h: -30, fN: { x: -62, y: 36 }, fF: { x: -72, y: 38 }, ftN: 10, ftF: 10, su: 40, sl: 70, fu: 35, fl: 75, ox: 212, ot: 80, oh: -10, oa1: 62, oa2: 50, ob1: 58, ob2: 46, ola: 60, olb: -90, ol: -60, olf: 90 }), c: cap('雙手壓住對方頭與肩，不讓對方抓到腳', 'Hands push down on their head and shoulders so they can\'t reach your legs') },
       { d: 600, p: P({ ox: 240 }), c: cap('站起來回到站架', 'Get back up to your stance') }
@@ -134,7 +134,7 @@
     return {
       scale: 0.88, base: { x: X0 }, cx: X0, ticks: false, labelAt: [350, 28], still: 0.5,
       trail: src.trail || null,
-      frames: src.frames.map(function (f) { return { d: Math.round(f.d * pace), p: f.p, e: f.e, c: f.c }; }),
+      frames: src.frames.map(function (f) { return { d: Math.round(f.d * pace), p: f.p, e: f.e, c: f.c, steps: f.steps }; }),
       props: function (J, c) {
         var o = KP.draw(J, c, { cx: X0, wraps: true }), fr = '', hud = '', sc = c.scale;
         fr += S.circle(J.hF, 5 * sc, '#4A505E', '#fff', 1.2) + S.circle(J.hN, 5 * sc, C.ink, '#fff', 1.2);   // MMA gloves

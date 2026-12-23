@@ -116,7 +116,7 @@
     return {
       scale: front ? 1 : 0.95, base: { x: front ? 205 : 175 }, ticks: false, labelAt: [345, 52], still: 0.45,
       farColor: front ? '#596075' : undefined,
-      trail: cl.trail, frames: cl.frames,
+      trail: cl.trail, frames: cl.frames, steps: s.id === LIST[0].id ? false : undefined,      // the basic stance opens and closes by turning on heels and toes, not by stepping
       props: function (J, c) {
         var fr = '', bk = '', hud = '';
         if (GUIDE.on) {

@@ -339,8 +339,8 @@ function hiddenSvg() {
   document.body.appendChild(el);
   return el;
 }
-var sideP = new KTFigure.Player(hiddenSvg(), { autoplay: false });
-var frontP = new KTFigure.Player(hiddenSvg(), { autoplay: false });
+var sideP = new KTFigure.Player(hiddenSvg(), { autoplay: false, steps: false });
+var frontP = new KTFigure.Player(hiddenSvg(), { autoplay: false, steps: false });
 var cur = null, clip = null, x0 = 0, xf0 = 0, OPT = { groundY: FLOOR + 3, scale: 1, cx: 0 }, GOLFREF = null;
 var KTFigure_BASE = { x: 200, lift: 0, t: 0, h: 0, su: 8, sl: 14, fu: -8, fl: -2, tu: 3, tl: 0, bu: -3, bl: 0 };
 
@@ -3853,8 +3853,8 @@ function sparPrep(f, m, c) {
   if (!S) {
     var mm = m, mode = m.mode || 'side', sp = null, fp = null, cl;
     if (c) { mm = {}; for (var o in m) mm[o] = m[o]; mm.mode = 'side'; delete mm.gait; delete mm.gaitOnly; mode = 'side'; }
-    if (mode !== 'front') { cl = c || build(mm, 'side'); sp = new KTFigure.Player(hiddenSvg(), { autoplay: false }); sp.load(cl); }
-    if (mode !== 'side') { var fc = build(mm, 'front'); fp = new KTFigure.Player(hiddenSvg(), { autoplay: false }); fp.load(fc); if (mode === 'front') cl = fc; }
+    if (mode !== 'front') { cl = c || build(mm, 'side'); sp = new KTFigure.Player(hiddenSvg(), { autoplay: false, steps: false }); sp.load(cl); }
+    if (mode !== 'side') { var fc = build(mm, 'front'); fp = new KTFigure.Player(hiddenSvg(), { autoplay: false, steps: false }); fp.load(fc); if (mode === 'front') cl = fc; }
     S = { move: mm, clip: cl, sideP: sp || fp, frontP: fp, x0: mode === 'front' ? 0 : solveAt(sp, 0, true).J.hip.x, total: (mode === 'front' ? fp : sp).total, mode: mode };
     sparBind({ move: mm, clip: cl, sideP: S.sideP, frontP: fp, x0: S.x0, gait: null, avatar: f.avatar, flip: f.flip }); planGait(); S.gait = GAIT;
     SPAR_CACHE[k] = S;

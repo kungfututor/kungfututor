@@ -224,7 +224,7 @@
 
   // 08 Wall balls — squat below parallel, throw to target, catch
   CLIPS.wallball = {
-    scale: 0.56, base: { x: 160 }, labelAt: [90, 50], still: 0.4,
+    scale: 0.56, base: { x: 160 }, labelAt: [90, 50], still: 0.4, travel: [0, -25, 0],      // (in the squat the hips go back; the feet stay on their spot)
     frames: [
       { d: 300, p: { t: 2, su: 24, sl: 166, fu: 20, fl: 160, ballIn: 1 } },
       { d: 360, p: { t: 34, h: -16, su: 46, sl: 176, fu: 40, fl: 170, tu: 102, tl: -24, bu: 98, bl: -24, ballIn: 1 } },

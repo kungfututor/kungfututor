@@ -153,6 +153,117 @@
     return J;
   }
 
+  /* ---- steps: a foot that stands on the floor in one frame and stands somewhere else in the next one takes a STEP there.
+   * Plain tweening dragged it (often both feet at once) flat over the floor. Now it is lifted in a low arc, and when both feet change
+   * place they go one after the other, the foot on the side of the travel first; the hips sink a little if the standing leg gets short.
+   * Left alone: travelling ground (s, advance), turning round, jumps, sitting and lying, a foot whose partner is in the air, and moves
+   * where the drawing already lifts the foot. Off with clip.steps = false (ice, snow, boards) or new Player(svg, { steps: false }).
+   * view(p) gives the solver pose of the figure (the learner, or the partner made by kt-partner.js); face -1 = drawn turned round. */
+  function footAt(q, o) {
+    var c = {}, k; for (k in q) c[k] = q[k]; c.face = 1; var fl = typeof q.y === 'number' ? o.groundY - 3 : 0;      // the floor: feet placed by coordinates stand 3 above the ground line
+    var J = solve(c, { groundY: 3, scale: 1, cx: 0, ankleClamp: o.ankleClamp }), r = { x: J.hip.x, h: fl - J.hip.y };
+    ['N', 'F'].forEach(function (sd) {
+      var a = J['a' + sd], t = J['t' + sd], kn = J['k' + sd], hp = J['hip' + sd];
+      r[sd] = { dx: a.x - J.hip.x, dy: a.y - J.hip.y, tx: t.x - J.hip.x, ft: ang(a, t), down: Math.max(a.y, t.y) > fl - 5.5 && Math.max(a.y, t.y) < fl + 6,
+        bend: (kn.x - hp.x) * (a.y - hp.y) - (kn.y - hp.y) * (a.x - hp.x) };
+    });
+    return r;
+  }
+  function planSteps(frames, view, o) {
+    return frames.map(function (f, i) {
+      if (f.slide || f.d < 120) return null;                           // (a very short piece is part of one flowing movement)
+      var pa = f.o || f.p, pb = frames[(i + 1) % frames.length].p, a = view(pa), b = view(pb);
+      if ((a.s || 0) !== (b.s || 0) || (a.lift || 0) > 1 || (b.lift || 0) > 1 || (typeof a.y === 'number') !== (typeof b.y === 'number')) return null;
+      var fa = typeof a.face === 'number' ? a.face : 1, fb = typeof b.face === 'number' ? b.face : 1;
+      if (fa !== fb || Math.abs(fa) !== 1) return null;
+      var A = footAt(a, o), B = footAt(b, o), plan = { face: fa }, moves = [];
+      if (A.h < 34 || B.h < 34 || !B.N.down || !B.F.down || (!A.N.down && !A.F.down)) return null;      // sitting, lying, or a foot in the air
+      var land = !A.N.down ? 'N' : !A.F.down ? 'F' : null;                // a kick or knee coming down: that foot lands first, then the standing foot moves
+      if (land && f.d < 180) return null;
+      var drift = 0;                                                     // how far plain tweening carries a foot off its line on the way (a squat drawn by angles)
+      for (var m = 1; m < 4; m++) {
+        var M = footAt(view(lerpPose(pa, pb, m / 4)), o); if ((land !== 'N' && !M.N.down) || (land !== 'F' && !M.F.down)) return null;
+        if (!land) ['N', 'F'].forEach(function (sd) { var s = A.x + fa * A[sd].dx, e = B.x + fa * B[sd].dx; drift = Math.max(drift, Math.abs(M.x + fa * M[sd].dx - s - (e - s) * m / 4)); });
+      }
+      var ok = ['N', 'F'].every(function (sd) {
+        var u = A[sd], v = B[sd], x0 = A.x + fa * u.dx, x1 = B.x + fa * v.dx, t0 = A.x + fa * u.tx, t1 = B.x + fa * v.tx, big = Math.abs(u.bend) > Math.abs(v.bend) ? u.bend : v.bend;
+        if (Math.abs(u.bend) > 200 && Math.abs(v.bend) > 200 && u.bend * v.bend < 0) return false;    // the knee changes sides: leave it as drawn
+        var dist = Math.min(Math.abs(x1 - x0), Math.abs(t1 - t0));
+        plan[sd] = { x0: x0, x1: x1, y0: u.dy, y1: v.dy, f0: u.ft, f1: u.ft + ((v.ft - u.ft + 540) % 360 + 360) % 360 - 180, kb: big < 0 ? -1 : 1, dist: dist, from: 0, to: 1 };
+        if (dist > 5 && sd !== land) moves.push(sd);
+        return true;
+      });
+      plan.rounds = 1; plan.weight = 0; plan.sway = 0;
+      if (!ok || (!moves.length && drift < 4)) return null;
+      if (land && moves.length) { plan[land].to = 0.55; plan[land].fly = 1; plan[moves[0]].from = 0.5; }
+      if (land && !moves.length) return null;
+      if (!moves.length) return plan;                                    // nobody steps: both feet are simply held on their spot
+      if (moves.length === 2) {
+        var way = (plan.N.x1 + plan.F.x1 - plan.N.x0 - plan.F.x0) || 1, N = plan.N, F = plan.F;
+        var lead = (N.x0 + N.x1 - F.x0 - F.x1) * way >= 0 ? 'N' : 'F', rear = lead === 'N' ? 'F' : 'N';
+        if (Math.abs(way) < 0.35 * (N.dist + F.dist) && N.dist !== F.dist) { lead = N.dist > F.dist ? 'N' : 'F'; rear = lead === 'N' ? 'F' : 'N'; }   // feet that go apart or together
+        plan[lead].to = 0.5; plan[rear].from = 0.5;
+      }
+      // weight shift: only alone (a partner or a fixed grip is held where it is), full from 0.35 s a step
+      plan.rounds = moves.length < 2 ? 1 : Math.max(1, Math.min(4, Math.ceil(Math.min(plan.N.dist, plan.F.dist) / 40)));
+      var each = f.d / moves.length / plan.rounds, held = typeof pa.ox === 'number' || (typeof a.y === 'number' && (a.hN || a.hF || b.hN || b.hF));
+      plan.weight = held || land ? 0 : Math.max(0, Math.min(0.9, (each - 150) / 220)); plan.sway = each * 0.06;
+      moves.forEach(function (sd) { plan[sd].up = Math.min(12, 6 + 0.1 * plan[sd].dist / plan.rounds); });
+      return plan;
+    });
+  }
+  // the feet at moment k (0..1) of a step, written into the pose under the names in K; the hips first go over the foot that stays
+  // (all the way in a slow step, less in a quick one: `weight`), and never further from it than the leg is long
+  function takeStep(pose, q, plan, k, K) {
+    var r0 = Math.min(plan.rounds - 1, Math.floor(k * plan.rounds)), kr = k * plan.rounds - r0;       // a long way = several steps
+    var abs = typeof q.y === 'number', T = {}, sink = 0, X = q.x, stay = [], tw = typeof q.lT === 'number' ? q.lT : 1;
+    ['N', 'F'].forEach(function (sd) {
+      var g = plan[sd], v = Math.max(0, Math.min(1, (kr - g.from) / (g.to - g.from)));
+      if (g.up && g.to - g.from < 1) v = v * v * (3 - 2 * v);
+      var air = g.up ? Math.sin(Math.PI * v) : g.fly && v < 1 ? 1 - v : 0, t = T[sd] = { x: g.x0 + (g.x1 - g.x0) * (r0 + v) / plan.rounds, dy: g.y0 + (g.y1 - g.y0) * (g.fly ? v : k), up: g.fly ? (air ? 1e-6 : 0) : air > 1e-6 ? g.up * air : 0, air: air, ft: g.f0 + (g.f1 - g.f0) * (r0 + v) / plan.rounds, kb: g.kb };
+      t.L = (DIM.thigh * tw + DIM.shin) * (typeof q['lg' + sd] === 'number' ? q['lg' + sd] : 1) - 0.4; t.off = plan.face * (sd === 'N' ? 1 : -1) * (q.hw || 0);
+      if (!t.up) stay.push(t);
+    });
+    if (stay.length === 1) {
+      var st = stay[0], air = Math.max(T.N.air, T.F.air); X += Math.max(-plan.sway, Math.min(plan.sway, (st.x + 3 * plan.face - X) * plan.weight)) * air * air * (3 - 2 * air);
+    }
+    stay.forEach(function (t) {                                  // the standing leg: sink a little, then keep the hips within its reach
+      var off = Math.abs(t.x - X - t.off), room = Math.sqrt(Math.max(0, t.L * t.L - off * off));
+      if (t.dy > room) sink = Math.max(sink, Math.min(6, t.dy - room));
+    });
+    stay.forEach(function (t) {
+      var far = Math.sqrt(Math.max(0, t.L * t.L - (t.dy - sink) * (t.dy - sink))), off = t.x - X - t.off;
+      if (Math.abs(off) > far) X += off - (off < 0 ? -far : far);
+    });
+    if (abs && K.y) pose[K.y] = q.y + sink;
+    pose[K.x] = X;
+    ['N', 'F'].forEach(function (sd) {
+      var t = T[sd], dx = t.x - X, dy = t.dy - t.up - sink, off = dx - t.off, r = Math.sqrt(off * off + dy * dy);
+      if (t.up && r > t.L) { dx = t.off + off * t.L / r; dy *= t.L / r; }          // the foot in the air goes no further than the leg
+      pose[K['f' + sd]] = { x: plan.face * dx + (abs ? X : 0), y: dy + (abs ? q.y + sink : 0) };
+      pose[K['ft' + sd]] = t.ft; pose[K['kb' + sd]] = t.kb;
+    });
+  }
+  // a hand that a pose (placed by coordinates) puts under the floor rests ON it: the arm bends, the hand lies along the mat
+  function handsUp(p, o) {
+    if (typeof p.y !== 'number') return;
+    var gy = o.groundY - 3, J = null;
+    [['N', 'su', 'sl', 'lu', 'la'], ['F', 'fu', 'fl', 'lu', 'la']].forEach(function (k) {
+      J = J || solve(p, { groundY: o.groundY, scale: 1, cx: p.x, ankleClamp: o.ankleClamp });
+      var sh = J['sh' + k[0]], e = J['e' + k[0]], h = J['h' + k[0]], f = typeof p.face === 'number' && p.face < 0 ? -1 : 1;
+      if (h.y <= gy + 0.5 || sh.y > gy) return;
+      var lu = DIM.upper * (typeof p['lu' + k[0]] === 'number' ? p['lu' + k[0]] : 1), la = DIM.fore * (typeof p['la' + k[0]] === 'number' ? p['la' + k[0]] : 1);
+      function X(q) { return { x: p.x + (q.x - p.x) * f, y: q.y }; }
+      var el = ang(X(e), X(h)) - ang(X(sh), X(e)); el = ((el + 540) % 360 + 360) % 360 - 180;         // an elbow bends forwards; one drawn clearly the other way (an arm out to the side) keeps its side
+      var r = ik(X(sh), { x: X(h).x, y: gy }, lu, la, el < -8 ? 1 : -1), deep = Math.min(1, (h.y - gy) / 4), lie = (Math.sin(r[1] * D2R) < 0 ? -90 : 90) - r[1];
+      delete p['h' + k[0]]; p[k[1]] = r[0]; p[k[2]] = r[1];
+      lie = ((lie + 540) % 360 + 360) % 360 - 180; p['w' + k[0]] = (p['w' + k[0]] || 0) * (1 - deep) + Math.max(-80, Math.min(80, lie)) * deep;
+    });
+  }
+  var MINE = { fN: 'fN', fF: 'fF', ftN: 'ftN', ftF: 'ftF', kbN: 'kbN', kbF: 'kbF', x: 'x', y: 'y' };
+  var OTHER = { fN: 'ofN', fF: 'ofF', ftN: 'oftN', ftF: 'oftF', kbN: 'okbN', kbF: 'okbF', x: 'ox' };
+  function self(p) { return p; }
+
   /* ---- balance: keep the body's weight over the feet it stands on ----
    * balance(pose) returns the same pose with the hips moved along x until the centre of the body's weight sits
    * over the standing foot (or feet). Those feet stay exactly where they were; the trunk, the arms and a leg in
@@ -415,6 +526,7 @@
     this.reduced = !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.playing = opt.autoplay !== false && !this.reduced;
     this.onstate = opt.onstate || null;
+    this.stepping = opt.steps !== false;
     svg.setAttribute('viewBox', '0 0 ' + VB.w + ' ' + VB.h);
     svg.innerHTML = '';
     this.gWorld = el('g', {}, svg);            // everything that mirrors
@@ -444,13 +556,19 @@
       if (typeof p.ol === 'number' && typeof p.olf !== 'number') p.olf = p.ol > 0 ? p.ol : p.ol * 0.6;
       var o = null;                                          // `out`: the same pose written another way for the way out of this frame (e.g. lying as -88 instead of 272)
       if (fr.out) { o = {}; for (q in p) o[q] = p[q]; for (q in fr.out) o[q] = fr.out[q]; }
-      return { d: fr.d || 400, e: EASE[fr.e || 'io'], p: p, o: o };
+      return { d: fr.d || 400, e: EASE[fr.e || 'io'], p: p, o: o, slide: fr.steps === false };       // steps: false = the feet go together from this frame to the next, as drawn
     });
     if (clip.freeHands) freeHands(this.frames);
+    // `travel` (per clip, a number per frame): how far on the body stands in that frame, so that a foot that stays really stays (a step
+    // forward goes forward, sitting back moves only the hips). Only where the feet step: the 3D Lab has its own walking and ignores it.
+    if (clip.travel && this.stepping) this.frames.forEach(function (fr, i) { var g = clip.travel[Math.min(i, clip.travel.length - 1)]; fr.p.x += g; if (fr.o) fr.o.x += g; });
     this.total = this.frames.reduce(function (a, b) { return a + b.d; }, 0);
     this.clip = clip;
     this.opt = { groundY: clip.groundY || 214, scale: clip.scale || 0.8, cx: clip.cx || base.x, ankleClamp: clip.ankleClamp };
     this.advance = clip.advance || 0;
+    var on = this.stepping && clip.steps !== false && clip.ground !== false && !this.advance, other = w.KTPartner && w.KTPartner.pose;
+    this.steps = on ? planSteps(this.frames, self, this.opt) : null;
+    this.otherSteps = on && other && this.frames.every(function (fr) { return typeof fr.p.ox === 'number'; }) ? planSteps(this.frames, other, this.opt) : null;
     this.elapsed = this.reduced ? (clip.still || 0) * this.total : 0;
     this.drawAt(this.elapsed);
   };
@@ -486,6 +604,9 @@
     var a = fr[i].o || fr[i].p, b = fr[(i + 1) % n].p;
     if (i === n - 1 && this.advance) { var c = {}; for (var q in b) c[q] = b[q]; c.s = b.s + this.advance; b = c; }
     var pose = lerpPose(a, b, k);
+    if (this.steps && this.steps[i]) takeStep(pose, pose, this.steps[i], k, MINE);
+    if (this.stepping && this.clip.ground !== false) handsUp(pose, this.opt);
+    if (this.otherSteps && this.otherSteps[i]) takeStep(pose, w.KTPartner.pose(pose), this.otherSteps[i], k, OTHER);
     return { pose: pose, seg: i, k: k, cycle: cyc, sWorld: cyc * this.advance + pose.s, phase: tt / total };
   };
 

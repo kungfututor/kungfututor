@@ -367,7 +367,7 @@
   function makeClip(s, view, level, lang) {
     var F = CLIPS[s.id], pace = level < 1 ? 1.5 : 1;
     return {
-      scale: 0.85, base: { x: X, y: 124 }, cx: X, ticks: false, labelAt: [350, 34], still: 0.45, trail: null,
+      scale: 0.85, base: { x: X, y: 124 }, cx: X, ticks: false, labelAt: [350, 34], still: 0.45, trail: null, steps: s.id === 'bridge' ? false : undefined,      // (in the bridge hands and feet stay on the mat)
       frames: F.map(function (f) { return { d: Math.round(f.d * pace), p: f.p, e: f.e, c: f.c, out: f.out }; }),
       props: function (J, c) {
         var sx = function (x) { return X + (x - X) * c.scale; };

@@ -53,6 +53,8 @@
   };
   // (hz / fz: how far apart the hands / the feet are for the 3D view; lu* / la*: an arm drawn shorter points out to the side)
   function P(leg, arm, extra) { return m({ hsN: 'relaxed', hsF: 'relaxed', t: 0, h: 0, hz: 1, hzN: 1, hzF: 1, fz: 1, luN: 1, laN: 1, luF: 1, laF: 1 }, LEG[leg], ARM[arm], extra || {}); }
+  // `go` (per posture): how far on the hips are in each frame, so the standing foot stays on its spot: stepping into a bow the FRONT foot goes
+  // forward, and in rolling back and pushing only the hips move
   var X0 = 185;                    // where the hips start (the clip's base x): a pose may move them with its own x
 
   // Coming up out of the drop stance (postures 16 and 17): the hips travel forward on to the stretched (near) leg while both
@@ -100,6 +102,7 @@
       img: t2('全套的開始：讓身心安靜、呼吸自然。', 'The opening: settle the mind and let the breath become natural.') },
 
     { n: 2, g: 1, zh: '左右野馬分鬃', py: 'Yě Mǎ Fēn Zōng', en: 'Part the Wild Horse\'s Mane', type: 'bow',
+      go: [0, 42],
       f: [[P('toe', 'hold'), t2('兩手在胸前如抱球，重心在後腿', 'Hands "hold a ball" in front of the chest, weight on the back leg'), 'in'],
           [P('bow', 'horse'), t2('上步成弓步，前手向前上方分出至眼高，後手按於胯旁', 'Step into a bow stance; the front hand parts up to eye level, the rear hand presses beside the hip'), 'out']],
       key: t2('分手與弓腿同時完成，上身正直', 'Parting hands and bowing the leg finish together; body upright'),
@@ -114,6 +117,7 @@
       img: t2('像白鶴展開雙翼：一手向上、一手向下。', 'Like a white crane opening its wings — one hand up, one hand down.') },
 
     { n: 4, g: 2, zh: '左右摟膝拗步', py: 'Lǒu Xī Ào Bù', en: 'Brush Knee and Push', type: 'bow',
+      go: [0, 42],
       f: [[P('toe', 'hold', { su: 100, sl: 250 }), t2('轉腰，一手經耳旁屈收，另一手落於胸前', 'Turn the waist; one hand circles back by the ear, the other comes in front of the chest'), 'in'],
           [P('bow', 'brush'), t2('上步弓腿，下手摟過膝前按於胯旁，上手向前推出', 'Step and bow; the lower hand brushes past the knee to the hip as the upper hand pushes forward'), 'out']],
       key: t2('推掌、弓腿、鬆腰同時到位', 'Push, bow and waist settle at the same moment'),
@@ -141,6 +145,7 @@
       img: t2('一邊後退、一邊推開，像擋開調皮的猴子，左右共四次。', 'Retreating while pushing away, as if fending off a playful monkey; four times, left and right.') },
 
     { n: 7, g: 3, zh: '左攬雀尾', py: 'Zuǒ Lǎn Què Wěi', en: 'Grasp the Bird\'s Tail — Left', type: 'bow',
+      go: [0, -18, 0, -18, 0],
       f: [[P('bow', 'wardoff'), t2('掤：弓步，前臂橫於胸前向前掤出', 'Ward off (peng): bow stance, forearm rounded across the chest'), 'out'],
           [P('sit', 'rollback'), t2('捋：重心後坐，兩手向後下方捋回', 'Roll back (lu): sit back as both hands draw down and back'), 'in'],
           [P('bow', 'ji'), t2('擠：兩手相搭向前擠出', 'Press (ji): one hand on the other wrist, press forward'), 'out'],
@@ -151,6 +156,7 @@
       img: t2('像輕輕握住小鳥的尾巴，包含太極拳四個基本勁：掤捋擠按。', 'Like gently holding a bird by its tail; it contains Tai Chi\'s four basic energies: peng, lu, ji, an.') },
 
     { n: 8, g: 3, zh: '右攬雀尾', py: 'Yòu Lǎn Què Wěi', en: 'Grasp the Bird\'s Tail — Right', type: 'bow',
+      go: [0, 43, 25, 43, 25, 43],
       f: [[P('stand', 'hold', { su: 10, sl: 70, fu: 40, fl: 110 }),   // left hand on top before a RIGHT ward-off
            t2('轉身扣腳，兩手抱球', 'Turn the body, turn the foot in, hands hold the ball'), 'in'],
           [P('bow', 'wardoff'), t2('掤', 'Ward off'), 'out'],
@@ -163,6 +169,7 @@
       img: t2('左攬雀尾的對稱動作。', 'The mirror image of Grasp the Bird\'s Tail — Left.') },
 
     { n: 9, g: 4, zh: '單鞭', py: 'Dān Biān', en: 'Single Whip', type: 'bow',
+      go: [0, 42],
       f: [[P('toe', 'hold', { fu: -60, fl: -80, hsF: 'grip', wF: 60 }), t2('重心後移，後手變勾手向側後方伸出', 'Shift back; the rear hand forms a hook and extends behind'), 'in'],
           [P('bow', 'whip'), t2('上步弓腿，前手翻掌向前推出', 'Step and bow; the front hand turns and pushes forward'), 'out']],
       key: t2('勾手五指撮攏、腕向下；推掌與鼻同高', 'Hook hand: fingertips together, wrist bent down; push at nose height'),
@@ -181,6 +188,7 @@
       img: t2('兩手像天上的雲一樣連綿不斷地流動，共三次。', 'The hands drift continuously like clouds across the sky; three times.') },
 
     { n: 11, g: 4, zh: '單鞭', py: 'Dān Biān', en: 'Single Whip (2)', type: 'bow',
+      go: [0, 43],
       f: [[P('stand', 'hold', { fu: -60, fl: -80, hsF: 'grip', wF: 60 }), t2('雲手結束，後手變勾', 'From cloud hands, the rear hand forms a hook'), 'in'],
           [P('bow', 'whip'), t2('上步弓腿推掌，與第 9 式相同', 'Step, bow and push — the same as posture 9'), 'out']],
       key: t2('同第 9 式單鞭', 'As in posture 9'),
@@ -202,6 +210,7 @@
       img: t2('分手蹬腳，練習單腳平衡。', 'Arms open, heel kick — a one-leg balance test.') },
 
     { n: 14, g: 5, zh: '雙峰貫耳', py: 'Shuāng Fēng Guàn Ěr', en: 'Strike the Ears with Both Fists', type: 'bow',
+      go: [0, 48],
       f: [[P('knee', 'press'), t2('收腿提膝，兩手落於膝上', 'Draw the leg back to a knee lift; the hands settle above the knee'), 'in'],
           [P('bow', 'ears'), t2('上步弓腿，兩拳從兩側向前上方合擊', 'Step and bow; both fists circle in from the sides to meet in front at head height'), 'out']],
       key: t2('兩拳相距約一頭寬，沉肩垂肘', 'Fists about a head-width apart; shoulders and elbows sink'),
@@ -235,6 +244,7 @@
       img: t2('左下勢獨立的對稱動作。', 'Mirror of posture 16.') },
 
     { n: 18, g: 7, zh: '左右穿梭', py: 'Zuǒ Yòu Chuān Suō', en: 'Fair Lady Works the Shuttles', type: 'bow',
+      go: [0, 42],
       f: [[P('toe', 'hold'), t2('抱球，轉腰上步', 'Hold the ball, turn and step'), 'in'],
           [P('bow', 'shuttle'), t2('弓步，上手翻掌架於額前上方，下手向前推出', 'Bow stance; the upper hand turns to shield above the forehead as the lower hand pushes forward'), 'out']],
       key: t2('架掌在額前斜上方，推掌與鼻同高', 'Shielding hand above and in front of the forehead; push at nose height'),
@@ -249,6 +259,7 @@
       img: t2('手指向下，像把針插向海底。', 'The fingers point down like a needle reaching the sea floor.') },
 
     { n: 20, g: 7, zh: '閃通臂', py: 'Shǎn Tōng Bì', en: 'Fan Through the Back', type: 'bow',
+      go: [0, 42],
       f: [[P('toe', 'needle', { t: 20 }), t2('起身，兩手提至胸前', 'Rise and bring both hands up in front of the chest'), 'in'],
           [P('bow', 'fan'), t2('上步弓腿，前手推出，後手撐架於頭側上方', 'Step and bow; the front hand pushes, the rear hand braces above the head'), 'out']],
       key: t2('兩臂撐開如扇，力由背部展開', 'Arms open like a fan, spreading from the back'),
@@ -267,6 +278,7 @@
       img: t2('搬、攔、捶三個動作連成一氣。', 'Deflect, parry and punch blended into one movement.') },
 
     { n: 22, g: 8, zh: '如封似閉', py: 'Rú Fēng Sì Bì', en: 'Apparent Close-Up', type: 'bow',
+      go: [0, 18],
       f: [[P('sit', 'close'), t2('後坐，兩掌翻轉收回胸前', 'Sit back; turn the palms and draw them to the chest'), 'in'],
           [P('bow', 'an'), t2('弓步，兩掌向前推出', 'Bow forward and push with both palms'), 'out']],
       key: t2('後坐時不要後仰，前推時不要前衝', 'Don\'t lean back when sitting back, don\'t lunge on the push'),
@@ -319,7 +331,7 @@
     var front = !!s.front;
     return {
       scale: front ? 1 : 0.95, base: { x: front ? 205 : 185 }, ticks: false, labelAt: [348, 52], still: 0.5,
-      farColor: front ? '#596075' : undefined, trail: 'hN', frames: frames,
+      farColor: front ? '#596075' : undefined, trail: 'hN', frames: frames, travel: s.go,
       props: function (J, c) {
         var fr = frames[c.seg] || frames[0], inhale = fr.br === 'in';
         var hud = S.text(18, 30, inhale ? (KT.pick('吸氣 ↑', 'INHALE ↑')) : (KT.pick('呼氣 ↓', 'EXHALE ↓')),
